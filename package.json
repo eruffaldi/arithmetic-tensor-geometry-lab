@@ -1,0 +1,19 @@
+{
+  "name": "arithmetic-tensor-geometry-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc --noEmit && tsx --test src/tests/app.test.ts",
+    "build": "tsc --noEmit",
+    "package": "tsx scripts/bundle.ts",
+    "dev": "tsx scripts/bundle.ts && npx --yes http-server dist -p 3000"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.24.0",
+    "katex": "^0.16.11",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

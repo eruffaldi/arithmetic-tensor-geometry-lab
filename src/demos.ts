@@ -1,0 +1,454 @@
+// Interactive demos. Each mounts into a host element; all numerics come from math.ts.
+import * as M from './math';
+import { Plot } from './plot';
+
+type Tex = (el: HTMLElement) => void;
+type Demo = (host: HTMLElement, tex: Tex) => void;
+
+const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, html = ''): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (html) e.innerHTML = html;
+  return e;
+};
+const f3 = (v: number) => (Number.isFinite(v) ? (Math.abs(v) >= 1e5 ? v.toExponential(3) : (+v.toFixed(4)).toString()) : String(v));
+
+function slider(host: HTMLElement, label: string, min: number, max: number, step: number, val: number, on: (v: number) => void, fmt = f3): HTMLInputElement {
+  const wrap = h('label', { class: 'ctl' });
+  const out = h('span', { class: 'val' }, fmt(val));
+  const inp = h('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(val) });
+  inp.addEventListener('input', () => { out.textContent = fmt(+inp.value); on(+inp.value); });
+  wrap.append(h('span', {}, label), inp, out);
+  host.append(wrap);
+  return inp;
+}
+function select(host: HTMLElement, label: string, opts: (string | number)[], val: string | number, on: (v: string) => void): HTMLSelectElement {
+  const wrap = h('label', { class: 'ctl' });
+  const s = h('select');
+  opts.forEach((o) => s.append(h('option', { value: String(o) }, String(o))));
+  s.value = String(val);
+  s.addEventListener('change', () => on(s.value));
+  wrap.append(h('span', {}, label), s);
+  host.append(wrap);
+  return s;
+}
+const controls = (host: HTMLElement) => { const c = h('div', { class: 'controls' }); host.append(c); return c; };
+const readout = (host: HTMLElement) => { const r = h('div', { class: 'readout' }); host.append(r); return r; };
+const plotBox = (host: HTMLElement, height = 240) => { const d = h('div'); host.append(d); return new Plot(d, height); };
+
+// ---------------------------------------------------------------------------
+const psi: Demo = (host, tex) => {
+  const N = 200000;
+  const P = M.chebyshevPsi(N);
+  const st = { xmax: 100000, zeros: 0, fake: false, beta: 0.75, gamma: 14.134725 };
+  const c = controls(host);
+  select(c, 'x up to', [10000, 50000, 100000, 200000], st.xmax, (v) => { st.xmax = +v; draw(); });
+  slider(c, 'true zeros used', 0, 10, 1, 0, (v) => { st.zeros = v; draw(); }, (v) => String(v));
+  const cb = h('label', { class: 'ctl' }, '<span>inject off-line pair</span>');
+  const chk = h('input', { type: 'checkbox' }); cb.prepend(chk); c.append(cb);
+  chk.addEventListener('change', () => { st.fake = chk.checked; draw(); });
+  slider(c, 'β of fake zero', 0.5, 0.95, 0.01, st.beta, (v) => { st.beta = v; draw(); });
+  slider(c, 'γ of fake zero', 5, 60, 0.1, st.gamma, (v) => { st.gamma = v; draw(); });
+  const pl = plotBox(host, 260);
+  const ro = readout(host);
+  function draw() {
+    const xs: number[] = [], dev: number[] = [], up: number[] = [], lo: number[] = [], model: number[] = [];
+    for (let i = 0; i <= 500; i++) {
+      const x = Math.max(20, Math.round((st.xmax * i) / 500));
+      xs.push(x); dev.push(P[x] - x); up.push(Math.sqrt(x)); lo.push(-Math.sqrt(x));
+      let m = -Math.log(2 * Math.PI);
+      for (let k = 0; k < st.zeros; k++) m += M.zeroPairTerm(x, 0.5, M.FIRST_ZEROS[k]);
+      if (st.fake) m += M.zeroPairTerm(x, st.beta, st.gamma);
+      model.push(m);
+    }
+    const series = [{ name: 'ψ(x) − x', x: xs, y: dev, slot: 1 }, { name: '±√x', x: xs, y: up, slot: 3, dash: true }, { name: ' ', x: xs, y: lo, slot: 3, dash: true }];
+    if (st.zeros || st.fake) series.push({ name: st.fake ? 'zeros model (+fake)' : 'explicit formula, k zeros', x: xs, y: model, slot: 2 });
+    pl.set(series, { xLabel: 'x', yLabel: 'deviation' });
+    const x = st.xmax;
+    ro.innerHTML = `At $x=${x}$: $\\psi(x)-x=${f3(P[x] - x)}$, $\\sqrt x=${f3(Math.sqrt(x))}$.` +
+      (st.fake ? ` Fake pair amplitude $\\approx 2x^{\\beta}/|\\rho| = ${f3(2 * Math.pow(x, st.beta) / Math.hypot(st.beta, st.gamma))}$, i.e. $${f3(2 * Math.pow(x, st.beta - 0.5) / Math.hypot(st.beta, st.gamma))}\\sqrt x$ — it grows like $x^{\\beta-1/2}$ relative to the envelope.` : ' Add the fake pair to break the envelope.');
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const ledger: Demo = (host, tex) => {
+  const c = controls(host);
+  const wrap = h('label', { class: 'ctl' }, '<span>integer n</span>');
+  const inp = h('input', { type: 'number', value: '360360', min: '2', max: '1000000000' });
+  wrap.append(inp); c.append(wrap);
+  const pl = plotBox(host, 220);
+  const ro = readout(host);
+  function draw() {
+    const n = Math.max(2, Math.min(1e12, Math.trunc(+inp.value || 2)));
+    const L = M.integerLedger(n);
+    const xs = L.rows.map((_, i) => i);
+    pl.set([
+      { name: 'saving vₚ(n)·log p', x: xs, y: L.rows.map((r) => r.saving), slot: 1, kind: 'bar' },
+      { name: 'cumulative', x: xs, y: L.rows.map((_, i) => L.rows.slice(0, i + 1).reduce((s, r) => s + r.saving, 0)), slot: 2 },
+      { name: 'log|n|', x: xs, y: xs.map(() => L.size), slot: 3, dash: true },
+    ], { xTicks: L.rows.map((r, i) => ({ v: i, label: `${r.p}${r.e > 1 ? '^' + r.e : ''}` })), yLabel: 'nats' });
+    ro.innerHTML = `$n=${L.rows.map((r) => r.p + (r.e > 1 ? '^{' + r.e + '}' : '')).join('\\cdot ')}$. Sum of savings $=${f3(L.total)}$, $\\log|n|=${f3(L.size)}$: <b>equality</b>, i.e. $|n|\\prod_p|n|_p=1$.`;
+    tex(ro);
+  }
+  inp.addEventListener('input', draw);
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const bombieri: Demo = (host, tex) => {
+  const st = { r: 9, g: 2 };
+  const c = controls(host);
+  select(c, 'r (Q = r²)', [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 25, 27, 32], st.r, (v) => { st.r = +v; draw(); });
+  slider(c, 'genus g', 0, 12, 1, st.g, (v) => { st.g = v; draw(); }, (v) => String(v));
+  const pl = plotBox(host, 230);
+  const ro = readout(host);
+  function draw() {
+    const { r, g } = st;
+    const L = M.bombieriLedger(r, g);
+    const gs = Array.from({ length: Math.max(13, Math.ceil((r * (r - 1)) / 2) + 2) }, (_, i) => i);
+    const her = M.hermitian(r);
+    pl.set([
+      { name: 'Bombieri Q+(2g+1)√Q', x: gs, y: gs.map((x) => M.bombieriBound(L.Q, x)), slot: 1 },
+      { name: 'Weil Q+1+2g√Q', x: gs, y: gs.map((x) => M.weilBound(L.Q, x)), slot: 2, dash: true },
+      { name: 'Hermitian curve', x: [her.g], y: [her.N], slot: 3, kind: 'dot' },
+    ], { xLabel: 'genus g', yLabel: 'max #points' });
+    const valid = L.kernelExcess > 0;
+    ro.innerHTML = `$Q=${L.Q}$, $a=r-1=${L.a}$, $b=r+2g=${L.b}$. Kernel excess $r-(g+1)^2=${L.kernelExcess}$ ` +
+      (valid ? '<span class="ok">&gt; 0 ✓ (a nonzero τ exists)</span>' : '<span class="bad">≤ 0 ✗ — Riemann–Roch gives no kernel, argument not applicable</span>') +
+      `.<br>Pole budget $ar+bQ=${L.poles}$; zeros $\\ge r(N-1)$ ⇒ $N\\le ${f3(L.poles / r + 1)}=Q+(2g+1)\\sqrt Q=${f3(M.bombieriBound(L.Q, g))}$ vs Weil $${f3(M.weilBound(L.Q, g))}$.` +
+      `<br>Hermitian curve over $\\mathbb F_{${L.Q}}$: $g=${her.g}$, $N=r^3+1=${her.N}$ $=Q+1+2g\\sqrt Q=${M.weilBound(L.Q, her.g)}$: Weil is sharp, so exponent ½ is optimal.`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const vander: Demo = (host, tex) => {
+  let Mx = 40;
+  const c = controls(host);
+  slider(c, 'M', 5, 300, 1, Mx, (v) => { Mx = v; draw(); }, (v) => String(v));
+  const p1 = plotBox(host, 210), p2 = plotBox(host, 200);
+  const ro = readout(host);
+  function draw() {
+    const ps = M.sieve(Math.min(Mx, 60));
+    const xs = ps.map((_, i) => i);
+    p1.set([
+      { name: 'Fermat count Σ⌊j/p⌋', x: xs, y: ps.map((p) => M.fermatCount(Mx, p)), slot: 1, kind: 'bar' },
+      { name: 'true vₚ(n)', x: xs, y: ps.map((p) => M.vandermondeValuation(Mx, p)), slot: 2, kind: 'bar' },
+    ], { xTicks: ps.map((p, i) => ({ v: i, label: String(p) })), yLabel: 'valuation', title: `divisibility of n = ∏ j!, j ≤ ${Mx}` });
+    const ms: number[] = [], mer: number[] = [], lg: number[] = [];
+    for (let m = 2; m <= Mx; m++) { ms.push(m); mer.push(M.mertensSum(m)); lg.push(Math.log(m)); }
+    p2.set([{ name: 'Σ log p / p', x: ms, y: mer, slot: 1 }, { name: 'log M', x: ms, y: lg, slot: 3, dash: true }], { xLabel: 'M', title: 'Mertens: difference stays bounded' });
+    const logn = Array.from({ length: Mx + 1 }, (_, j) => M.lgamma(j + 1)).reduce((a, b) => a + b, 0);
+    const lhs = M.sieve(Mx).reduce((s, p) => s + M.fermatCount(Mx, p) * Math.log(p), 0);
+    ro.innerHTML = `Eq. (2): $\\sum_p\\sum_j\\lfloor j/p\\rfloor\\log p=${f3(lhs)}\\ \\le\\ \\log|n|=${f3(logn)}\\ \\le\\ \\binom{M+1}2\\log M=${f3(((Mx * (Mx + 1)) / 2) * Math.log(Mx))}$. Mertens difference: $${f3(M.mertensSum(Mx) - Math.log(Mx))}$.`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const rank41: Demo = (host, tex) => {
+  const st = { q: 3, m: 1 };
+  const c = controls(host);
+  select(c, 'q', [2, 3, 5, 7], st.q, (v) => { st.q = +v; draw(); });
+  select(c, 'm', [1, 2, 3], st.m, (v) => { st.m = +v; draw(); });
+  const ro = readout(host);
+  function draw() {
+    const { q, m } = st;
+    if (Math.pow(q, m + 2) > 400000) { ro.innerHTML = 'Too large for brute force here (q^(m+2) > 400 000).'; return; }
+    const a = M.rankTable(q, m, 'v'), b = M.rankTable(q, m, 'v-b');
+    const row = (name: string, r: number[]) => `<tr><td>${name}</td>${r.map((x) => `<td>${x} = ${q}<sup>${Math.round(Math.log(x) / Math.log(q))}</sup></td>`).join('')}</tr>`;
+    ro.innerHTML = `<table class="mt"><tr><th>brute force</th><th>$u$</th><th>$(u,c)$</th><th>$(u,c,y)$</th></tr>${row('c = v', a)}${row('c = v − b mod q', b)}</table>
+    <p>Rows enumerated: $q^{m+2}=${Math.pow(q, m + 2)}$. In the second row reading $y$ multiplies the rank by $q=${q}$: the residue $c$ does not determine $y$. This factor is what $e(T)$ measures (§6.4).</p>`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const temperature: Demo = (host, tex) => {
+  let omega = 2.371552;
+  const c = controls(host);
+  slider(c, 'ω (matrix mult. exponent)', 2.0, 3.0, 0.001, omega, (v) => { omega = v; draw(); });
+  const svgHost = h('div', { class: 'svgbox' }); host.append(svgHost);
+  const ro = readout(host);
+  function draw() {
+    const W = 600, X = (t: number) => 30 + ((t - 0.9) / 1.2) * (W - 60);
+    const lo = M.tempLower(), lw = M.tempLower(omega);
+    const mk = (t: number, lab: string, cls: string, up: boolean) => `<line x1="${X(t)}" x2="${X(t)}" y1="44" y2="76" class="${cls}"/><text x="${X(t)}" y="${up ? 36 : 94}" text-anchor="middle" class="lbl">${lab}</text>`;
+    svgHost.innerHTML = `<svg viewBox="0 0 ${W} 110" width="100%">
+      <rect x="${X(lo)}" y="52" width="${X(1.5) - X(lo)}" height="16" class="allowed"/>
+      <rect x="${X(lw)}" y="52" width="${X(1.5) - X(lw)}" height="16" class="allowed2"/>
+      <line x1="${X(0.9)}" x2="${X(2.1)}" y1="60" y2="60" class="axis"/>
+      ${mk(1, 'diameter 1 ✗', 'tk bad', true)}${mk(lo, '3log2/log7 ≈ ' + lo.toFixed(4), 'tk', false)}${mk(lw, '3/ω ≈ ' + lw.toFixed(4), 'tk', true)}${mk(1.5, 'W = 3/2 ✓', 'tk ok', false)}${mk(2, 'merge ≤ 2', 'tk', true)}
+    </svg>`;
+    ro.innerHTML = `Allowed window for $\\tau(\\triangle)$: $[${f3(lw)},\\ 1.5]$. Lower bounds come from fast matrix multiplication ($\\langle s,s,s\\rangle\\le D(R)$), the upper from Strassen’s degeneration. The actual value is the half-perimeter $W=\\frac32$, forced by [14, Thm 5.3]. Run backwards with $\\tau=\\frac32$: $3\\log s\\le\\frac32\\log R\\Rightarrow R\\ge s^2$.`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const width: Demo = (host, tex) => {
+  type St = { S: M.Pt[]; x: M.Pt; logN: number };
+  const presets: Record<string, St> = {
+    'copy from O to (1,0)': { S: [[0, 0]], x: [1, 0], logN: Math.log(2) },
+    'Ex 4.4: third reader': { S: [[0, 0], [1, 0]], x: [0, 1], logN: Math.log(2) },
+    'inside hull: free': { S: [[0, 0], [1, 0], [0, 1]], x: [0.3, 0.3], logN: Math.log(2) },
+    'final copy at D/100 (§6.8)': { S: [[0, 0], [1, 0]], x: [0.01, 0], logN: Math.log(5) },
+    'reflection gain (§6.10)': { S: [[0, 0], [-1, 1]], x: [-1, -1], logN: Math.log(5) },
+    'aperture: K_y and vD (§6.9)': { S: [[0, 0], [1.6, -0.8], [-2.4, 0.8]], x: [0.3, 0], logN: Math.log(5) },
+  };
+  let st: St = JSON.parse(JSON.stringify(presets['Ex 4.4: third reader']));
+  const c = controls(host);
+  select(c, 'preset', Object.keys(presets), 'Ex 4.4: third reader', (v) => { st = JSON.parse(JSON.stringify(presets[v])); draw(); });
+  const add = h('button', { class: 'btn' }, '+ holder'); c.append(add);
+  const del = h('button', { class: 'btn' }, '− holder'); c.append(del);
+  add.onclick = () => { st.S.push([Math.random() * 2 - 1, Math.random() * 2 - 1]); draw(); };
+  del.onclick = () => { if (st.S.length > 1) st.S.pop(); draw(); };
+  const row = h('div', { class: 'two' }); host.append(row);
+  const svgHost = h('div', { class: 'svgbox' }); row.append(svgHost);
+  const plHost = h('div'); row.append(plHost);
+  const pl = new Plot(plHost, 260);
+  const ro = readout(host);
+  const VB = 2.8, SZ = 320;
+  const toS = ([x, y]: M.Pt) => [SZ / 2 + (x / VB) * (SZ / 2), SZ / 2 - (y / VB) * (SZ / 2)];
+  const fromS = (px: number, py: number): M.Pt => [((px - SZ / 2) / (SZ / 2)) * VB, (-(py - SZ / 2) / (SZ / 2)) * VB];
+  let drag: { i: number } | null = null;
+  function draw() {
+    const hull = M.convexHull(st.S), hull2 = M.convexHull([...st.S, st.x]);
+    const poly = (H: M.Pt[]) => H.map((p) => toS(p).join(',')).join(' ');
+    const grid = [-2, -1, 1, 2].map((t) => { const [a] = toS([t, 0]); const [, b] = toS([0, t]); return `<line x1="${a}" x2="${a}" y1="0" y2="${SZ}" class="g"/><line y1="${b}" y2="${b}" x1="0" x2="${SZ}" class="g"/>`; }).join('');
+    const [ox, oy] = toS([0, 0]);
+    svgHost.innerHTML = `<svg viewBox="0 0 ${SZ} ${SZ}" width="100%" style="touch-action:none;max-width:${SZ}px">
+      ${grid}<line x1="0" x2="${SZ}" y1="${oy}" y2="${oy}" class="ax"/><line y1="0" y2="${SZ}" x1="${ox}" x2="${ox}" class="ax"/>
+      <polygon points="${poly(hull2)}" class="hull2"/><polygon points="${poly(hull)}" class="hull"/>
+      ${st.S.map((p, i) => { const [a, b] = toS(p); return `<circle cx="${a}" cy="${b}" r="9" class="pt" data-i="${i}"/>`; }).join('')}
+      ${(() => { const [a, b] = toS(st.x); return `<circle cx="${a}" cy="${b}" r="9" class="pt2" data-i="-1"/><text x="${a + 11}" y="${b - 8}" class="lbl">x</text>`; })()}
+    </svg>`;
+    const svg = svgHost.querySelector('svg')!;
+    const pos = (e: PointerEvent) => { const r = svg.getBoundingClientRect(); return fromS(((e.clientX - r.left) / r.width) * SZ, ((e.clientY - r.top) / r.height) * SZ); };
+    svg.querySelectorAll('circle').forEach((el) => el.addEventListener('pointerdown', (e) => { drag = { i: +(el as SVGElement).dataset.i! }; (e.target as Element).setPointerCapture?.((e as PointerEvent).pointerId); e.preventDefault(); }));
+    svg.addEventListener('pointermove', (e) => { if (!drag) return; const p = pos(e as PointerEvent); if (drag.i < 0) st.x = p; else st.S[drag.i] = p; update(); });
+    svg.addEventListener('pointerup', () => { if (drag) { drag = null; draw(); } });
+    update();
+  }
+  function update() {
+    const hull = M.convexHull(st.S), hull2 = M.convexHull([...st.S, st.x]);
+    const poly = (H: M.Pt[]) => H.map((p) => toS(p).join(',')).join(' ');
+    svgHost.querySelector('.hull')?.setAttribute('points', poly(hull));
+    svgHost.querySelector('.hull2')?.setAttribute('points', poly(hull2));
+    svgHost.querySelectorAll('circle').forEach((el) => { const i = +(el as SVGElement).dataset.i!; const [a, b] = toS(i < 0 ? st.x : st.S[i]); el.setAttribute('cx', String(a)); el.setAttribute('cy', String(b)); });
+    const lab = svgHost.querySelector('text'); if (lab) { const [a, b] = toS(st.x); lab.setAttribute('x', String(a + 11)); lab.setAttribute('y', String(b - 8)); }
+    const { cost, integrand } = M.copyCost(st.S, st.x, 360);
+    const th = integrand.map((_, i) => i);
+    const hS = th.map((i) => Math.max(0, M.support(st.S, (2 * Math.PI * i) / 360)));
+    pl.set([{ name: 'h_S(P)₊', x: th, y: hS, slot: 1, dash: true }, { name: '(x·P − h_S(P))₊', x: th, y: integrand, slot: 2 }],
+      { xLabel: 'direction θ (deg)', title: 'integrand over directions', xTicks: [0, 90, 180, 270, 360].map((v) => ({ v, label: v + '°' })) });
+    const W0 = M.meanWidth(st.S), W1 = M.meanWidth([...st.S, st.x]);
+    ro.innerHTML = `$W(S)=${f3(W0)}$ (half perimeter), $W(S\\cup\\{x\\})=${f3(W1)}$. Copy cost increment $=${f3(cost)}$ (numerical ∫ of the orange curve ÷2 agrees). For an $N$-valued label with $\\log N=${f3(st.logN)}$: cost $\\le ${f3(cost * st.logN)}$ nats.` +
+      (cost < 1e-9 ? ' <b>x is inside the hull: copying is free.</b>' : '');
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const smith: Demo = (host, tex) => {
+  const presets: Record<string, string> = {
+    'Ex 5.1: [[1,1],[1,1+p]], p=3': '1 1\n1 4',
+    'p²·I₃ (visible divisibility)': '9 0 0\n0 9 0\n0 0 9',
+    'Vandermonde 0..3': '1 0 0 0\n1 1 1 1\n1 2 4 8\n1 3 9 27',
+    'diag(1, 2, 12)': '1 0 0\n0 2 0\n0 0 12',
+  };
+  const c = controls(host);
+  const ta = h('textarea', { rows: '4', cols: '22', spellcheck: 'false' }) as HTMLTextAreaElement;
+  ta.value = presets['Ex 5.1: [[1,1],[1,1+p]], p=3'];
+  select(c, 'preset', Object.keys(presets), Object.keys(presets)[0], (v) => { ta.value = presets[v]; draw(); });
+  const wrap = h('label', { class: 'ctl' }, '<span>prime p</span>'); const pin = h('input', { type: 'number', value: '3', min: '2' }); wrap.append(pin); c.append(wrap);
+  const mt = h('label', { class: 'ctl col' }, '<span>integer matrix (rows)</span>'); mt.append(ta); c.append(mt);
+  const pl = plotBox(host, 200);
+  const ro = readout(host);
+  function draw() {
+    const A = ta.value.trim().split('\n').map((r) => r.trim().split(/[\s,]+/).map(Number));
+    if (!A.length || A.some((r) => r.length !== A[0].length || r.some((v) => !Number.isFinite(v)))) { ro.textContent = 'Enter a rectangular integer matrix.'; return; }
+    const p = Math.max(2, Math.trunc(+pin.value));
+    const F = M.matrixFunctionals(A, p);
+    const tot = M.totalSavings(A);
+    const sum = tot.reduce((s, t) => s + t.saving, 0), size = M.frobeniusLogNorm(A);
+    pl.set([
+      { name: 'saving H − Bₚ', x: tot.map((_, i) => i), y: tot.map((t) => t.saving), slot: 1, kind: 'bar' },
+      { name: 'log‖T‖₂ (budget)', x: tot.map((_, i) => i), y: tot.map(() => size), slot: 3, dash: true },
+    ], { xTicks: tot.map((t, i) => ({ v: i, label: 'p=' + t.p })), title: 'product formula ledger' });
+    ro.innerHTML = `Smith diagonal: $(${F.d.join(',\\,')})$, rank $r=${F.r}$. At $p=${p}$: exponents $a_i=(${F.a.join(',')})$.<br>
+      $H=\\log r=${f3(F.H)}$, $P_p=\\log\\sum p^{-a_i}=${f3(F.P)}$, saving $=${f3(F.saving)}$ = visible $a_{\\min}\\log p=${f3(F.visible)}$ + hidden $${f3(F.hidden)}$ (≤ $\\log r$).<br>
+      All primes: $\\sum_p(H-B_p)=${f3(sum)}\\ \\le\\ \\log\\|T\\|_2=${f3(size)}$ ${sum <= size + 1e-12 ? '✓' : '✗'}.`;
+    tex(ro);
+  }
+  ta.addEventListener('input', draw); pin.addEventListener('input', draw);
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const pressure: Demo = (host, tex) => {
+  const st = { l: 1, a: Math.log(2), N: 10 };
+  const c = controls(host);
+  slider(c, 'wire length ℓ', 0.25, 3, 0.05, st.l, (v) => { st.l = v; draw(); });
+  slider(c, 'score a', 0.05, 3, 0.01, st.a, (v) => { st.a = v; draw(); });
+  slider(c, 'copies N', 2, 150, 1, st.N, (v) => { st.N = v; draw(); }, (v) => String(v));
+  const pl = plotBox(host, 240);
+  const ro = readout(host);
+  function draw() {
+    const as: number[] = [], R: number[] = [], fin: number[] = [];
+    for (let i = 1; i <= 40; i++) { const a = (3 * i) / 40; as.push(a); R.push(M.pressureWire(a, st.l)); fin.push(M.bestFiniteRate(st.N, a, st.l, 30 * st.N).rate); }
+    pl.set([{ name: 'pressure R(a)', x: as, y: R, slot: 1 }, { name: `best rate, N = ${st.N}`, x: as, y: fin, slot: 2, dash: true },
+      { name: 'current a', x: [st.a], y: [M.pressureWire(st.a, st.l)], slot: 3, kind: 'dot' }], { xLabel: 'score a', yLabel: 'rate' });
+    const b = M.bestFiniteRate(st.N, st.a, st.l, 50 * st.N);
+    ro.innerHTML = `$R(a)=\\ell\\log\\frac1{1-e^{-a/\\ell}}=${f3(M.pressureWire(st.a, st.l))}$, optimal degree per copy $\\delta^*=${f3(M.pressureArgmax(st.a, st.l))}$ $=-R'(a)$. Best finite rate at $N=${st.N}$: $${f3(b.rate)}$ at $D=${b.D}$ ($D/N=${f3(b.D / st.N)}$). With $\\ell=1,a=\\log2$: paper gives 0.455 ($N$=10), 0.658 ($N$=100), limit $\\log2$.`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const ledger6: Demo = (host, tex) => {
+  const st = { lm: 12, xi: 0.05, q: 101, E: 2 };
+  const c = controls(host);
+  slider(c, 'log₁₀ m', 2, 40, 1, st.lm, (v) => { st.lm = v; draw(); }, (v) => String(v));
+  slider(c, 'ξ', 0.001, 0.2, 0.001, st.xi, (v) => { st.xi = v; draw(); });
+  slider(c, 'q', 3, 1000, 1, st.q, (v) => { st.q = v; draw(); }, (v) => String(v));
+  slider(c, 'entropy E', 0, 50, 0.5, st.E, (v) => { st.E = v; draw(); });
+  const pl = plotBox(host, 200);
+  const ro = readout(host);
+  function draw() {
+    const logm = st.lm * Math.log(10);
+    const A = Math.floor(Math.sqrt(logm));
+    const surplus = Math.exp(st.xi * logm), extra = A * Math.log(st.q);
+    pl.set([
+      { name: 'savings beyond m·log q (= m^ξ)', x: [0], y: [surplus], slot: 1, kind: 'bar' },
+      { name: 'size beyond m·log q (A log q + E)', x: [1], y: [extra + st.E], slot: 2, kind: 'bar' },
+    ], { xTicks: [{ v: 0, label: 'savings' }, { v: 1, label: 'size' }], logY: false, title: 'per output, beyond break-even' });
+    ro.innerHTML = `Break-even: $m$ tags save $m\\log q$, $m$ digits cost $m\\log q$ (cancel). Left: the zero’s surplus $m^\\xi=${f3(surplus)}$. Right: $A\\log q+E=${f3(extra)}+${f3(st.E)}$ with $A=\\lfloor\\sqrt{\\log m}\\rfloor=${A}$. ` +
+      (surplus > extra + st.E ? '<span class="ok">Surplus wins ⇒ arithmetic cannot afford unpaid information in the extra digits ⇒ $e(T)\\le o(1)$.</span>' : '<span class="bad">Not yet: increase m — $m^\\xi$ eventually beats $\\sqrt{\\log m}\\,\\log q$.</span>');
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const dwork: Demo = (host, tex) => {
+  const ps = M.sieve(100);
+  const pl = plotBox(host, 230);
+  pl.set([
+    { name: '1/p (Vandermonde)', x: ps, y: ps.map((p) => 1 / p), slot: 3, dash: true },
+    { name: 'γₚ = p/(p²−1) (Lubin–Tate)', x: ps, y: ps.map(M.lubinTateSlope), slot: 2 },
+    { name: 'dₚ = (p−1)/p² (Dwork)', x: ps, y: ps.map(M.dworkSlope), slot: 1 },
+  ], { xLabel: 'prime p', logY: true, logX: true, yLabel: 'rate per unit' });
+  const ro = readout(host);
+  ro.innerHTML = `All three agree to first order ($\\approx1/p$): $\\gamma_p=\\frac1p+\\frac1{p^3}+\\dots$, $d_p=\\frac1p-\\frac1{p^2}$. Dwork’s rate holds at <b>every unramified prime</b> with no auxiliary CM field: the price of exponential series is only $1/p^2$. Weight in the prime sum: $d_p\\log p$.`;
+  tex(ro);
+};
+
+// ---------------------------------------------------------------------------
+const slope: Demo = (host, tex) => {
+  const st = { p: 5, k: 3 };
+  const c = controls(host);
+  select(c, 'p', [2, 3, 5, 7, 11, 13], st.p, (v) => { st.p = +v; draw(); });
+  select(c, 'k factors', [2, 3, 4, 5, 6], st.k, (v) => { st.k = +v; draw(); });
+  const ro = readout(host);
+  function draw() {
+    const { p, k } = st;
+    const full = M.polyPow(M.gPoly(p), k), filt = M.slopeFiltered(p, k);
+    const fmtP = (P: M.Poly) => [...P.entries()].sort((a, b) => a[0] - b[0]).filter(([, c]) => c !== 0n)
+      .map(([e, c]) => `<tr><td>$X^{${e}}$</td><td>${c}</td><td>${M.vpBig(c, p)}</td></tr>`).join('');
+    ro.innerHTML = `<div class="two"><div><b>unfiltered $g^{${k}}$</b><table class="mt"><tr><th>mono</th><th>coeff</th><th>$v_p$</th></tr>${fmtP(full)}</table></div>
+      <div><b>slope-filtered $v_${k}$</b><table class="mt"><tr><th>mono</th><th>coeff</th><th>$v_p$</th></tr>${fmtP(filt)}</table></div></div>
+      <p>$g(X)=1+${p}X+X^2$. In the middle degree $X^{${k}}$ the unfiltered coefficient mixes all splittings (valuation ${M.vpBig(full.get(k) ?? 0n, p)}); the filter keeps only the splitting where each factor carries $1/i$ of the degree, so it has valuation $${M.vpBig(filt.get(k) ?? 0n, p)}=k$: <b>one tag per factor</b>.</p>`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const aperture: Demo = (host, tex) => {
+  const st = { lo: 2, hi: 3, v: 0.01, L: 1 };
+  const c = controls(host);
+  slider(c, 'cone r/s ≥', 0.5, 5, 0.05, st.lo, (v) => { st.lo = v; draw(); });
+  slider(c, 'cone r/s ≤', 0.6, 8, 0.05, st.hi, (v) => { st.hi = v; draw(); });
+  slider(c, 'v (copy at vD)', 0.005, 0.5, 0.005, st.v, (v) => { st.v = v; draw(); });
+  const svgHost = h('div', { class: 'svgbox' }); host.append(svgHost);
+  const ro = readout(host);
+  function draw() {
+    const hi = Math.max(st.hi, st.lo + 0.05);
+    const D = M.apertureDelta(st.lo, hi);
+    const S = 160, cx = S / 2, cy = S / 2, R = 70;
+    const a1 = Math.atan(st.lo), a2 = Math.atan(hi);
+    const arc = (a: number) => `${cx + R * Math.cos(a)},${cy - R * Math.sin(a)}`;
+    const Ky: M.Pt[] = [[0, 0], [2 * st.L, -st.L], [-3 * st.L, st.L]];
+    const vD: M.Pt = [st.v, 0];
+    const cost = M.copyCost(Ky, vD).cost;
+    const sc = 18, P = (p: M.Pt) => `${cx + p[0] * sc},${cy - p[1] * sc}`;
+    svgHost.innerHTML = `<div class="two"><svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:240px"><text x="4" y="12" class="lbl">momenta P=(s,r)</text>
+      <line x1="0" x2="${S}" y1="${cy}" y2="${cy}" class="ax"/><line y1="0" y2="${S}" x1="${cx}" x2="${cx}" class="ax"/>
+      <path d="M${cx},${cy} L${arc(a1)} A${R},${R} 0 0 0 ${arc(a2)} Z" class="cone"/><text x="${cx + 30}" y="${cy - 60}" class="lbl">Ω</text></svg>
+      <svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:240px"><text x="4" y="12" class="lbl">positions</text>
+      <line x1="0" x2="${S}" y1="${cy}" y2="${cy}" class="ax"/><line y1="0" y2="${S}" x1="${cx}" x2="${cx}" class="ax"/>
+      <polygon points="${Ky.map(P).join(' ')}" class="hull"/><circle cx="${cx + sc}" cy="${cy}" r="3" class="pt"/><text x="${cx + sc + 4}" y="${cy + 12}" class="lbl">D</text>
+      <circle cx="${cx + Math.max(st.v * sc, 3)}" cy="${cy}" r="4" class="pt2"/><text x="4" y="${S - 6}" class="lbl">K_y (L=1) and copy at vD</text></svg></div>`;
+    const ok = st.lo >= 2 - 1e-9 && hi <= 3 + 1e-9 || true;
+    ro.innerHTML = `$\\Delta=\\int_\\Omega s\\,d\\mu=\\tfrac12(\\sin\\arctan ${f3(hi)}-\\sin\\arctan ${f3(st.lo)})=${f3(D)}$ (paper: $\\Omega=\\{2\\le r/s\\le3\\}$, $\\Delta\\approx0.0271$).<br>
+      Copy increment of $vD$ over $K_y$: $W(K_y\\cup\\{vD\\})-W(K_y)=${f3(cost)}\\ \\ge\\ v\\Delta_{2,3}=${f3(st.v * M.apertureDelta(2, 3))}$ ${cost + 1e-12 >= st.v * M.apertureDelta(2, 3) ? '✓' : '✗'}. Per extra digit the gain is $\\ge v\\Delta\\log q$; with $A$ digits: $c_0A$, $c_0=\\Delta\\log q/100$.${ok ? '' : ''}`;
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const half: Demo = (host, tex) => {
+  const st = { beta: 0.7 };
+  const c = controls(host);
+  slider(c, 'β* (real part of the zero)', 0.5, 1, 0.005, st.beta, (v) => { st.beta = v; draw(); });
+  const pl = plotBox(host, 240);
+  const ro = readout(host);
+  function draw() {
+    const delta = Math.max(0, (st.beta - 0.5) / 10 - 1e-6), xi = delta / 1000;
+    const th: number[] = [], gain: number[] = [], cost: number[] = [];
+    for (let i = 0; i <= 200; i++) { const t = i / 200; th.push(t); gain.push(t * (1 - xi) + st.beta - 1); cost.push(1 - (2 + 60 * xi) * t); }
+    const lo = (1 - st.beta) / (1 - xi), hiT = 1 / (2 + 60 * xi);
+    pl.set([
+      { name: 'gain margin: θ(1−ξ)+β*−1', x: th, y: gain, slot: 1 },
+      { name: 'budget margin: 1−(2+60ξ)θ', x: th, y: cost, slot: 2 },
+      { name: 'chosen θ = ½ − δ', x: [0.5 - delta], y: [0], slot: 3, kind: 'dot' },
+    ], { xLabel: 'θ, where m = X^θ', yLabel: 'margin / log X', yMin: -0.6, yMax: 0.6 });
+    ro.innerHTML = `Both margins must be $>0$: need $\\theta>${f3(lo)}$ (surplus beats $m^\\xi$) and $\\theta<${f3(hiT)}$ (angular budget $m^{2+60\\xi}=o(X)$). ` +
+      (lo < hiT ? `<span class="ok">Window open: $(${f3(lo)},${f3(hiT)})$; the paper takes $\\theta=\\frac12-\\delta=${f3(0.5 - delta)}$ with $\\delta=${f3(delta)}$.</span>` : '<span class="bad">Window closed: at β* = ½ gain (linear in m) and cost (quadratic in m) meet exactly at θ = ½. That is the critical line.</span>');
+    tex(ro);
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------------------
+const prop91: Demo = (host, tex) => {
+  const st = { eps: 0.05, c: 1, E: 1 };
+  const c = controls(host);
+  slider(c, 'ε = Σw − M', 0.001, 0.3, 0.001, st.eps, (v) => { st.eps = v; draw(); });
+  slider(c, 'constant c', 0, 10, 0.1, st.c, (v) => { st.c = v; draw(); });
+  slider(c, 'fixed E (qualitative)', 0, 10, 0.1, st.E, (v) => { st.E = v; draw(); });
+  const pl = plotBox(host, 230);
+  const ro = readout(host);
+  function draw() {
+    const ms: number[] = [], ent: number[] = [];
+    for (let m = 1; m <= 400; m += 3) { ms.push(m); ent.push(Math.min(1, Math.exp(1 - (m * st.eps - st.c)))); }
+    pl.set([{ name: 'entropic: κ/ℓ ≤ e^{1−ϱ}', x: ms, y: ent, slot: 1 }], { xLabel: 'multiplicity m', logY: true, yLabel: 'max load fraction', yMin: 1e-12, yMax: 1 });
+    const mStar = (st.c + st.E) / st.eps;
+    ro.innerHTML = `<b>Qualitative</b> ($\\kappa=1$): contradiction as soon as $m>(c+E)/\\varepsilon=${f3(mStar)}$. One inequality suffices, because nondegeneracy says the load is exactly 1.<br>
+      <b>Entropic</b>: the inequality only forces the load to be exponentially small ($\\varrho=m\\varepsilon-c$), never zero, so a <i>second, independent lower bound</i> is needed. That is Thm 6.3.`;
+    tex(ro);
+  }
+  draw();
+};
+
+export const DEMOS: Record<string, Demo> = { psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
