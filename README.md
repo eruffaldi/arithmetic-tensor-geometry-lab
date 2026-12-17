@@ -1,41 +1,51 @@
 # ATG Lab — reading the OpenAI ERH proof as a trace graph
 
-A single-file HTML study app for Tokuhiro Eto's introduction to the OpenAI proof of the extended Riemann hypothesis and to *arithmetic tensor geometry*.
+**Live page:** https://eruffaldi.github.io/arithmetic-tensor-geometry-lab/
+
+> ## Disclaimer — what this is, and why
+>
+> **What it is.** A personal study tool. It helps me read Tokuhiro Eto’s introduction to the OpenAI proof of the extended Riemann hypothesis (ERH) and to *arithmetic tensor geometry* (hexagon:2612.01637v1). It is a single HTML page that organises the paper’s definitions, theorems, equations and examples as a **traceability graph**, adds plain-language explanations, background definitions, interactive demos and small SymPy checks, in English and Italian.
+>
+> **What it is not.**
+> - It is **not** a verification of the proof, a peer review, or an endorsement of any claim about ERH. Statements about what was proved, checked or formalised are reported from Eto’s paper and the sources it cites; I have not independently verified the proof.
+> - It is **not** written by a number theorist. I am a software engineer (PhD in perceptual robotics, now working on medical-device software), and the proof is research-level mathematics well outside my field. The explanations, analogies and background cards are my paraphrases for learning purposes and **may contain errors or oversimplifications**. Always defer to the original papers.
+> - The numerical demos reproduce the paper’s worked examples and constants. They illustrate ideas; they prove nothing.
+>
+> **Why I am doing it.** Two reasons.
+> 1. **To understand the architecture of the proof**, not to check it line by line: why a zero off the critical line would produce too many primes, why the proof needs tensors placed in the plane, and why the exponent is exactly ½. The app opens with these three questions.
+> 2. **To try an idea from my day job on mathematics.** In regulated software (IEC 62304, ISO 14971) we keep requirements, design, tests and risks connected by traceability links. Here the same model is applied to a proof: theorems play the role of requirements, “depends on” links are trace links, and examples, demos and executable checks play the role of tests. A coverage matrix shows which claims are “tested” by an example. I want to see whether this makes a hard text easier to navigate and learn.
+>
+> The app was built with the help of Claude (Anthropic) as a coding and explanation assistant. Mathematical content is credited to its authors node by node; see *Attributions* below.
 
 ## Features
-- **Reading path**: 13 chapters (orientation → target → Chebyshev → Bombieri → tensors → H → ATG → upper bound → lower bound → ½ → number fields → comparison → Lean), each with a learning goal and progress bar.
-- **Trace model for math**: 77 nodes (goal, definitions, theorems, equations, examples, demos, concepts, remarks) with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class (Eto App. B) and verification notes.
-  - **Trace view**: ancestor/descendant cone of any node as a layered graph.
-  - **Matrix view**: claims × examples/demos/checks coverage (like requirements × tests), gaps highlighted.
-  - **Refs view**: every source with the nodes citing it.
-- **16 interactive demos** with plots: ψ(x)−x with a fake off-line zero, integer product-formula ledger, Bombieri budget & Hermitian curve, Vandermonde→Mertens, Example 4.1 brute-force ranks, temperature window, draggable mean-width / copy-cost playground (presets: Ex 4.4, final copy, reflection, aperture), Smith-normal-form ledger, Bose pressure, §6.5 ledger, Dwork vs Lubin–Tate slopes, slope filters (Ex 6.1), aperture Δ, the ½ window, Proposition 9.1 regimes.
-- **17 SymPy checks**: copy, download `.py`, run in-page (Pyodide, opt-in) or open in JupyterLite.
-- **Export**: chapter / bookmarks / whole path → Jupyter notebook; all checks → `.py`; everything → Markdown; trace graph → JSON (nodes, edges, refs).
-- **Bookmarks + notes + “understood” marks**, persisted in `localStorage`; search (`/`); deep links (`#n=<id>`, `#v=trace&n=<id>`); light/dark; responsive (phone drawer TOC).
-- Encoding: **Base64 inline payload** (speed); KaTeX + fonts decoded lazily after first paint.
+- **Easy part first**: the three key questions (why a bad zero ⇒ too many primes, why tensors, why ½), each with a short and a longer answer and a demo.
+- **Reading path**: 16 chapters: Easy part → Orientation (the proof in seven plain steps, clickable roadmap) → Basics → Toolkit → the paper’s chapters (target, Chebyshev, Bombieri, tensors, H, ATG, upper bound, lower bound, ½, number fields, comparison, Lean).
+- **Plain-language layer on every card**: “In one sentence”, “Role in the proof”, “Think of it as”; an *Ideas only* switch hides the formal content.
+- **Basics** (20 definitions from scratch, each with extra worked examples) and **Toolkit** (18 background concepts from outside the paper: p-adics, product formula, auxiliary polynomials, Frobenius, Riemann–Roch, tensors and Strassen’s spectrum, log-sum-exp, convexity, Smith normal form, heights, entropy, ultraproducts, CAT(0), Lean), linked as prerequisites in the trace graph.
+- **Trace model**: 119 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
+- **English / Italian** switch for the interface, all titles, the plain-language layer, Basics and Easy part (the paper’s formal blocks stay in English).
+- **16 interactive demos** with plots (ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
+- **32 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
+- **Export**: chapter / bookmarks / whole path → Jupyter notebook; checks → `.py`; everything → Markdown; trace graph → JSON. Bookmarks, notes and “understood” marks are kept in the browser.
+- Single file, KaTeX and fonts inlined (Base64 payload, decoded after first paint).
 
 ## Local usage
 ```
-make test    # type-check + unit tests in Docker (33 tests, requirement IDs in titles)
+make test    # type-check + 40 unit tests in Docker (requirement IDs in test titles)
 make build   # tests, then writes dist/index.html
 make dev     # rebuild and serve on http://localhost:3000
 make clean
 ```
+Without Docker: `npm ci && npm test && npm run package`.
 
 ## Layout
-`src/math.ts` numerics · `src/content.ts` node graph, chapters, references · `src/model.ts` trace derivations, search, export · `src/demos.ts` interactive demos · `src/plot.ts` canvas plots · `src/index.ts` app shell · `src/payload.ts` Base64 codec · `scripts/bundle.ts` single-file packager · `SPEC.md` requirements, test matrix, risks.
-
-## Content note
-Explanations are paraphrases written for study, with formulas restated from the paper; every node points to Eto's section and page and to the primary sources. The app reproduces numerical examples; it does not by itself verify the proof.
+`src/math.ts` numerics · `src/content.ts` paper nodes, chapters, references · `src/easy.ts` the three key questions · `src/basics.ts`, `src/basics_more.ts` Basics · `src/intuition.ts` plain-language layer, Toolkit, chapter stories · `src/it.ts`, `src/i18n.ts` Italian and UI strings · `src/model.ts` trace derivations, search, export · `src/demos.ts`, `src/plot.ts` demos and plots · `src/index.ts` app shell · `scripts/bundle.ts` single-file packager · `SPEC.md` requirements, test traceability, risks.
 
 ## Attributions & licensing
-- **KaTeX** 0.16 (JS, auto-render, CSS, fonts) — MIT License, © 2013–2020 Khan Academy and other contributors. https://github.com/KaTeX/KaTeX — bundled inline. The KaTeX fonts are derived from Computer Modern / AMS fonts and distributed under the SIL Open Font License 1.1 as part of KaTeX.
-- **Pyodide** (loaded on demand from cdn.jsdelivr.net, not bundled) — MPL 2.0. https://pyodide.org
-- **SymPy** (in Pyodide / exported scripts) — BSD 3-Clause. https://sympy.org
-- **JupyterLite** demo REPL (external link only) — BSD 3-Clause. https://jupyterlite.readthedocs.io
+- **Mathematical content** summarises T. Eto, hexagon:2612.01637v1, and the works it cites (OpenAI preprints, Bombieri, Strassen, Dwork, Schneider, Bombieri–Gubler, …); background cards cite standard textbooks (Koblitz, Neukirch, Bürgisser–Clausen–Shokrollahi, Bridson–Haefliger, Guth, Schoutens, Edwards, Schmidt). Credits are given per node in the app and in the References view.
+- **KaTeX** 0.16 (JS, auto-render, CSS, fonts) — MIT License, © 2013–2020 Khan Academy and other contributors — bundled inline. KaTeX fonts: SIL Open Font License 1.1.
+- **Pyodide** (loaded on demand from cdn.jsdelivr.net, not bundled) — MPL 2.0. **SymPy** — BSD 3-Clause. **JupyterLite** (external link only) — BSD 3-Clause.
 - **esbuild** (MIT), **TypeScript** (Apache 2.0), **tsx** (MIT) — build-time only.
-- Color palette: reference categorical slots 1–3 of the data-viz guideline (validated light/dark).
-- Mathematical content summarises: T. Eto, hexagon:2612.01637v1, and the works it cites (OpenAI preprints [12–15], Bombieri, Strassen, Dwork, …), credited per node.
 
 ```
 KaTeX — The MIT License (MIT)

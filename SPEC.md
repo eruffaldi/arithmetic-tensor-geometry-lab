@@ -15,6 +15,8 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | UR-005 | Bookmark nodes, write personal notes, mark nodes as understood and see progress. |
 | UR-006 | Search across titles, statements, sections and Lean paths. |
 | UR-007 | Export checks and notes to Python/SymPy, Jupyter notebooks, Markdown and a machine-readable trace graph. |
+| UR-009 | Understand each step conceptually before (or instead of) its formal statement, with background from outside the paper. |
+| UR-010 | Read the lab in Italian or English, and look up elementary definitions (basics) and a glossary. |
 | UR-008 | Work as one portable HTML file, offline for reading, on desktop and phone, light and dark. |
 
 ## 2. System requirements
@@ -33,7 +35,13 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-010 | Every node body has balanced TeX delimiters, so KaTeX renders every formula. | UR-001 |
 | SR-011 | Every demo id referenced by a node is implemented. | UR-003 |
 | SR-012 | Bookmarks, notes, progress, last position and theme persist in `localStorage`, degrading to memory if unavailable. | UR-005 |
-| SR-013 | URL hash encodes view + node/chapter (deep links, back/forward). | UR-002, UR-004 |
+| SR-013 | URL hash encodes view + node/chapter as a plain `#name` (deep links, back/forward). | UR-002, UR-004 |
+| SR-014 | Every node carries a plain-language idea (plus role in the proof / analogy where useful); an “Ideas only” mode hides formal content. | UR-009 |
+| SR-016 | EN/IT switch (persisted, defaults to browser language) localises UI, chapters, all node titles and plain-language fields, Basics bodies, glossary and exports; search matches both languages; paper formal blocks stay EN with a visible note. | UR-010 |
+| SR-018 | The reading path opens with an “Easy part”: the three key questions (why a bad zero ⇒ too many primes, why tensors, why ½), bilingual, linked to the detailed nodes. | UR-009 |
+| SR-019 | Every Basics definition carries ≥ 3 extra worked examples in EN and IT; four hook definitions (information, ⊕/⊗, dot product, curves over finite fields) link Basics to the Toolkit and paper nodes. | UR-010 |
+| SR-017 | KaTeX hydration starts on idle with a hard timeout fallback (some pages never report idle). | UR-008 |
+| SR-015 | A Toolkit chapter of background concepts (outside the paper, cited) is linked into the trace graph as prerequisites of paper nodes and chapters. | UR-009, UR-002 |
 
 ## 3. Subsystem requirements
 
@@ -62,10 +70,17 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-009 | `SR-007 mean width: … matches integral (SR-009)` |
 | SR-010 | `SR-010 every node body has balanced TeX delimiters` |
 | SR-011 | `SR-011 every demo referenced by a node exists` |
+| SR-014 | `SR-014 every node has a plain-language idea; TeX balanced …` |
+| SR-015 | `SR-015 every toolkit concept is a prerequisite …` |
+| SR-016 | `SR-016 every node and chapter has an Italian title …`; `SR-016 t() substitutes variables …` |
+| SR-018 | `SR-018 the reading path starts with the three key questions` |
+| SR-019 | `SR-019 every Basics definition has at least 3 extra examples …` |
+| SR-017 | Headless check: `.katex` count > 0 within 1 s on every chapter, both locales. |
+| SR-010 (HTML safety) | `SR-010 no raw "<letter" inside TeX …` |
 | SSR-001…005 | `SSR-001 Smith normal form …` … `SSR-005 Dwork slope …` |
 | SR-012, SR-013, SSR-006, SSR-007 | Verified by headless-browser smoke test (Playwright: render all chapters, mount all demos, bookmark → reload → persisted, notebook download). Not in the Node unit suite (DOM). |
 
-All 17 embedded Python checks were additionally executed with CPython + SymPy 1.13 and reproduce the paper's values (e.g. Δ = 0.027128…, best rates 0.4553 / 0.6575, v₃ = 1 + p³X³ + X⁶).
+All 32 embedded Python checks were additionally executed with CPython + SymPy 1.13 and reproduce the paper's values (e.g. Δ = 0.027128…, best rates 0.4553 / 0.6575, v₃ = 1 + p³X³ + X⁶).
 
 ## 5. Risk analysis & mitigations
 

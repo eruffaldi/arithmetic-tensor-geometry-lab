@@ -1,5 +1,6 @@
 // Trace model: derived links, coverage, search, export. No DOM.
 import { CHAPTERS, NODES, MathNode, REFS } from './content';
+import { L } from './i18n';
 
 export const byId = new Map<string, MathNode>(NODES.map((n) => [n.id, n]));
 
@@ -86,7 +87,7 @@ export function plain(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\\[a-zA-Z]+/g, ' ').replace(/[${}^_]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const INDEX = NODES.map((n) => ({ n, title: norm(n.title), text: norm(`${n.id} ${n.sec} ${plain(n.body)} ${n.lean?.path ?? ''}`) }));
+const INDEX = NODES.map((n) => { const it = L(n, 'it'); return { n, title: norm(`${n.title} ${it.title}`), text: norm(`${n.id} ${n.sec} ${plain(n.idea ?? '')} ${plain(n.why ?? '')} ${plain(n.analogy ?? '')} ${plain(n.body)} ${plain(it.idea ?? '')} ${plain(it.why ?? '')} ${plain(it.analogy ?? '')} ${it.bodyLocal ? plain(it.body) : ''} ${n.lean?.path ?? ''}`) }; });
 export function search(q: string, limit = 20): { node: MathNode; score: number; snippet: string }[] {
   const terms = norm(q).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
@@ -100,7 +101,7 @@ export function search(q: string, limit = 20): { node: MathNode; score: number; 
       score += (inT ? 5 : 0) + (inB ? 1 : 0);
     }
     if (!ok) continue;
-    const p = plain(e.n.body);
+    const ln = L(e.n); const p = plain((ln.idea ?? '') + ' ' + ln.body);
     const at = norm(p).indexOf(terms[0]);
     const snippet = at >= 0 ? (at > 40 ? '…' : '') + p.slice(Math.max(0, at - 40), at + 80) + '…' : p.slice(0, 110) + '…';
     out.push({ node: e.n, score, snippet });
@@ -113,12 +114,14 @@ export function citeText(n: MathNode): string {
   return (n.cites ?? []).map((c) => `[${REFS[String(c.r)]?.short ?? c.r}${c.loc ? ', ' + c.loc : ''}]`).join(' ');
 }
 export function toMarkdown(n: MathNode): string {
-  const md = n.body
+  const ln = L(n);
+  const md = ln.body
     .replace(/<li>/g, '\n- ').replace(/<\/p>\s*<p>/g, '\n\n').replace(/<br\s*\/?>/g, '\n')
     .replace(/<tr>/g, '\n| ').replace(/<\/t[dh]>/g, ' |').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
   const meta = [`*${n.kind}* · Eto ${n.sec}${n.page ? ', p. ' + n.page : ''}`, citeText(n), n.lean ? `Lean: \`${n.lean.path}\` (class ${n.lean.cls ?? '?'})` : '', n.status ? `Status: ${n.status}` : '']
     .filter(Boolean).join('  \n');
-  return `### ${n.title}  \`${n.id}\`\n\n${md}\n\n${meta}`;
+  const intu = [ln.idea ? `**💡** ${ln.idea.replace(/<[^>]+>/g, '')}` : '', ln.why ? `**→** ${ln.why}` : '', ln.analogy ? `**≈** ${ln.analogy}` : ''].filter(Boolean).join('\n\n');
+  return `### ${ln.title}  \`${n.id}\`\n\n${intu ? intu + '\n\n' : ''}${md}\n\n${meta}`;
 }
 const HEADER = `import sympy as sp, math, warnings\nwarnings.filterwarnings("ignore", category=DeprecationWarning)\ntry:\n    import numpy as np\nexcept ImportError:\n    pass\n`;
 export function toPython(nodes: MathNode[]): string {

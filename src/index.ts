@@ -2,18 +2,19 @@ import { CHAPTERS, NODES, REFS, MathNode, Kind } from './content';
 import * as T from './model';
 import { DEMOS } from './demos';
 import { decodeBase64Text } from './payload';
+import { t as tx, L, LC, setLang, getLang, Lang, kindName } from './i18n';
 
 // ---------------- state & persistence ----------------
-type View = 'read' | 'trace' | 'matrix' | 'bookmarks' | 'refs';
-interface Saved { bm: string[]; done: string[]; notes: Record<string, string>; last?: string; theme?: string }
+type View = 'read' | 'trace' | 'matrix' | 'bookmarks' | 'refs' | 'glossary';
+interface Saved { bm: string[]; done: string[]; notes: Record<string, string>; last?: string; theme?: string; mode?: string; lang?: string }
 const KEY = 'atg-lab-v1';
 function load(): Saved {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { bm: s.bm ?? [], done: s.done ?? [], notes: s.notes ?? {}, last: s.last, theme: s.theme }; }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { bm: s.bm ?? [], done: s.done ?? [], notes: s.notes ?? {}, last: s.last, theme: s.theme, mode: s.mode, lang: s.lang }; }
   catch { return { bm: [], done: [], notes: {} }; }
 }
 const saved = load();
 const bm = new Set(saved.bm), done = new Set(saved.done);
-function persist() { try { localStorage.setItem(KEY, JSON.stringify({ bm: [...bm], done: [...done], notes: saved.notes, last: saved.last, theme: saved.theme })); } catch { /* storage unavailable: keep in memory */ } }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ bm: [...bm], done: [...done], notes: saved.notes, last: saved.last, theme: saved.theme, mode: saved.mode, lang: saved.lang })); } catch { /* storage unavailable: keep in memory */ } }
 
 const st: { view: View; ch: string; node: string | null } = { view: 'read', ch: CHAPTERS[0].id, node: null };
 
@@ -62,7 +63,7 @@ function setHash() {
 function readHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) { if (saved.last && T.byId.has(saved.last)) { st.node = saved.last; st.ch = T.byId.get(saved.last)!.ch; } return; }
-  if (h === 'matrix' || h === 'bookmarks' || h === 'refs') { st.view = h; return; }
+  if (h === 'matrix' || h === 'bookmarks' || h === 'refs' || h === 'glossary') { st.view = h; return; }
   if (h.startsWith('trace-') && T.byId.has(h.slice(6))) { st.view = 'trace'; st.node = h.slice(6); st.ch = T.byId.get(st.node)!.ch; return; }
   if (T.byId.has(h)) { st.view = 'read'; st.node = h; st.ch = T.byId.get(h)!.ch; return; }
   if (CHAPTERS.some((x) => x.id === h)) { st.view = 'read'; st.ch = h; st.node = null; }
@@ -78,23 +79,23 @@ export function go(id: string, view: View = 'read') {
 
 // ---------------- header ----------------
 function renderViews() {
-  const vs: [View, string][] = [['read', 'Read'], ['trace', 'Trace'], ['matrix', 'Matrix'], ['bookmarks', `★ ${bm.size}`], ['refs', 'Refs']];
+  const vs: [View, string][] = [['read', tx('read')], ['trace', tx('trace')], ['matrix', tx('matrix')], ['glossary', tx('glossary')], ['bookmarks', `★ ${bm.size}`], ['refs', tx('refs')]];
   $('views').innerHTML = vs.map(([v, l]) => `<button class="btn ${st.view === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('');
   $('views').querySelectorAll('button').forEach((b) => (b.onclick = () => { st.view = (b as HTMLElement).dataset.v as View; render(); window.scrollTo(0, 0); }));
 }
 
 function renderToc() {
   const prog = (ch: string) => { const ns = NODES.filter((n) => n.ch === ch); return `${ns.filter((n) => done.has(n.id)).length}/${ns.length}`; };
-  let html = '<div class="tocsec">Reading path</div>';
+  let html = `<div class="tocsec">${tx('readingPath')}</div>`;
   for (const c of CHAPTERS) {
-    html += `<div class="ch ${c.id === st.ch ? 'cur' : ''}" data-ch="${c.id}"><span>${esc(c.title)}</span><span class="prog">${prog(c.id)}</span></div><div class="nodes">`;
+    html += `<div class="ch ${c.id === st.ch ? 'cur' : ''}" data-ch="${c.id}"><span>${esc(LC(c).title)}</span><span class="prog">${prog(c.id)}</span></div><div class="nodes">`;
     for (const n of NODES.filter((x) => x.ch === c.id))
-      html += `<div class="nd ${done.has(n.id) ? 'done' : ''}" data-id="${n.id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${bm.has(n.id) ? '★ ' : ''}${esc(n.title)}</span></div>`;
+      html += `<div class="nd ${done.has(n.id) ? 'done' : ''}" data-id="${n.id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${bm.has(n.id) ? '★ ' : ''}${esc(L(n).title)}</span></div>`;
     html += '</div>';
   }
   if (bm.size) {
-    html += '<div class="tocsec">Bookmarks</div>';
-    for (const id of bm) { const n = T.byId.get(id); if (n) html += `<div class="nd" data-id="${id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${esc(n.title)}</span></div>`; }
+    html += `<div class="tocsec">${tx('bookmarks')}</div>`;
+    for (const id of bm) { const n = T.byId.get(id); if (n) html += `<div class="nd" data-id="${id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${esc(L(n).title)}</span></div>`; }
   }
   const toc = $('toc'); toc.innerHTML = html;
   toc.querySelectorAll('.ch').forEach((e) => ((e as HTMLElement).onclick = () => { st.ch = (e as HTMLElement).dataset.ch!; st.node = null; st.view = 'read'; document.body.classList.remove('tocopen'); render(); window.scrollTo(0, 0); }));
@@ -104,31 +105,36 @@ function renderToc() {
 // ---------------- cards ----------------
 function chip(id: string): string {
   const n = T.byId.get(id); if (!n) return '';
-  return `<span class="chip" data-go="${id}" title="${esc(n.title)}"><i style="color:var(--k-${n.kind})">${KABBR[n.kind]}</i>${esc(n.title.length > 38 ? n.title.slice(0, 36) + '…' : n.title)}</span>`;
+  const tt = L(n).title;
+  return `<span class="chip" data-go="${id}" title="${esc(tt)}"><i style="color:var(--k-${n.kind})">${KABBR[n.kind]}</i>${esc(tt.length > 38 ? tt.slice(0, 36) + '…' : tt)}</span>`;
 }
 function citeChips(n: MathNode) {
   return (n.cites ?? []).map((c) => `<span class="chip" data-ref="${c.r}" title="${esc(REFS[String(c.r)]?.full ?? '')}">[${esc(REFS[String(c.r)]?.short ?? String(c.r))}${c.loc ? ', ' + esc(c.loc) : ''}]</span>`).join('');
 }
 function cardHtml(n: MathNode): string {
   const ub = T.usedBy.get(n.id) ?? [];
+  const l = L(n), it = getLang() === 'it';
   return `<article class="card" id="n-${n.id}" style="--kc:var(--k-${n.kind})">
-    <div class="top"><span class="k k-${n.kind}">${n.kind}</span><h3>${esc(n.title)}</h3>
-      <div class="acts"><button data-bm="${n.id}" class="${bm.has(n.id) ? 'on' : ''}" title="Bookmark">${bm.has(n.id) ? '★' : '☆'}</button>
-      <button data-done="${n.id}" class="${done.has(n.id) ? 'done' : ''}" title="Mark as understood">${done.has(n.id) ? '☑' : '☐'}</button>
-      <button data-trace="${n.id}" title="Open in trace view">⌥</button><button data-link="${n.id}" title="Copy link">🔗</button></div></div>
-    <div class="meta"><code>${n.id}</code> · Eto ${esc(n.sec)}${n.page ? `, p. ${n.page}` : ''}</div>
-    <div class="body">${n.body}</div>
-    ${n.demo ? `<div class="demo" data-demo="${n.demo}"><div class="ph">Interactive demo loads when visible…</div></div>` : ''}
-    ${n.py ? `<details class="py"><summary>Python / SymPy check</summary><pre><code>${esc(n.py)}</code></pre>
-      <div class="bar"><button class="btn" data-copy="${n.id}">Copy</button><button class="btn" data-dl="${n.id}">Download .py</button><button class="btn" data-run="${n.id}">Run here (Pyodide)</button><a class="btn" href="${esc(T.jupyterLiteUrl(n.py))}" target="_blank" rel="noopener">JupyterLite ↗</a></div><pre class="out" hidden></pre></details>` : ''}
+    <div class="top"><span class="k k-${n.kind}">${kindName(n.kind)}</span><h3>${esc(l.title)}</h3>
+      <div class="acts"><button data-bm="${n.id}" class="${bm.has(n.id) ? 'on' : ''}" title="${tx('bmTitle')}">${bm.has(n.id) ? '★' : '☆'}</button>
+      <button data-done="${n.id}" class="${done.has(n.id) ? 'done' : ''}" title="${tx('markTitle')}">${done.has(n.id) ? '☑' : '☐'}</button>
+      <button data-trace="${n.id}" title="${tx('traceTitle')}">⌥</button><button data-link="${n.id}" title="${tx('linkTitle')}">🔗</button></div></div>
+    <div class="meta"><code>${n.id}</code> · ${n.outside ? `<span class="outside">${tx('outside')}</span>` : `Eto ${esc(n.sec)}${n.page ? `, p. ${n.page}` : ''}`}</div>
+    ${l.idea ? `<div class="idea"><span class="lab2">${tx('inOne')}</span>${l.idea}</div>` : ''}
+    ${l.why || l.analogy ? `<div class="intu">${l.why ? `<p><span class="lab2">${tx('role')}</span>${l.why}</p>` : ''}${l.analogy ? `<p><span class="lab2">${tx('think')}</span>${l.analogy}</p>` : ''}</div>` : ''}
+    <div class="flabel">${tx('formal')} ${it && !l.bodyLocal ? `<span class="fen">${tx('formalEn')}</span>` : ''}</div>
+    <div class="body formal">${l.body}</div>
+    ${n.demo ? `<div class="demo" data-demo="${n.demo}"><div class="ph">${tx('demoLoading')}</div></div>` : ''}
+    ${n.py ? `<details class="py"><summary>${tx('pyCheck')}</summary><pre><code>${esc(n.py)}</code></pre>
+      <div class="bar"><button class="btn" data-copy="${n.id}">${tx('copy')}</button><button class="btn" data-dl="${n.id}">${tx('downloadPy')}</button><button class="btn" data-run="${n.id}">${tx('runHere')}</button><a class="btn" href="${esc(T.jupyterLiteUrl(n.py))}" target="_blank" rel="noopener">JupyterLite ↗</a></div><pre class="out" hidden></pre></details>` : ''}
     <div class="links">
-      ${(n.deps ?? []).length ? `<div><span class="lab">depends on</span>${(n.deps ?? []).map(chip).join('')}</div>` : ''}
-      ${ub.length ? `<div><span class="lab">used by</span>${ub.map(chip).join('')}</div>` : ''}
-      ${(n.cites ?? []).length ? `<div><span class="lab">cites</span>${citeChips(n)}</div>` : ''}
+      ${(n.deps ?? []).length ? `<div><span class="lab">${tx('dependsOn')}</span>${(n.deps ?? []).map(chip).join('')}</div>` : ''}
+      ${ub.length ? `<div><span class="lab">${tx('usedBy')}</span>${ub.map(chip).join('')}</div>` : ''}
+      ${(n.cites ?? []).length ? `<div><span class="lab">${tx('cites')}</span>${citeChips(n)}</div>` : ''}
       ${n.lean ? `<div class="lean">Lean: ${esc(n.lean.path)}${n.lean.cls ? ` · class ${esc(n.lean.cls)}` : ''}</div>` : ''}
       ${n.status ? `<div class="status">✔ ${esc(n.status)}</div>` : ''}
     </div>
-    ${bm.has(n.id) ? `<textarea class="note" data-note="${n.id}" placeholder="Your notes on this node (saved locally)…">${esc(saved.notes[n.id] ?? '')}</textarea>` : ''}
+    ${bm.has(n.id) ? `<textarea class="note" data-note="${n.id}" placeholder="${tx('notePh')}">${esc(saved.notes[n.id] ?? '')}</textarea>` : ''}
   </article>`;
 }
 
@@ -167,12 +173,12 @@ function updateProgress() {
 
 // ---------------- views ----------------
 function renderRead(main: HTMLElement) {
-  const ci = CHAPTERS.findIndex((c) => c.id === st.ch), ch = CHAPTERS[ci];
+  const ci = CHAPTERS.findIndex((c) => c.id === st.ch), ch = LC(CHAPTERS[ci]);
   const ns = NODES.filter((n) => n.ch === st.ch);
   const prev = CHAPTERS[ci - 1], next = CHAPTERS[ci + 1];
-  main.innerHTML = `<div class="chhead"><div class="meta">Reading path · step ${ci + 1} of ${CHAPTERS.length}</div><h2>${esc(ch.title)}</h2><p class="goal">🎯 ${esc(ch.goal)}</p><div class="pbar"><i></i></div></div>
+  main.innerHTML = `<div class="chhead"><div class="meta">${tx('step', { i: ci + 1, n: CHAPTERS.length })}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}<div class="pbar"><i></i></div></div>
     ${ns.map(cardHtml).join('')}
-    <div class="navfoot">${prev ? `<button class="btn" data-ch="${prev.id}">← ${esc(prev.title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-ch="${next.id}">${esc(next.title)} →</button>` : ''}</div>`;
+    <div class="navfoot">${prev ? `<button class="btn" data-ch="${prev.id}">← ${esc(LC(prev).title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-ch="${next.id}">${esc(LC(next).title)} →</button>` : ''}</div>`;
   main.querySelectorAll<HTMLElement>('.navfoot [data-ch]').forEach((b) => (b.onclick = () => { st.ch = b.dataset.ch!; st.node = null; render(); window.scrollTo(0, 0); }));
   wire(main); updateProgress();
 }
@@ -198,13 +204,13 @@ function renderTrace(main: HTMLElement) {
     const ax = x1 + BW, ay = y1 + BH / 2, bx = x2, by = y2 + BH / 2;
     edges += `<path class="edge ${hot ? 'hot' : ''}" d="M${ax},${ay} C${ax + GX},${ay} ${bx - GX},${by} ${bx},${by}" marker-end="url(#ar)"/>`;
   }
-  const boxes = nodes.map((x) => { const [px, py] = pos.get(x.id)!; const t = x.title.length > 26 ? x.title.slice(0, 25) + '…' : x.title;
-    return `<g class="tn ${x.id === id ? 'sel' : ''}" data-tn="${x.id}" transform="translate(${px},${py})"><title>${esc(x.title)}</title><rect width="${BW}" height="${BH}" rx="6" style="stroke:var(--k-${x.kind})"/><rect width="5" height="${BH}" rx="2" style="fill:var(--k-${x.kind});stroke:none"/><text x="10" y="14" style="font:600 9px var(--mono);fill:var(--k-${x.kind})">${KABBR[x.kind]} · ${x.id}</text><text x="10" y="27">${esc(t)}</text></g>`; }).join('');
+  const boxes = nodes.map((x) => { const [px, py] = pos.get(x.id)!; const xt = L(x).title, t = xt.length > 26 ? xt.slice(0, 25) + '…' : xt;
+    return `<g class="tn ${x.id === id ? 'sel' : ''}" data-tn="${x.id}" transform="translate(${px},${py})"><title>${esc(L(x).title)}</title><rect width="${BW}" height="${BH}" rx="6" style="stroke:var(--k-${x.kind})"/><rect width="5" height="${BH}" rx="2" style="fill:var(--k-${x.kind});stroke:none"/><text x="10" y="14" style="font:600 9px var(--mono);fill:var(--k-${x.kind})">${KABBR[x.kind]} · ${x.id}</text><text x="10" y="27">${esc(t)}</text></g>`; }).join('');
   const sortByDepth = (s: Set<string>) => [...s].sort((a, b) => depth.get(a)! - depth.get(b)!);
-  main.innerHTML = `<div class="chhead"><h2>Trace: ${esc(n.title)}</h2><p class="goal">Upstream cone (everything this node depends on, ${anc.size}) and downstream cone (everything that relies on it, ${des.size}). Left to right = foundations to conclusions. Click any box to re-centre; double-click to read it.</p></div>
+  main.innerHTML = `<div class="chhead"><h2>${tx('traceHead')}: ${esc(L(n).title)}</h2><p class="goal">${tx('traceGoal', { a: anc.size, d: des.size })}</p></div>
     <div class="trace"><div class="tw"><svg width="${W}" height="${H}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" fill="var(--text-secondary)"/></marker></defs>${edges}${boxes}</svg></div></div>
-    <div class="cols" style="margin-top:14px"><div><h3>⬆ Upstream (${anc.size})</h3><div class="list">${sortByDepth(anc).map((a) => `<div class="it" data-go="${a}">${chip(a)}</div>`).join('') || '<i>a foundation: depends on nothing</i>'}</div></div>
-    <div><h3>⬇ Downstream (${des.size})</h3><div class="list">${sortByDepth(des).map((a) => `<div class="it" data-go="${a}">${chip(a)}</div>`).join('') || '<i>a leaf of the argument</i>'}</div></div></div>
+    <div class="cols" style="margin-top:14px"><div><h3>⬆ ${tx('up')} (${anc.size})</h3><div class="list">${sortByDepth(anc).map((a) => `<div class="it" data-go="${a}">${chip(a)}</div>`).join('') || `<i>${tx('foundation')}</i>`}</div></div>
+    <div><h3>⬇ ${tx('down')} (${des.size})</h3><div class="list">${sortByDepth(des).map((a) => `<div class="it" data-go="${a}">${chip(a)}</div>`).join('') || `<i>${tx('leaf')}</i>`}</div></div></div>
     <div style="margin-top:14px">${cardHtml(n)}</div>`;
   main.querySelectorAll<SVGGElement>('[data-tn]').forEach((g) => {
     g.addEventListener('click', () => go(g.dataset.tn!, 'trace'));
@@ -219,12 +225,12 @@ function renderMatrix(main: HTMLElement) {
   const covered = cov.filter((c) => c.tests.length).length;
   const withLean = NODES.filter((n) => n.lean).length;
   const counts = Object.entries(NODES.reduce((a, n) => ((a[n.kind] = (a[n.kind] ?? 0) + 1), a), {} as Record<string, number>));
-  main.innerHTML = `<div class="chhead"><h2>Traceability matrix</h2><p class="goal">Like requirements → tests: each claim (definition, theorem, equation) against the examples, demos and executable checks that exercise it, plus its Lean counterpart. Red edge = no direct example yet (a good place to work one out yourself).</p></div>
+  main.innerHTML = `<div class="chhead"><h2>${tx('mxTitle')}</h2><p class="goal">${tx('mxGoal')}</p></div>
     <div><span class="stat"><b>${NODES.length}</b> nodes</span><span class="stat"><b>${covered}/${cov.length}</b> claims covered</span><span class="stat"><b>${withLean}</b> with Lean path</span><span class="stat"><b>${NODES.filter((n) => n.py).length}</b> Python checks</span><span class="stat"><b>${NODES.filter((n) => n.demo).length}</b> demos</span></div>
     <p class="meta">${counts.map(([k, v]) => `<span class="k k-${k}">${k}</span> ${v}`).join(' &nbsp; ')}</p>
     <div style="overflow-x:auto"><table class="mx"><tr><th>claim</th><th>§</th><th>covered by</th><th>Lean (class)</th></tr>
     ${CHAPTERS.map((ch) => { const rows = cov.filter((c) => c.claim.ch === ch.id); if (!rows.length) return '';
-      return `<tr><td colspan="4" style="font-weight:600;padding-top:12px">${esc(ch.title)}</td></tr>` + rows.map((c) => `<tr class="${c.tests.length ? '' : 'gap'}"><td>${chip(c.claim.id)}</td><td class="meta">${esc(c.claim.sec)}</td><td>${c.tests.map((t) => `<span class="chip" data-go="${t.id}">${t.id === c.claim.id ? (t.demo ? '▣ own demo' : '▶ own check') : KABBR[t.kind] + ' ' + esc(t.id)}</span>`).join('') || '<span class="bad">—</span>'}</td><td class="lean">${c.claim.lean ? esc(c.claim.lean.cls ?? '✓') : ''}</td></tr>`).join(''); }).join('')}
+      return `<tr><td colspan="4" style="font-weight:600;padding-top:12px">${esc(LC(ch).title)}</td></tr>` + rows.map((c) => `<tr class="${c.tests.length ? '' : 'gap'}"><td>${chip(c.claim.id)}</td><td class="meta">${esc(c.claim.sec)}</td><td>${c.tests.map((t) => `<span class="chip" data-go="${t.id}">${t.id === c.claim.id ? (t.demo ? '▣ own demo' : '▶ own check') : KABBR[t.kind] + ' ' + esc(t.id)}</span>`).join('') || '<span class="bad">—</span>'}</td><td class="lean">${c.claim.lean ? esc(c.claim.lean.cls ?? '✓') : ''}</td></tr>`).join(''); }).join('')}
     </table></div>`;
   wire(main);
 }
@@ -232,10 +238,10 @@ function renderMatrix(main: HTMLElement) {
 function renderBookmarks(main: HTMLElement) {
   const list = [...bm].map((id) => T.byId.get(id)!).filter(Boolean);
   const tot = NODES.length, k = done.size;
-  main.innerHTML = `<div class="chhead"><h2>★ Bookmarks & progress</h2><p class="goal">${k} of ${tot} nodes marked understood. Bookmarks and notes are stored in this browser.</p><div class="pbar"><i style="width:${(100 * k) / tot}%"></i></div></div>
+  main.innerHTML = `<div class="chhead"><h2>${tx('bmViewTitle')}</h2><p class="goal">${tx('bmGoal', { k, n: tot })}</p><div class="pbar"><i style="width:${(100 * k) / tot}%"></i></div></div>
     <div class="controls"><button class="btn" id="bmNb">Export bookmarks → notebook (.ipynb)</button><button class="btn" id="bmPy">→ Python (.py)</button><button class="btn" id="bmMd">→ Markdown</button></div>
-    ${CHAPTERS.map((c) => { const ns = NODES.filter((n) => n.ch === c.id); const d = ns.filter((n) => done.has(n.id)).length; return `<div class="meta" style="display:flex;gap:8px;align-items:center"><span style="width:230px">${esc(c.title)}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${(100 * d) / ns.length}%"></i></div><span>${d}/${ns.length}</span></div>`; }).join('')}
-    <div style="margin-top:14px">${list.length ? list.map(cardHtml).join('') : '<p>No bookmarks yet: tap ☆ on any card.</p>'}</div>`;
+    ${CHAPTERS.map((c) => { const ns = NODES.filter((n) => n.ch === c.id); const d = ns.filter((n) => done.has(n.id)).length; return `<div class="meta" style="display:flex;gap:8px;align-items:center"><span style="width:230px">${esc(LC(c).title)}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${(100 * d) / ns.length}%"></i></div><span>${d}/${ns.length}</span></div>`; }).join('')}
+    <div style="margin-top:14px">${list.length ? list.map(cardHtml).join('') : `<p>${tx('noBm')}</p>`}</div>`;
   $('bmNb').onclick = () => download('atg-bookmarks.ipynb', T.toNotebook(list, 'ATG Lab — bookmarks'), 'application/x-ipynb+json');
   $('bmPy').onclick = () => download('atg-bookmarks.py', T.toPython(list), 'text/x-python');
   $('bmMd').onclick = () => download('atg-bookmarks.md', list.map((n) => T.toMarkdown(n) + (saved.notes[n.id] ? `\n\n> **My note:** ${saved.notes[n.id]}` : '')).join('\n\n---\n\n'), 'text/markdown');
@@ -244,15 +250,23 @@ function renderBookmarks(main: HTMLElement) {
 
 function renderRefs(main: HTMLElement) {
   const citedBy = (r: string) => NODES.filter((n) => (n.cites ?? []).some((c) => String(c.r) === r)).map((n) => n.id);
-  main.innerHTML = `<div class="chhead"><h2>References</h2><p class="goal">Each source with the nodes that cite it (reverse trace). Numbers follow Eto’s bibliography.</p></div>
-    ${Object.entries(REFS).map(([k, r]) => `<div class="card" id="ref-${k}" style="--kc:var(--k-remark)"><div class="top"><h3>${k === 'E' ? '★' : '[' + k + ']'} ${esc(r.short)}</h3></div><div class="body"><p>${esc(r.full)}${r.url ? ` <a href="${r.url}" target="_blank" rel="noopener">link ↗</a>` : ''}</p></div><div class="links"><div><span class="lab">cited by</span>${citedBy(k).map(chip).join('') || '—'}</div></div></div>`).join('')}`;
+  main.innerHTML = `<div class="chhead"><h2>${tx('refsTitle')}</h2><p class="goal">${tx('refsGoal')}</p></div>
+    ${Object.entries(REFS).map(([k, r]) => `<div class="card" id="ref-${k}" style="--kc:var(--k-remark)"><div class="top"><h3>${k === 'E' ? '★' : '[' + k + ']'} ${esc(r.short)}</h3></div><div class="body"><p>${esc(r.full)}${r.url ? ` <a href="${r.url}" target="_blank" rel="noopener">link ↗</a>` : ''}</p></div><div class="links"><div><span class="lab">${tx('citedBy')}</span>${citedBy(k).map(chip).join('') || '—'}</div></div></div>`).join('')}`;
+  wire(main);
+}
+
+function renderGlossary(main: HTMLElement) {
+  const items = NODES.filter((n) => n.kind === 'definition' || n.kind === 'concept').map((n) => ({ n, l: L(n) }))
+    .sort((a, b) => a.l.title.localeCompare(b.l.title, getLang()));
+  main.innerHTML = `<div class="chhead"><h2>${tx('glossTitle')}</h2><p class="goal">${tx('glossGoal')}</p></div>
+    <div class="gloss">${items.map(({ n, l }) => `<div class="gi" data-go="${n.id}"><div class="gt"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span> <b>${esc(l.title)}</b> <span class="meta">${n.outside ? esc(LC(CHAPTERS.find((c) => c.id === n.ch)!).title.split(' · ')[0]) : 'Eto ' + esc(n.sec)}</span></div><div class="gd">${l.idea ?? ''}</div></div>`).join('')}</div>`;
   wire(main);
 }
 
 function render() {
   renderViews(); renderToc(); setHash();
   const main = $('main');
-  ({ read: renderRead, trace: renderTrace, matrix: renderMatrix, bookmarks: renderBookmarks, refs: renderRefs }[st.view] ?? renderRead)(main);
+  ({ read: renderRead, trace: renderTrace, matrix: renderMatrix, bookmarks: renderBookmarks, refs: renderRefs, glossary: renderGlossary }[st.view] ?? renderRead)(main);
 }
 
 // ---------------- search ----------------
@@ -262,7 +276,7 @@ function setupSearch() {
   const show = () => {
     items = T.search(q.value, 25);
     if (!q.value.trim()) { res.style.display = 'none'; return; }
-    res.innerHTML = items.length ? items.map((r, i) => `<div class="r ${i === sel ? 'sel' : ''}" data-i="${i}"><span class="k k-${r.node.kind}">${r.node.kind}</span> <b>${esc(r.node.title)}</b><small>${esc(r.node.sec)} · ${esc(r.snippet)}</small></div>`).join('') : '<div class="r">No match</div>';
+    res.innerHTML = items.length ? items.map((r, i) => `<div class="r ${i === sel ? 'sel' : ''}" data-i="${i}"><span class="k k-${r.node.kind}">${kindName(r.node.kind)}</span> <b>${esc(L(r.node).title)}</b><small>${esc(r.node.sec)} · ${esc(r.snippet)}</small></div>`).join('') : '<div class="r">No match</div>';
     res.style.display = 'block';
     res.querySelectorAll<HTMLElement>('[data-i]').forEach((e) => (e.onmousedown = (ev) => { ev.preventDefault(); pick(+e.dataset.i!); }));
   };
@@ -310,19 +324,20 @@ async function download(name: string, text: string, mime: string) {
 function setupExport() {
   const dd = $('exportDD'), menu = $('exportMenu');
   const chNodes = () => NODES.filter((n) => n.ch === st.ch);
-  const chTitle = () => CHAPTERS.find((c) => c.id === st.ch)!.title;
+  const IT = getLang() === 'it';
+  const chTitle = () => LC(CHAPTERS.find((c) => c.id === st.ch)!).title;
   const items: [string, () => void][] = [
-    ['📓 Chapter → Jupyter notebook', () => download(`atg-${st.ch}.ipynb`, T.toNotebook(chNodes(), 'ATG Lab — ' + chTitle()), 'application/x-ipynb+json')],
-    ['📓 Bookmarks → Jupyter notebook', () => download('atg-bookmarks.ipynb', T.toNotebook([...bm].map((i) => T.byId.get(i)!), 'ATG Lab — bookmarks'), 'application/x-ipynb+json')],
-    ['📓 Whole reading path → notebook', () => download('atg-all.ipynb', T.toNotebook(T.readingPath(), 'ATG Lab — full reading path'), 'application/x-ipynb+json')],
+    [(IT ? '📓 Capitolo → notebook Jupyter' : '📓 Chapter → Jupyter notebook'), () => download(`atg-${st.ch}.ipynb`, T.toNotebook(chNodes(), 'ATG Lab — ' + chTitle()), 'application/x-ipynb+json')],
+    [(IT ? '📓 Segnalibri → notebook Jupyter' : '📓 Bookmarks → Jupyter notebook'), () => download('atg-bookmarks.ipynb', T.toNotebook([...bm].map((i) => T.byId.get(i)!), 'ATG Lab — bookmarks'), 'application/x-ipynb+json')],
+    [(IT ? '📓 Tutto il percorso → notebook' : '📓 Whole reading path → notebook'), () => download('atg-all.ipynb', T.toNotebook(T.readingPath(), 'ATG Lab — full reading path'), 'application/x-ipynb+json')],
     ['---', () => {}],
-    ['🐍 All SymPy checks → .py', () => download('atg-checks.py', T.toPython(T.readingPath()), 'text/x-python')],
-    ['🐍 Chapter checks → .py', () => download(`atg-${st.ch}.py`, T.toPython(chNodes()), 'text/x-python')],
+    [(IT ? '🐍 Tutte le verifiche SymPy → .py' : '🐍 All SymPy checks → .py'), () => download('atg-checks.py', T.toPython(T.readingPath()), 'text/x-python')],
+    [(IT ? '🐍 Verifiche del capitolo → .py' : '🐍 Chapter checks → .py'), () => download(`atg-${st.ch}.py`, T.toPython(chNodes()), 'text/x-python')],
     ['---', () => {}],
-    ['🔗 Trace graph → JSON (nodes + edges)', () => download('atg-trace.json', JSON.stringify({ nodes: NODES.map(({ body, py, ...m }) => ({ ...m, text: T.plain(body), hasPython: !!py })), edges: NODES.flatMap((n) => (n.deps ?? []).map((d) => ({ from: d, to: n.id, type: 'depends_on' }))), refs: REFS }, null, 1), 'application/json')],
-    ['📝 Everything → Markdown', () => download('atg-lab.md', CHAPTERS.map((c) => `## ${c.title}\n\n_${c.goal}_\n\n` + NODES.filter((n) => n.ch === c.id).map(T.toMarkdown).join('\n\n')).join('\n\n'), 'text/markdown')],
+    [(IT ? '🔗 Grafo di traccia → JSON (nodi + archi)' : '🔗 Trace graph → JSON (nodes + edges)'), () => download('atg-trace.json', JSON.stringify({ nodes: NODES.map(({ body, py, ...m }) => ({ ...m, text: T.plain(body), hasPython: !!py })), edges: NODES.flatMap((n) => (n.deps ?? []).map((d) => ({ from: d, to: n.id, type: 'depends_on' }))), refs: REFS }, null, 1), 'application/json')],
+    [(IT ? '📝 Tutto → Markdown' : '📝 Everything → Markdown'), () => download('atg-lab.md', CHAPTERS.map((c) => `## ${LC(c).title}\n\n_${LC(c).goal}_\n\n` + NODES.filter((n) => n.ch === c.id).map(T.toMarkdown).join('\n\n')).join('\n\n'), 'text/markdown')],
   ];
-  dd.innerHTML = items.map(([l], i) => (l === '---' ? '<hr>' : `<button data-x="${i}">${l}</button>`)).join('') + '<hr><a id="jlLink" class="ddlink" target="_blank" rel="noopener">🧪 Open chapter checks in JupyterLite ↗</a>';
+  dd.innerHTML = items.map(([l], i) => (l === '---' ? '<hr>' : `<button data-x="${i}">${l}</button>`)).join('') + `<hr><a id="jlLink" class="ddlink" target="_blank" rel="noopener">🧪 ${IT ? 'Apri le verifiche del capitolo in JupyterLite' : 'Open chapter checks in JupyterLite'} ↗</a>`;
   dd.querySelectorAll<HTMLElement>('[data-x]').forEach((b) => (b.onclick = () => { menu.classList.remove('open'); items[+b.dataset.x!][1](); }));
   $('exportBtn').onclick = (e) => { e.stopPropagation(); ($('jlLink') as HTMLAnchorElement).href = T.jupyterLiteUrl(T.toPython(chNodes().filter((n) => n.py))); menu.classList.toggle('open'); };
   document.addEventListener('click', () => menu.classList.remove('open'));
@@ -368,16 +383,31 @@ function boot() {
     const dark = getComputedStyle(document.documentElement).colorScheme.includes('dark');
     saved.theme = dark ? 'light' : 'dark'; document.documentElement.dataset.theme = saved.theme; persist(); render();
   };
+  const applyMode = () => { document.body.classList.toggle('intuition', saved.mode === 'intuition'); $('modeBtn').textContent = saved.mode === 'intuition' ? tx('ideasOnly') : tx('ideasFormal'); $('modeBtn').classList.toggle('on', saved.mode === 'intuition'); };
+  $('modeBtn').onclick = () => { saved.mode = saved.mode === 'intuition' ? 'full' : 'intuition'; persist(); applyMode(); };
+  applyMode();
   $('menuBtn').onclick = () => document.body.classList.toggle('tocopen');
   document.body.addEventListener('click', (e) => { if (document.body.classList.contains('tocopen') && !(e.target as Element).closest('#toc,#menuBtn')) document.body.classList.remove('tocopen'); });
   const cl = (window as unknown as { claude?: { use?: (n: string) => Promise<DL> } }).claude;
   cl?.use?.('downloads').then((v) => (dlNs = v), () => {});
+  const applyLang = () => {
+    document.documentElement.lang = getLang();
+    $('subtitle').textContent = tx('subtitle'); ($('q') as HTMLInputElement).placeholder = tx('search');
+    $('exportBtn').textContent = tx('export'); $('langBtn').textContent = tx('langBtn');
+    applyMode(); setupExport();
+  };
+  $('langBtn').onclick = () => { const l: Lang = getLang() === 'it' ? 'en' : 'it'; saved.lang = l; setLang(l); persist(); applyLang(); render(); };
+  setLang((saved.lang as Lang) ?? (navigator.language?.toLowerCase().startsWith('it') ? 'it' : 'en'));
+  applyLang();
   readHash();
   window.addEventListener('hashchange', () => { readHash(); render(); if (st.node && st.view === 'read') go(st.node); });
-  setupSearch(); setupExport();
+  setupSearch();
   render();
   if (st.node && st.view === 'read') go(st.node);
-  const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1));
-  idle(() => { hydrateKatex().catch((e) => console.warn('KaTeX payload failed', e)); });
+  let started = false;
+  const start = () => { if (started) return; started = true; hydrateKatex().catch((e) => console.warn('KaTeX payload failed', e)); };
+  const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(start, { timeout: 800 }); else setTimeout(start, 1);
+  setTimeout(start, 1200); // hard fallback: some pages never report idle
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

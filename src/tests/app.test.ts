@@ -5,6 +5,11 @@ import * as T from '../model';
 import { NODES, CHAPTERS } from '../content';
 import { encodeBase64Text, decodeBase64Text } from '../payload';
 import { DEMOS } from '../demos';
+import { L, t, setLang } from '../i18n';
+import { IT_NODES, IT_CH, UI } from '../it';
+import { BASICS_IT } from '../basics';
+import { EASY_IT } from '../easy';
+import { BASICS_NEW_IT, BASICS_EX } from '../basics_more';
 
 const near = (a: number, b: number, tol = 1e-3) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
 
@@ -155,4 +160,56 @@ test('SSR-003 Legendre formula v_p(a!)', () => { assert.equal(M.legendre(100, 5)
 test('SSR-004 ψ(x) via sieve: ψ(100) ≈ 94.045', () => near(M.chebyshevPsi(100)[100], 94.0453, 1e-3));
 test('SSR-005 Dwork slope below Lubin–Tate slope, equal to first order', () => {
   for (const p of M.sieve(100)) { assert.ok(M.dworkSlope(p) < M.lubinTateSlope(p)); assert.ok(Math.abs(M.dworkSlope(p) - 1 / p) <= 1 / (p * p) + 1e-15); }
+});
+
+// ---------- readability layer (SR-014, SR-015) ----------
+test('SR-014 every node has a plain-language idea; TeX balanced in idea/why/analogy', () => {
+  for (const n of NODES) {
+    assert.ok(n.idea && n.idea.length > 20, n.id + ' idea');
+    for (const t of [n.idea, n.why ?? '', n.analogy ?? '']) assert.equal((t!.replace(/\$\$[\s\S]*?\$\$/g, '').match(/\$/g) ?? []).length % 2, 0, n.id);
+  }
+});
+test('SR-015 every toolkit concept is a prerequisite of at least one paper node or chapter', () => {
+  const used = new Set([...NODES.flatMap((n) => n.deps ?? []), ...CHAPTERS.flatMap((c) => c.prereq ?? [])]);
+  for (const n of NODES.filter((x) => x.outside)) assert.ok(used.has(n.id), n.id);
+  for (const c of CHAPTERS) for (const p of c.prereq ?? []) assert.ok(T.byId.has(p), p);
+});
+test('SR-010 no raw "<letter" inside TeX (would be parsed as an HTML tag)', () => {
+  for (const n of NODES) for (const t of [n.body, n.idea ?? '', n.why ?? '', n.analogy ?? '']) {
+    const math = t.match(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g) ?? [];
+    for (const m of math) assert.ok(!/<[a-zA-Z]/.test(m), `${n.id}: ${m.slice(0, 40)}`);
+  }
+});
+
+// ---------- Italian (SR-016) ----------
+test('SR-016 every node and chapter has an Italian title; IT texts have safe, balanced TeX', () => {
+  for (const n of NODES) {
+    const l = L(n, 'it');
+    assert.ok(IT_NODES[n.id] || BASICS_IT[n.id] || BASICS_NEW_IT[n.id] || EASY_IT[n.id], 'missing IT for ' + n.id);
+    for (const s of [l.title, l.idea ?? '', l.why ?? '', l.analogy ?? '', l.bodyLocal ? l.body : '']) {
+      assert.equal((s.replace(/\$\$[\s\S]*?\$\$/g, '').match(/\$/g) ?? []).length % 2, 0, n.id);
+      for (const m of s.match(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g) ?? []) assert.ok(!/<[a-zA-Z]/.test(m), `${n.id}: ${m.slice(0, 30)}`);
+    }
+  }
+  for (const c of CHAPTERS) assert.ok(IT_CH[c.id] || c.id === 'ce', 'chapter ' + c.id);
+  for (const k of Object.keys(UI.en)) assert.ok(k in UI.it, 'ui ' + k);
+  for (const id of Object.keys(IT_NODES)) assert.ok(T.byId.has(id), 'stale IT id ' + id);
+});
+test('SR-016 t() substitutes variables and switches language', () => {
+  setLang('it'); assert.equal(t('step', { i: 2, n: 15 }), 'Percorso di lettura · passo 2 di 15');
+  setLang('en'); assert.equal(t('step', { i: 2, n: 15 }), 'Reading path · step 2 of 15');
+});
+
+test('SR-018 the reading path starts with the three key questions', () => {
+  assert.equal(CHAPTERS[0].id, 'ce');
+  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q1-zero-primes', 'q2-why-tensors', 'q3-why-half']);
+});
+
+test('SR-019 every Basics definition has at least 3 extra examples in EN and IT (or is a new hook card)', () => {
+  for (const n of NODES.filter((x) => x.ch === 'ca')) {
+    if (BASICS_NEW_IT[n.id]) continue;
+    assert.ok(BASICS_EX[n.id]?.en.length >= 3 && BASICS_EX[n.id]?.it.length >= 3, n.id);
+    assert.ok(n.body.includes('More examples') && L(n, 'it').body.includes('Altri esempi'), n.id);
+  }
+  assert.equal(NODES.filter((x) => x.ch === 'ca').length, 20);
 });

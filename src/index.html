@@ -25,7 +25,7 @@
   --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;
   --k-goal:#9887ef;--k-definition:#338ced;--k-theorem:#eb6263;--k-equation:#00a888;--k-example:#d28e05;--k-demo:#e76624;--k-concept:#0aac23;--k-remark:#9c9c9c;--ok:#4cc26a;--bad:#ff6b6b;--hl:#4a4320}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--surface-0);color:var(--text-primary);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;height:100%;background:var(--surface-0);color:var(--text-primary);font:16px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--accent)}
 header{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--surface-1);border-bottom:1px solid var(--border);flex-wrap:wrap}
@@ -36,7 +36,8 @@ header h1 small{display:block;font:11px system-ui;color:var(--text-secondary)}
 .btn.on,.iconbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #menuBtn{display:none}
 .views{display:flex;gap:4px;flex-wrap:wrap}
-.search{position:relative;flex:1;min-width:160px;max-width:420px}
+.search{position:relative;flex:1 1 150px;min-width:120px;max-width:420px}
+@media (max-width:1400px) and (min-width:821px){header h1 small{display:none}.btn,.iconbtn{padding:5px 8px}}
 .search input{width:100%;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-0)}
 #results{position:absolute;top:110%;left:0;right:0;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 30px #0003;max-height:60vh;overflow:auto;display:none;z-index:40}
 #results .r{padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer}
@@ -70,7 +71,7 @@ main{padding:16px clamp(12px,3vw,36px) 80px;max-width:1000px;width:100%;min-widt
 .acts button{border:1px solid transparent;background:none;cursor:pointer;border-radius:6px;padding:2px 6px;font-size:15px;color:var(--text-secondary)}
 .acts button:hover{border-color:var(--border)}
 .acts button.on{color:var(--k-example)}.acts button.done{color:var(--ok)}
-.body{overflow-x:auto}
+.body{overflow-x:auto;max-width:76ch}
 .body p{margin:.45em 0}
 .body ul,.body ol{margin:.4em 0;padding-left:1.4em}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
@@ -135,6 +136,21 @@ table.mx tr.gap td:first-child{box-shadow:inset 3px 0 var(--bad)}
 #modal{position:fixed;inset:0;background:#0007;z-index:90;display:none;align-items:center;justify-content:center;padding:16px}.mbox{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px;width:min(900px,100%);max-height:90vh;display:flex;flex-direction:column;gap:6px}.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.mbox textarea{flex:1;min-height:50vh;width:100%}
 .ddlink{display:block;padding:7px 10px;border-radius:6px;text-decoration:none;color:var(--text-primary)}.ddlink:hover{background:var(--surface-2)}
 a.btn{text-decoration:none;color:inherit;display:inline-block}
+.idea{font:17px/1.6 var(--serif);background:color-mix(in srgb,var(--kc) 9%,var(--surface-1));border-radius:8px;padding:10px 14px;margin:6px 0 8px}
+.lab2{display:block;font:600 11px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);margin-bottom:2px}
+.intu{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:0 0 6px}.intu p{margin:4px 0;font-size:15px}
+.flabel{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);border-top:1px dashed var(--border);padding-top:8px;margin-top:6px}
+.outside{color:var(--k-goal);font-weight:600}
+.story{font:17px/1.65 var(--serif);margin:8px 0;max-width:72ch}
+.prereq{font-size:12.5px;margin:6px 0}.prereq .lab{color:var(--text-secondary);margin-right:6px}
+body.intuition .formal,body.intuition .flabel,body.intuition details.py,body.intuition .links,body.intuition .note{display:none}
+body.intuition .card{padding-bottom:6px}
+@media (max-width:820px){.intu{grid-template-columns:1fr}.idea{font-size:16px}}
+.roadmap rect{fill:var(--surface-1);stroke:var(--border);stroke-width:1.5}.roadmap .a rect{stroke:var(--series-1)}.roadmap .geo rect{stroke:var(--series-3)}.roadmap .c rect{stroke:var(--k-theorem);stroke-width:2.5}
+.roadmap .end rect{stroke-width:2.5}.roadmap .rm:hover rect{fill:var(--surface-2)}.roadmap .t{font:600 13px system-ui;fill:var(--text-primary)}.roadmap .s{font:11.5px system-ui;fill:var(--text-secondary)}.roadmap .h{font:600 12px system-ui;fill:var(--text-secondary)}.roadmap .ln{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+.fen{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.gloss{columns:2 340px;column-gap:24px}.gi{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}.gi:hover .gt b{color:var(--accent)}.gd{font-size:14px;color:var(--text-secondary);margin-top:2px}
+.exh{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);margin:10px 0 2px}.exl{margin-top:2px}.exl li{margin:3px 0}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--surface-1);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99;font-size:13px}
 @media (max-width:820px){
   #menuBtn{display:inline-block}
@@ -153,10 +169,12 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 <body>
 <header>
   <button class="iconbtn" id="menuBtn" aria-label="Contents">☰</button>
-  <h1>ATG Lab<small>Reading the OpenAI ERH proof, as a trace graph</small></h1>
+  <h1>ATG Lab<small id="subtitle">Reading the OpenAI ERH proof, as a trace graph</small></h1>
   <div class="views" id="views"></div>
   <div class="search"><input id="q" type="search" placeholder="Search theorems, equations, examples…  (/)" autocomplete="off"><div id="results"></div></div>
   <div class="menu" id="exportMenu"><button class="iconbtn" id="exportBtn">Export ▾</button><div class="dd" id="exportDD"></div></div>
+  <button class="iconbtn" id="modeBtn" title="Show only the plain-language layer, or everything">Ideas + formal</button>
+  <button class="iconbtn" id="langBtn" title="English / Italiano">IT</button>
   <button class="iconbtn" id="themeBtn" title="Light / dark">☾</button>
 </header>
 <div class="layout">

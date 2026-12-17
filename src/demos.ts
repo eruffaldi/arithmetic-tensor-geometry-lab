@@ -451,4 +451,35 @@ const prop91: Demo = (host, tex) => {
   draw();
 };
 
-export const DEMOS: Record<string, Demo> = { psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
+// ---------------------------------------------------------------------------
+const roadmap: Demo = (host) => {
+  const L: [string, string, string][] = [
+    ['eq-explicit', '1  a zero off the line', 'ψ(x) deviates by x^β'],
+    ['eq-excess', '   ⇒ prime excess', 'surplus m^ξ in Σ d_p log p'],
+    ['thm-dwork', '   ⇒ tags at each prime', 'Dwork: saving d_p log p per degree'],
+    ['def-pressure', '   ⇒ pressure gains', 'convexity: price drop ⇒ rate gain'],
+    ['thm-pf', '   ⇒ product formula, once', 'Σ savings ≤ size + entropy'],
+    ['thm-upper', 'UPPER: e(T) ≤ o(1)', 'no unpaid info mod q'],
+  ];
+  const R: [string, string, string][] = [
+    ['eq-copy', '2  copy cost = what sticks out', 'W(S∪x) − W(S)'],
+    ['eq-aperture', '   aperture cone Ω', 'gain Δ log q per extra digit'],
+    ['con-shares', '   shares of w', 'tags at low read cost'],
+    ['con-filters', '   slope filters', 'tags add across factors'],
+    ['con-reflection', '   reflection + clock', 'multiplicity without width'],
+    ['thm-lower', 'LOWER: e(T) ≥ c₀A', 'grows without bound'],
+  ];
+  const W = 680, bw = 300, bh = 46, gy = 14, top = 30;
+  const box = (x: number, y: number, [id, t, s]: [string, string, string], cls: string) =>
+    `<g class="rm ${cls}" data-id="${id}" transform="translate(${x},${y})" style="cursor:pointer"><rect width="${bw}" height="${bh}" rx="8"/><text x="12" y="19" class="t">${t.trim()}</text><text x="12" y="36" class="s">${s}</text></g>`;
+  let svg = `<text x="${20 + bw / 2}" y="18" text-anchor="middle" class="h">Arithmetic (uses the zero)</text><text x="${W - 20 - bw / 2}" y="18" text-anchor="middle" class="h">Geometry (never sees primes)</text>`;
+  L.forEach((b, i) => { svg += box(20, top + i * (bh + gy), b, i === L.length - 1 ? 'end a' : 'a'); if (i) svg += `<line x1="${20 + bw / 2}" x2="${20 + bw / 2}" y1="${top + i * (bh + gy) - gy}" y2="${top + i * (bh + gy)}" class="ln"/>`; });
+  R.forEach((b, i) => { svg += box(W - 20 - bw, top + i * (bh + gy), b, i === R.length - 1 ? 'end geo' : 'geo'); if (i) svg += `<line x1="${W - 20 - bw / 2}" x2="${W - 20 - bw / 2}" y1="${top + i * (bh + gy) - gy}" y2="${top + i * (bh + gy)}" class="ln"/>`; });
+  const yb = top + 6 * (bh + gy) + 10;
+  svg += `<path d="M${20 + bw / 2},${yb - gy - 4} L${W / 2},${yb + 14}" class="ln"/><path d="M${W - 20 - bw / 2},${yb - gy - 4} L${W / 2},${yb + 14}" class="ln"/>`;
+  svg += box(W / 2 - bw / 2, yb + 14, ['thm-contra', '3  contradiction: c₀A ≤ o(1)', 'so every zero has β = ½ (and ½ from m vs m²)'], 'end c');
+  host.innerHTML = `<div class="svgbox roadmap"><svg viewBox="0 0 ${W} ${yb + 14 + bh + 6}" width="100%">${svg}</svg></div><div class="readout">Tap a box to read that step. Left column = chapter 7, right column = chapter 8, bottom = chapter 9.</div>`;
+  host.querySelectorAll<SVGGElement>('.rm').forEach((g) => g.addEventListener('click', () => { location.hash = g.dataset.id!; }));
+};
+
+export const DEMOS: Record<string, Demo> = { roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };

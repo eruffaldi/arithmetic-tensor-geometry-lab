@@ -4,7 +4,12 @@
 
 export type Kind = 'goal' | 'concept' | 'definition' | 'theorem' | 'equation' | 'example' | 'demo' | 'remark';
 
-export interface Cite { r: number | 'E'; loc?: string }
+import { BASICS } from './basics';
+import { EASY, EASY_CH } from './easy';
+import { BASICS_EX, BASICS_NEW, withExamples } from './basics_more';
+import { ORIENT, BACKGROUND, PREREQS, INTUITION, CHAPTER_STORY, EXTRA_REFS } from './intuition';
+
+export interface Cite { r: number | string; loc?: string }
 export interface MathNode {
   id: string;
   ch: string;
@@ -19,10 +24,14 @@ export interface MathNode {
   py?: string;          // SymPy / Python check
   demo?: string;        // interactive demo id
   status?: string;      // verification note
+  idea?: string;        // plain-language one-liner
+  why?: string;         // role in the proof
+  analogy?: string;     // engineering analogy
+  outside?: boolean;    // background material, not in Eto's paper
 }
-export interface Chapter { id: string; title: string; goal: string }
+export interface Chapter { id: string; title: string; goal: string; story?: string; prereq?: string[] }
 
-export const REFS: Record<string, { short: string; full: string; url?: string }> = {
+const BASE_REFS: Record<string, { short: string; full: string; url?: string }> = {
   E: { short: 'Eto 2026', full: 'T. Eto, Reading OpenAI’s proof of the extended Riemann hypothesis: an introduction to arithmetic tensor geometry (hexagon:2612.01637v1). Your uploaded PDF.', url: 'https://hexagonmath.org/2612.01637v1' },
   1: { short: 'Alpöge, Nov 2026', full: 'L. Alpöge, note accompanying the Lean formalization (RH, Dirichlet GRH), Nov 20 2026.', url: 'https://alpo.ge/remark.pdf' },
   4: { short: 'Bombieri 1974', full: 'E. Bombieri, Counting points on curves over finite fields (d’après Stepanov), Sém. Bourbaki Exp. 430, LNM 383.', url: 'https://doi.org/10.1007/BFb0057311' },
@@ -49,8 +58,11 @@ export const REFS: Record<string, { short: string; full: string; url?: string }>
   27: { short: 'Wigderson–Zuiddam', full: 'A. Wigderson, J. Zuiddam, Asymptotic spectra: theory, applications, and extensions, Bull. AMS 63 (2026).', url: 'https://doi.org/10.1090/bull/1880' },
 };
 
-export const CHAPTERS: Chapter[] = [
+const BASE_CHAPTERS: Chapter[] = [
+  EASY_CH.en,
   { id: 'c0', title: '0 · Orientation', goal: 'See the whole proof as one squeeze on one number, and learn how to read this lab.' },
+  { id: 'ca', title: 'Basics · definitions from scratch', goal: 'The elementary notions (primes, logs, complex numbers, O/o, congruences, rank…) with examples.', story: 'Basic definitions, each with an example and an analogy. If a word stops you, look it up here or in the Glossary.' },
+  { id: 'cb', title: 'Toolkit · concepts from outside the paper', goal: 'Background a reader is assumed to know, each with an example and an analogy. Use on demand.' },
   { id: 'c1', title: '1 · The target: ERH', goal: 'Know exactly what is claimed and why zeros off the line mean too many primes.' },
   { id: 'c2', title: '2 · Chebyshev’s principle', goal: 'Divisibility at many primes is paid for by one size. Learn the three needs: divisibility, amplification, cost.' },
   { id: 'c3', title: '3 · Stepanov–Bombieri model', goal: 'Work the model argument by hand; see where ½ comes from (gain ∝ r, cost ∝ r²).' },
@@ -67,7 +79,7 @@ export const CHAPTERS: Chapter[] = [
 
 const PYH = 'import sympy as sp, math, warnings\nwarnings.filterwarnings("ignore", category=DeprecationWarning)\n';
 
-export const NODES: MathNode[] = [
+const BASE_NODES: MathNode[] = [
   // ======================= c0 =======================
   { id: 'goal-erh', ch: 'c0', kind: 'goal', title: 'Top-level goal: ERH for every number field', sec: '§1, §2.1', page: 1,
     body: String.raw`<p>The root of the trace tree. Every node in this lab exists because, followed upward, it supports this statement:</p>
@@ -124,7 +136,7 @@ print('psi(N)-N =', psi - N, ' sqrt(N) =', math.sqrt(N))` },
   // ======================= c2 =======================
   { id: 'eq-cheb', ch: 'c2', kind: 'equation', title: 'Chebyshev’s principle (eq. 1)', sec: '§3.1', page: 3,
     body: String.raw`$$n\ne0,\ p^{v_p}\mid n\ \forall p\ \Longrightarrow\ \sum_p v_p\log p\le\log|n| .$$
-<p>Trivial, but powerful: find an integer you <i>know</i> is divisible by many primes and whose size you can compute <i>without</i> knowing those primes. Then divisibility (a lower bound) becomes an upper bound for a prime sum. Chebyshev’s choice $n=\binom{2N}{N}$ gives $\sum_{N<p\le2N}\log p\le N\log4$.</p>`,
+<p>Trivial, but powerful: find an integer you <i>know</i> is divisible by many primes and whose size you can compute <i>without</i> knowing those primes. Then divisibility (a lower bound) becomes an upper bound for a prime sum. Chebyshev’s choice $n=\binom{2N}{N}$ gives $\sum_{N\lt p\le2N}\log p\le N\log4$.</p>`,
     cites: [{ r: 'E', loc: '(1)' }],
     py: PYH + String.raw`N = 200
 lhs = sum(math.log(p) for p in sp.primerange(N+1, 2*N+1))
@@ -153,7 +165,7 @@ $$f=\Phi(\tau)=\sum_i u_i^r v_i^{Q}=\Bigl(\sum_i u_i v_i^{r}\Bigr)^{r}$$
 <p>(additivity of $x\mapsto x^r$ in characteristic $p$) vanishes at every rational point, to order $\ge r$ because it is an $r$-th power. <b>Divisibility</b> = Frobenius; <b>amplification</b> = the $r$-th power, for free.</p>`,
     deps: ['def-bomb-setup'], cites: [{ r: 4 }, { r: 'E', loc: '§3.4' }] },
   { id: 'thm-bomb-nonzero', ch: 'c3', kind: 'theorem', title: 'Nonvanishing: Φ is injective', sec: '§3.4', page: 5,
-    body: String.raw`<p>Choose bases of $L_a,L_b$ with distinct pole orders. $u^rv^Q$ has pole order $ri+Qj$ with $0\le ri\le ar<Q$, so $(i,j)$ is recovered from $ri+Qj$ (a mixed-radix encoding, like packing two bit-fields without overlap). Distinct pole orders cannot cancel, hence $f\ne0$.</p>
+    body: String.raw`<p>Choose bases of $L_a,L_b$ with distinct pole orders. $u^rv^Q$ has pole order $ri+Qj$ with $0\le ri\le ar\lt Q$, so $(i,j)$ is recovered from $ri+Qj$ (a mixed-radix encoding, like packing two bit-fields without overlap). Distinct pole orders cannot cancel, hence $f\ne0$.</p>
 <p>The zero function vanishes to every order, so this step is essential. In the OpenAI proof it becomes a whole half of the paper.</p>`,
     deps: ['def-bomb-setup'], cites: [{ r: 4 }, { r: 'E', loc: '§3.4' }] },
   { id: 'eq-bomb', ch: 'c3', kind: 'equation', title: 'Zeros ≤ poles ⇒ N ≤ Q + (2g+1)√Q', sec: '§3.4', page: 5,
@@ -184,7 +196,7 @@ print(sp.factor_list(x**9 - x, modulus=3))` },
 
   // ======================= c4 =======================
   { id: 'eq-vander', ch: 'c4', kind: 'equation', title: 'One Vandermonde for all primes (eq. 2)', sec: '§4.1', page: 6,
-    body: String.raw`<p>$n=\det(y_i^j)=\prod_{i<j}(y_j-y_i)$. At a prime $p$, replace $Y^{kp+s}$ by $Y^s(Y^p-Y)^k$: still monic, so $n$ is unchanged, and by Fermat column $j$ becomes divisible by $p^{\lfloor j/p\rfloor}$. This change of basis can be done <i>separately</i> at each prime:</p>
+    body: String.raw`<p>$n=\det(y_i^j)=\prod_{i\lt j}(y_j-y_i)$. At a prime $p$, replace $Y^{kp+s}$ by $Y^s(Y^p-Y)^k$: still monic, so $n$ is unchanged, and by Fermat column $j$ becomes divisible by $p^{\lfloor j/p\rfloor}$. This change of basis can be done <i>separately</i> at each prime:</p>
 $$\sum_{p\le M}\sum_{j=1}^{M}\Bigl\lfloor\frac jp\Bigr\rfloor\log p\le\log|n|\le\binom{M+1}{2}\log Y .$$
 <p>Dividing by $\binom{M+1}2$ and $y_i=i$ gives <b>Mertens</b>: $\sum_{p\le M}\frac{\log p}p\le\log M+O(1)$.</p>`,
     deps: ['eq-cheb'], cites: [{ r: 15, loc: '§1.2' }, { r: 'E', loc: '(2)' }],
@@ -531,3 +543,13 @@ print(sp.solve(sp.Eq(r*((N-1) - r**2) - ((2*g+1)*r**2 - r), 0), N))` },
     body: String.raw`<p>Machine checks establish derivability from three axioms; they do not establish that the Lean proof follows the paper step by step (that rests on reading). The Lean product formula is a specialization of [12, Thm A.1] with a partly different proof. Open questions: is the quadratic cost one constraint or two? Can OA’s method give direct square-root prime-sum bounds in Frobenius classes? Is $J$ new?</p>`,
     deps: ['con-audit'], cites: [{ r: 'E', loc: '§§10.6, 11' }, { r: 12 }] },
 ];
+
+export const REFS = { ...BASE_REFS, ...EXTRA_REFS };
+export const CHAPTERS: Chapter[] = BASE_CHAPTERS.map((c) => ({ ...c, ...(CHAPTER_STORY[c.id] ?? {}) }));
+const ORDERED = (() => { const a = [...BASE_NODES]; a.splice(a.findIndex((n) => n.id === 'map-squeeze') + 1, 0, ...ORIENT); const basics = [...BASICS, ...BASICS_NEW].map((n) => ({ ...n, body: withExamples(n.body, BASICS_EX[n.id]?.en, 'More examples') }));
+  return [...EASY, ...a, ...basics, ...BACKGROUND]; })();
+export const NODES: MathNode[] = ORDERED.map((n) => ({
+  ...n,
+  ...(INTUITION[n.id] ?? {}),
+  deps: [...(PREREQS[n.id] ?? []), ...(n.deps ?? [])],
+}));
