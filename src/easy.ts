@@ -2,6 +2,17 @@
 import type { MathNode } from './content';
 
 export const EASY: MathNode[] = [
+  { id: 'q0-shelf', ch: 'ce', kind: 'concept', title: 'The bookshelf metaphor (start here)', sec: '§3.1, §3.4, §6.11 (retold)', demo: 'shelf',
+    deps: ['eq-cheb', 'rem-lessons', 'thm-bomb-vanish', 'eq-half'],
+    idea: 'A number of known size is a shelf of fixed length; each prime that divides it is a book as thick as log p. All the books must fit. If RH were false there would be one extra book, too thin to see; the whole proof is a way to make that book thicker without lengthening the shelf as much.',
+    why: 'One picture for all three key questions: the budget (question 1), the need for a smarter object than powering (question 2), and the price m² that gives ½ (question 3).',
+    analogy: 'A bookshelf: fixed length, books of different thickness. Overflow means contradiction.',
+    body: String.raw`<ol>
+<li><b>The shelf.</b> Chebyshev builds $M=\binom{2N}{N}$. Its size is known: $M\le4^N$, so the shelf is $N\log4$ long. Every prime $p$ between $N$ and $2N$ divides $M$ (it is in $(2N)!$ above and not in $N!\,N!$ below), so it is a book of thickness $\log p$ that must be on the shelf.</li>
+<li><b>One book too many.</b> A zero off the line would add a tiny surplus of primes: an extra book that disappears into the free space at the end of the shelf.</li>
+<li><b>Powering is a zoom.</b> Replacing $M$ by $M^m$ multiplies the shelf <i>and</i> every book by $m$. The proportions do not change, the extra book stays invisible.</li>
+<li><b>Frobenius.</b> Modulo $q$, raising to the power $q$ is a full turn of the clock: values do not move, so on the counted points the power is free, but every book becomes $m$ times thicker. The price is about $m$ per tag, $m^2$ in all, inside a budget $X$. The extra book overflows only if $X^{1-\beta}\ll m\ll X^{1/2}$: possible exactly when $\beta>\frac12$.</li></ol>
+<p>Use the four tabs of the demo below, one per step.</p>` },
   { id: 'q1-zero-primes', ch: 'ce', kind: 'concept', title: 'Key question 1: why would a bad zero give too many primes?', sec: '§3.2, §6.2 (retold)', demo: 'psi',
     deps: ['eq-explicit', 'eq-excess'],
     idea: String.raw`Prime counts are “main term + waves”, one wave per zero. A zero with real part $\beta$ makes a wave of size $x^\beta$. If $\beta>\frac12$, that wave is bigger than the normal $\sqrt x$ noise and, in suitable windows, pushes the count of primes persistently <b>up</b>.`,
@@ -37,6 +48,16 @@ Each zero $\rho=\beta+i\gamma$ adds an oscillation of size about $x^\beta/|\rho|
 ];
 
 export const EASY_IT: Record<string, { t: string; i: string; w: string; a: string; b: string }> = {
+  'q0-shelf': { t: 'La metafora dello scaffale (parti da qui)',
+    i: 'Un numero di grandezza nota è uno scaffale di lunghezza fissa; ogni primo che lo divide è un libro spesso log p. Tutti i libri devono starci. Se RH fosse falsa ci sarebbe un libro in più, troppo sottile per vederlo; tutta la prova è un modo per ingrossare quel libro senza allungare altrettanto lo scaffale.',
+    w: 'Un’unica immagine per le tre domande chiave: il budget (domanda 1), la necessità di un oggetto più furbo della potenza (domanda 2) e il prezzo m² che dà ½ (domanda 3).',
+    a: 'Uno scaffale: lunghezza fissa, libri di spessore diverso. Se trabocca, è una contraddizione.',
+    b: String.raw`<ol>
+<li><b>Lo scaffale.</b> Chebyshev costruisce $M=\binom{2N}{N}$. La sua grandezza è nota: $M\le4^N$, quindi lo scaffale è lungo $N\log4$. Ogni primo $p$ tra $N$ e $2N$ divide $M$ (sta sopra in $(2N)!$ e non sotto in $N!\,N!$), quindi è un libro di spessore $\log p$ che deve stare sullo scaffale.</li>
+<li><b>Un libro di troppo.</b> Uno zero fuori dalla retta aggiungerebbe un piccolissimo surplus di primi: un libro in più che sparisce nello spazio libero in fondo allo scaffale.</li>
+<li><b>La potenza è uno zoom.</b> Sostituire $M$ con $M^m$ moltiplica per $m$ lo scaffale <i>e</i> ogni libro. Le proporzioni non cambiano, il libro in più resta invisibile.</li>
+<li><b>Frobenius.</b> Modulo $q$, elevare alla $q$ è un giro intero dell’orologio: i valori non si muovono, quindi sui punti contati la potenza è gratis, ma ogni libro diventa $m$ volte più spesso. Il prezzo è circa $m$ per tag, $m^2$ in tutto, dentro un budget $X$. Il libro in più trabocca solo se $X^{1-\beta}\ll m\ll X^{1/2}$: possibile esattamente quando $\beta>\frac12$.</li></ol>
+<p>Usa le quattro schede della demo qui sotto, una per passo.</p>` },
   'q1-zero-primes': { t: 'Domanda chiave 1: perché uno zero cattivo darebbe troppi primi?',
     i: String.raw`I conteggi dei primi sono “termine principale + onde”, un’onda per ogni zero. Uno zero con parte reale $\beta$ produce un’onda di ampiezza $x^\beta$. Se $\beta>\frac12$ quell’onda è più grande del normale rumore $\sqrt x$ e, nelle finestre giuste, spinge il conteggio dei primi stabilmente <b>verso l’alto</b>.`,
     w: 'È l’unico punto in cui lo zero ipotetico entra nella prova. Tutto il resto trasforma questo piccolo surplus in una contraddizione.',
@@ -69,8 +90,8 @@ Ogni zero $\rho=\beta+i\gamma$ aggiunge un’oscillazione di ampiezza circa $x^\
 };
 
 export const EASY_CH = {
-  en: { id: 'ce', title: 'Easy part · three key questions', goal: 'Be able to answer, in your own words: why a bad zero gives too many primes, why tensors, why exactly ½.',
+  en: { id: 'ce', title: 'Easy part · three key questions', goal: 'Start from the bookshelf picture, then answer in your own words: why a bad zero gives too many primes, why tensors, why exactly ½.',
     story: 'This is research-level mathematics: checking the proof line by line needs analytic and algebraic number theory, p-adic analysis, tensor theory and convex geometry, and the central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture. These three questions are that architecture. If you can answer them aloud in your own words, you have the core; everything else in the lab is detail you can open on demand.' },
-  it: { t: 'Parte facile · tre domande chiave', g: 'Saper rispondere, con parole tue: perché uno zero cattivo dà troppi primi, perché i tensori, perché proprio ½.',
+  it: { t: 'Parte facile · tre domande chiave', g: 'Partire dall’immagine dello scaffale, poi rispondere con parole tue: perché uno zero cattivo dà troppi primi, perché i tensori, perché proprio ½.',
     s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede teoria analitica e algebrica dei numeri, analisi p-adica, teoria dei tensori e geometria convessa, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura. Queste tre domande sono quell’architettura. Se sai rispondere a voce con parole tue, hai il nucleo; tutto il resto del laboratorio è dettaglio da aprire al bisogno.' },
 };

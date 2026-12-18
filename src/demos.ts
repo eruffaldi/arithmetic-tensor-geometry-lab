@@ -1,6 +1,7 @@
 // Interactive demos. Each mounts into a host element; all numerics come from math.ts.
 import * as M from './math';
 import { Plot } from './plot';
+import { getLang } from './i18n';
 
 type Tex = (el: HTMLElement) => void;
 type Demo = (host: HTMLElement, tex: Tex) => void;
@@ -482,4 +483,111 @@ const roadmap: Demo = (host) => {
   host.querySelectorAll<SVGGElement>('.rm').forEach((g) => g.addEventListener('click', () => { location.hash = g.dataset.id!; }));
 };
 
-export const DEMOS: Record<string, Demo> = { roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
+// ---------------------------------------------------------------------------
+// Bookshelf metaphor: Chebyshev's budget, the hidden extra book, powering = zoom, Frobenius amplification.
+const shelf: Demo = (host, tex) => {
+  const IT = getLang() === 'it';
+  const T = (en: string, it: string) => (IT ? it : en);
+  const st = { step: 0, N: 5, eps: 0.03, m: 4, lx: 8, beta: 0.7, th: 0.45 };
+  const tabs = h('div', { class: 'controls shelf-tabs' }); host.append(tabs);
+  const steps = [T('1 · The shelf', '1 · Lo scaffale'), T('2 · One book too many', '2 · Un libro di troppo'), T('3 · Powering = zoom', '3 · Potenza = zoom'), T('4 · Frobenius and ½', '4 · Frobenius e ½')];
+  const ctl = h('div', { class: 'controls' }); host.append(ctl);
+  const pic = h('div', { class: 'svgbox shelfbox' }); host.append(pic);
+  const ro = readout(host);
+  let W = 640; const PAD = 16;
+  const narrow = () => W < 520;
+  // draw a shelf of given length (in units) scaled to px by `scale`, with books [{w,label,cls}]
+  const drawShelf = (y: number, len: number, scale: number, books: { w: number; label: string; cls: string }[], caption: string) => {
+    let x = PAD, g = '';
+    for (const b of books) {
+      const bw = Math.max(1.5, b.w * scale);
+      const hgt = 44 + ((b.label.length * 7) % 18);
+      g += `<rect x="${x}" y="${y - hgt}" width="${bw - 1}" height="${hgt}" rx="2" class="book ${b.cls}"/>`;
+      if (bw > 14) g += `<text x="${x + bw / 2}" y="${y - 8}" text-anchor="middle" class="bl">${b.label}</text>`;
+      x += bw;
+    }
+    const L = len * scale, over = x - PAD > L + 0.5;
+    g += `<rect x="${PAD}" y="${y}" width="${L}" height="7" rx="2" class="plank${over ? ' over' : ''}"/>`;
+    g += `<line x1="${PAD + L}" x2="${PAD + L}" y1="${y - 70}" y2="${y + 7}" class="wall"/>`;
+    g += `<text x="${PAD}" y="${y + 22}" class="cap">${caption}</text>`;
+    return { g, used: x - PAD, L, over };
+  };
+  function draw() {
+    tabs.innerHTML = steps.map((l, i) => `<button class="btn ${i === st.step ? 'on' : ''}" data-s="${i}">${l}</button>`).join('');
+    tabs.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => (b.onclick = () => { st.step = +b.dataset.s!; build(); }));
+    build();
+  }
+  function build() {
+    tabs.querySelectorAll<HTMLElement>('[data-s]').forEach((b, i) => b.classList.toggle('on', i === st.step));
+    ctl.innerHTML = '';
+    if (st.step <= 2) slider(ctl, 'N', 2, 30, 1, st.N, (v) => { st.N = v; render(); }, (v) => String(v));
+    if (st.step >= 1 && st.step <= 2) slider(ctl, T('surplus (share of shelf)', 'surplus (quota dello scaffale)'), 0.005, 0.1, 0.005, st.eps, (v) => { st.eps = v; render(); });
+    if (st.step === 2) slider(ctl, T('power m', 'potenza m'), 1, 10, 1, st.m, (v) => { st.m = v; render(); }, (v) => String(v));
+    if (st.step === 3) {
+      slider(ctl, T('budget log₁₀ X', 'budget log₁₀ X'), 4, 24, 1, st.lx, (v) => { st.lx = v; render(); }, (v) => String(v));
+      slider(ctl, T('β of the bad zero', 'β dello zero cattivo'), 0.5, 0.95, 0.01, st.beta, (v) => { st.beta = v; render(); });
+      slider(ctl, T('m = X^θ, θ', 'm = X^θ, θ'), 0, 0.8, 0.01, st.th, (v) => { st.th = v; render(); });
+    }
+    render();
+  }
+  function render() {
+    W = Math.max(300, Math.min(640, Math.round(pic.clientWidth || host.clientWidth || 640)));
+    const S = M.shelfBooks(st.N);
+    const base = S.books.map((b) => ({ w: b.w, label: b.v > 1 ? `${b.p}^${b.v}` : String(b.p), cls: b.guaranteed ? 'hi' : 'lo' }));
+    const M0 = M.centralBinom(st.N).toString();
+    const free = S.shelf - S.logM;
+    if (st.step === 0) {
+      const sc = (W - 2 * PAD) / S.shelf;
+      const a = drawShelf(110, S.shelf, sc, base, narrow() ? T(`shelf ${f3(S.shelf)} · books ${f3(S.logM)}`, `scaffale ${f3(S.shelf)} · libri ${f3(S.logM)}`) : T(`shelf = N·log 4 = ${f3(S.shelf)}   books = log M = ${f3(S.logM)}`, `scaffale = N·log 4 = ${f3(S.shelf)}   libri = log M = ${f3(S.logM)}`));
+      pic.innerHTML = `<svg viewBox="0 0 ${W} 140" width="100%">${a.g}</svg>`;
+      ro.innerHTML = T(
+        `$M=\\binom{${2 * st.N}}{${st.N}}=${M0}$. <b>Coloured books</b>: the primes between $N$ and $2N$, guaranteed to divide $M$ (they are in $(2N)!$ on top, not in $N!\\,N!$ below). <b>Grey books</b>: smaller primes, there too but not needed. Every book is $\\log p$ thick; the shelf is $\\log 4^N=N\\log 4$ long, because $M$ is one of the $2^{2N}=4^N$ subsets. Everything fits: so there cannot be too many primes between $N$ and $2N$.`,
+        `$M=\\binom{${2 * st.N}}{${st.N}}=${M0}$. <b>Libri colorati</b>: i primi tra $N$ e $2N$, che dividono $M$ di sicuro (stanno sopra in $(2N)!$, non sotto in $N!\\,N!$). <b>Libri grigi</b>: primi più piccoli, presenti ma non necessari. Ogni libro è spesso $\\log p$; lo scaffale è lungo $\\log 4^N=N\\log 4$, perché $M$ è una parte dei $2^{2N}=4^N$ sottoinsiemi. Tutto ci sta: quindi tra $N$ e $2N$ non ci possono essere troppi primi.`);
+    } else if (st.step === 1) {
+      const sc = (W - 2 * PAD) / S.shelf;
+      const extra = st.eps * S.shelf;
+      const a = drawShelf(110, S.shelf, sc, [...base, { w: extra, label: '+', cls: 'sur' }], narrow() ? T(`free ${f3(free)} · extra ${f3(extra)}`, `libero ${f3(free)} · in più ${f3(extra)}`) : T(`free space ${f3(free)} vs extra book ${f3(extra)}`, `spazio libero ${f3(free)} contro libro in più ${f3(extra)}`));
+      pic.innerHTML = `<svg viewBox="0 0 ${W} 140" width="100%">${a.g}</svg>`;
+      ro.innerHTML = T(
+        `If RH were false, some ranges would hold slightly <b>too many primes</b>: one extra book (red). But it is so thin that it disappears into the free space at the end of the shelf${extra < free ? ' — <b>it still fits, no contradiction</b>' : ' — here it overflows, but a real surplus is far thinner than this slider allows'}. The real excess is a relative $X^{\\beta-1}$: invisible on one shelf.`,
+        `Se RH fosse falsa, in certe fasce ci sarebbero un po’ <b>troppi primi</b>: un libro in più (rosso). Ma è così sottile che sparisce nello spazio libero in fondo allo scaffale${extra < free ? ' — <b>ci sta ancora, nessuna contraddizione</b>' : ' — qui trabocca, ma un surplus vero è molto più sottile di quanto permetta lo slider'}. L’eccesso reale è un relativo $X^{\\beta-1}$: invisibile su uno scaffale solo.`);
+    } else if (st.step === 2) {
+      const maxLen = 10 * S.shelf, sc = (W - 2 * PAD) / maxLen;
+      const scaled = base.map((b) => ({ ...b, w: b.w * st.m, label: st.m > 1 ? b.label + '×' + st.m : b.label }));
+      const extra = st.eps * S.shelf * st.m;
+      const a = drawShelf(80, S.shelf, sc * 1, [...base, { w: st.eps * S.shelf, label: '', cls: 'sur' }], T('m = 1', 'm = 1'));
+      const b = drawShelf(190, S.shelf * st.m, sc, [...scaled, { w: extra, label: '', cls: 'sur' }], narrow() ? `M^${st.m}: ×${st.m}` : T(`M^${st.m}: shelf ×${st.m}, books ×${st.m}`, `M^${st.m}: scaffale ×${st.m}, libri ×${st.m}`));
+      pic.innerHTML = `<svg viewBox="0 0 ${W} 220" width="100%">${a.g}${b.g}</svg>`;
+      ro.innerHTML = T(
+        `Taking $M^m$ multiplies the shelf by $m$ ($\\log M^m=m\\log M$) <b>and</b> every book by $m$. Extra book / shelf: ${f3(st.eps)} at $m=1$, ${f3(extra / (S.shelf * st.m))} at $m=${st.m}$ — <b>identical</b>. It is a zoom: bigger picture, no new detail. We need books that grow $m$ times while the shelf grows less.`,
+        `Prendere $M^m$ moltiplica lo scaffale per $m$ ($\\log M^m=m\\log M$) <b>e</b> ogni libro per $m$. Libro in più / scaffale: ${f3(st.eps)} con $m=1$, ${f3(extra / (S.shelf * st.m))} con $m=${st.m}$ — <b>identico</b>. È uno zoom: foto più grande, nessun dettaglio nuovo. Servono libri che crescono $m$ volte mentre lo scaffale cresce meno.`);
+    } else {
+      const lX = st.lx * Math.LN10, lm = st.th * lX;
+      const gainLog = lm + (st.beta - 1) * lX;           // log(m X^{β−1})
+      const costLog = 2 * lm;                            // log(m²)
+      const gainOk = gainLog > 0, costOk = costLog < lX;
+      const lo = 1 - st.beta, hi = 0.5;
+      // gauges on log scale: [-lX, +lX]
+      const gx = (v: number) => PAD + ((Math.max(-lX, Math.min(lX, v)) + lX) / (2 * lX)) * (W - 2 * PAD);
+      const gauge = (y: number, v: number, thr: number, ok: boolean, label: string, cls: string) =>
+        `<text x="${PAD}" y="${y - 8}" class="cap">${ok ? '✓' : '✗'} ${label}</text><rect x="${PAD}" y="${y}" width="${W - 2 * PAD}" height="14" rx="7" class="gtrack"/>` +
+        `<rect x="${PAD}" y="${y}" width="${Math.max(2, gx(v) - PAD)}" height="14" rx="7" class="${cls}"/><line x1="${gx(thr)}" x2="${gx(thr)}" y1="${y - 4}" y2="${y + 18}" class="wall"/>`;
+      const wx = (t: number) => PAD + t / 0.8 * (W - 2 * PAD);
+      const win = lo < hi ? `<rect x="${wx(lo)}" y="160" width="${wx(hi) - wx(lo)}" height="16" class="gok" opacity=".5"/>` : '';
+      pic.innerHTML = `<svg viewBox="0 0 ${W} 200" width="100%">
+        ${gauge(30, gainLog, 0, gainOk, narrow() ? T('red book m·X^(β−1): past the line', 'libro rosso m·X^(β−1): oltre la linea') : T('red book after m tags: m·X^(β−1)  (must pass the line: visible above noise)', 'libro rosso dopo m tag: m·X^(β−1)  (deve superare la linea: visibile sopra il rumore)'), 'gsur')}
+        ${gauge(90, costLog, lX, costOk, narrow() ? T('shelf cost m²: before the line X', 'costo scaffale m²: prima della linea X') : T('shelf cost of m tags: m²  (must stay left of the line: budget X)', 'costo di scaffale di m tag: m²  (deve restare a sinistra della linea: budget X)'), 'gwood')}
+        <text x="${PAD}" y="152" class="cap">${narrow() ? T('θ window: 1−β … ½', 'finestra θ: 1−β … ½') : T('window for θ (m = X^θ): from 1−β to ½', 'finestra per θ (m = X^θ): da 1−β a ½')}</text>
+        <rect x="${PAD}" y="160" width="${W - 2 * PAD}" height="16" rx="3" class="gtrack"/>${win}
+        <line x1="${wx(st.th)}" x2="${wx(st.th)}" y1="156" y2="180" class="mark"/></svg>`;
+      ro.innerHTML = T(
+        `Frobenius: modulo $q$, raising to the power $q$ is a full turn of the clock — values do not move, so on the counted points the power is <b>free</b>. But as an expression it is still an $m$-th power, so every book becomes $m$ times thicker. The price: each of the $m$ tags costs about $m$ of shelf, total $m^2$, inside a budget $X$.<br>${gainOk && costOk ? '<span class="ok">Both conditions hold: the red book overflows a shelf that fits the budget — contradiction, so this zero cannot exist.</span>' : `<span class="bad">${!gainOk ? 'The red book is still lost in the noise (increase θ). ' : ''}${!costOk ? 'The shelf exceeds the budget (decrease θ). ' : ''}</span>`} The window $1-\\beta<\\theta<\\frac12$ is open only when $\\beta>\\frac12$: move β to 0.5 and it closes. That is the ½ of the critical line.`,
+        `Frobenius: modulo $q$, elevare alla $q$ è un giro intero dell’orologio — i valori non si muovono, quindi sui punti contati la potenza è <b>gratis</b>. Ma come espressione resta una potenza $m$-esima, quindi ogni libro diventa $m$ volte più spesso. Il prezzo: ognuno degli $m$ tag costa circa $m$ di scaffale, in totale $m^2$, dentro un budget $X$.<br>${gainOk && costOk ? '<span class="ok">Valgono entrambe: il libro rosso fa traboccare uno scaffale che sta nel budget — contraddizione, quindi questo zero non può esistere.</span>' : `<span class="bad">${!gainOk ? 'Il libro rosso è ancora perso nel rumore (aumenta θ). ' : ''}${!costOk ? 'Lo scaffale supera il budget (diminuisci θ). ' : ''}</span>`} La finestra $1-\\beta<\\theta<\\frac12$ è aperta solo se $\\beta>\\frac12$: porta β a 0.5 e si chiude. È il ½ della retta critica.`);
+    }
+    tex(ro);
+  }
+  new ResizeObserver(() => { const w = Math.round(pic.clientWidth); if (w && Math.abs(w - W) > 24) render(); }).observe(pic);
+  draw();
+};
+
+export const DEMOS: Record<string, Demo> = { shelf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };

@@ -40,6 +40,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-016 | EN/IT switch (persisted, defaults to browser language) localises UI, chapters, all node titles and plain-language fields, Basics bodies, glossary and exports; search matches both languages; paper formal blocks stay EN with a visible note. | UR-010 |
 | SR-018 | The reading path opens with an “Easy part”: the three key questions (why a bad zero ⇒ too many primes, why tensors, why ½), bilingual, linked to the detailed nodes. | UR-009 |
 | SR-019 | Every Basics definition carries ≥ 3 extra worked examples in EN and IT; four hook definitions (information, ⊕/⊗, dot product, curves over finite fields) link Basics to the Toolkit and paper nodes. | UR-010 |
+| SR-020 | The Easy part opens with an interactive bookshelf metaphor in four steps (Chebyshev shelf from the real factorisation of C(2N,N); one extra book; powering = zoom; Frobenius gain vs m² cost and the ½ window), bilingual and readable at 390 px. | UR-009 |
 | SR-017 | KaTeX hydration starts on idle with a hard timeout fallback (some pages never report idle). | UR-008 |
 | SR-015 | A Toolkit chapter of background concepts (outside the paper, cited) is linked into the trace graph as prerequisites of paper nodes and chapters. | UR-009, UR-002 |
 
@@ -75,6 +76,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-016 | `SR-016 every node and chapter has an Italian title …`; `SR-016 t() substitutes variables …` |
 | SR-018 | `SR-018 the reading path starts with the three key questions` |
 | SR-019 | `SR-019 every Basics definition has at least 3 extra examples …` |
+| SR-020 | `SR-020 shelf metaphor: books multiply to C(2N,N) …` + Playwright screenshots of the four steps (IT desktop, EN mobile). |
 | SR-017 | Headless check: `.katex` count > 0 within 1 s on every chapter, both locales. |
 | SR-010 (HTML safety) | `SR-010 no raw "<letter" inside TeX …` |
 | SSR-001…005 | `SSR-001 Smith normal form …` … `SSR-005 Dwork slope …` |

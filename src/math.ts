@@ -309,3 +309,19 @@ export function prop91(m: number, sumW: number, M: number, c: number) {
 
 // ---------- temperature (§4.5) ----------
 export const tempLower = (omega?: number) => (omega ? 3 / omega : (3 * Math.log(2)) / Math.log(7));
+
+// ---------- bookshelf metaphor (Chebyshev) ----------
+/** Kummer/Legendre: v_p(C(2N,N)) = Σ_k (⌊2N/p^k⌋ − 2⌊N/p^k⌋). */
+export function centralBinomValuation(N: number, p: number): number {
+  let s = 0;
+  for (let pk = p; pk <= 2 * N; pk *= p) s += Math.floor((2 * N) / pk) - 2 * Math.floor(N / pk);
+  return s;
+}
+export function centralBinom(N: number): bigint { let r = 1n; for (let k = 1; k <= N; k++) r = (r * BigInt(N + k)) / BigInt(k); return r; }
+/** Books on Chebyshev's shelf: prime factors of C(2N,N) with thickness v·log p; guaranteed = N < p ≤ 2N. */
+export function shelfBooks(N: number): { books: { p: number; v: number; w: number; guaranteed: boolean }[]; shelf: number; logM: number } {
+  const books = sieve(2 * N).map((p) => ({ p, v: centralBinomValuation(N, p) }))
+    .filter((b) => b.v > 0).map((b) => ({ ...b, w: b.v * Math.log(b.p), guaranteed: b.p > N }));
+  books.sort((a, b) => Number(b.guaranteed) - Number(a.guaranteed) || b.p - a.p);
+  return { books, shelf: N * Math.log(4), logM: books.reduce((s, b) => s + b.w, 0) };
+}

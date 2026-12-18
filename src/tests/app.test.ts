@@ -202,7 +202,7 @@ test('SR-016 t() substitutes variables and switches language', () => {
 
 test('SR-018 the reading path starts with the three key questions', () => {
   assert.equal(CHAPTERS[0].id, 'ce');
-  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q1-zero-primes', 'q2-why-tensors', 'q3-why-half']);
+  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'q1-zero-primes', 'q2-why-tensors', 'q3-why-half']);
 });
 
 test('SR-019 every Basics definition has at least 3 extra examples in EN and IT (or is a new hook card)', () => {
@@ -212,4 +212,14 @@ test('SR-019 every Basics definition has at least 3 extra examples in EN and IT 
     assert.ok(n.body.includes('More examples') && L(n, 'it').body.includes('Altri esempi'), n.id);
   }
   assert.equal(NODES.filter((x) => x.ch === 'ca').length, 20);
+});
+test('SR-020 shelf metaphor: books multiply to C(2N,N), all primes in (N,2N] present, total ≤ N log 4', () => {
+  for (const N of [5, 10, 17, 40]) {
+    const S = M.shelfBooks(N);
+    const prod = S.books.reduce((acc, b) => acc * BigInt(b.p) ** BigInt(b.v), 1n);
+    assert.equal(prod, M.centralBinom(N));
+    for (const p of M.sieve(2 * N).filter((p) => p > N)) assert.ok(S.books.some((b) => b.p === p && b.v === 1 && b.guaranteed));
+    assert.ok(S.logM <= S.shelf + 1e-9);
+  }
+  assert.equal(M.centralBinom(5), 252n);
 });

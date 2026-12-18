@@ -18,20 +18,20 @@
 > The app was built with the help of Claude (Anthropic) as a coding and explanation assistant. Mathematical content is credited to its authors node by node; see *Attributions* below.
 
 ## Features
-- **Easy part first**: the three key questions (why a bad zero ⇒ too many primes, why tensors, why ½), each with a short and a longer answer and a demo.
+- **Easy part first**: an interactive **bookshelf metaphor** in four steps (Chebyshev’s shelf built from the real factorisation of C(2N,N); one extra book lost in the margin; powering is only a zoom; Frobenius amplification against an m² cost, and the ½ window), then the three key questions (why a bad zero ⇒ too many primes, why tensors, why ½), each with a short and a longer answer and a demo.
 - **Reading path**: 16 chapters: Easy part → Orientation (the proof in seven plain steps, clickable roadmap) → Basics → Toolkit → the paper’s chapters (target, Chebyshev, Bombieri, tensors, H, ATG, upper bound, lower bound, ½, number fields, comparison, Lean).
 - **Plain-language layer on every card**: “In one sentence”, “Role in the proof”, “Think of it as”; an *Ideas only* switch hides the formal content.
 - **Basics** (20 definitions from scratch, each with extra worked examples) and **Toolkit** (18 background concepts from outside the paper: p-adics, product formula, auxiliary polynomials, Frobenius, Riemann–Roch, tensors and Strassen’s spectrum, log-sum-exp, convexity, Smith normal form, heights, entropy, ultraproducts, CAT(0), Lean), linked as prerequisites in the trace graph.
-- **Trace model**: 119 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
+- **Trace model**: 120 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
 - **English / Italian** switch for the interface, all titles, the plain-language layer, Basics and Easy part (the paper’s formal blocks stay in English).
-- **16 interactive demos** with plots (ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
+- **17 interactive demos** with plots (bookshelf metaphor, ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
 - **32 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
 - **Export**: chapter / bookmarks / whole path → Jupyter notebook; checks → `.py`; everything → Markdown; trace graph → JSON. Bookmarks, notes and “understood” marks are kept in the browser.
 - Single file, KaTeX and fonts inlined (Base64 payload, decoded after first paint).
 
 ## Local usage
 ```
-make test    # type-check + 40 unit tests in Docker (requirement IDs in test titles)
+make test    # type-check + 41 unit tests in Docker (requirement IDs in test titles)
 make build   # tests, then writes dist/index.html
 make dev     # rebuild and serve on http://localhost:3000
 make clean
