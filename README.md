@@ -25,7 +25,7 @@
 - **Trace model**: 126 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
 - **English / Italian** switch for the interface, all titles, the plain-language layer, Basics and Easy part (the paper’s formal blocks stay in English).
 - **20 interactive demos** with plots (bookshelf metaphor, ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
-- **32 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
+- **34 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
 - **Export**: chapter / bookmarks / whole path → Jupyter notebook; checks → `.py`; everything → Markdown; trace graph → JSON. Bookmarks, notes and “understood” marks are kept in the browser.
 - Single file, KaTeX and fonts inlined (Base64 payload, decoded after first paint).
 

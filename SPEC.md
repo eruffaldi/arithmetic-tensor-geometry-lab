@@ -84,7 +84,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SSR-001…005 | `SSR-001 Smith normal form …` … `SSR-005 Dwork slope …` |
 | SR-012, SR-013, SSR-006, SSR-007 | Verified by headless-browser smoke test (Playwright: render all chapters, mount all demos, bookmark → reload → persisted, notebook download). Not in the Node unit suite (DOM). |
 
-All 32 embedded Python checks were additionally executed with CPython + SymPy 1.13 and reproduce the paper's values (e.g. Δ = 0.027128…, best rates 0.4553 / 0.6575, v₃ = 1 + p³X³ + X⁶).
+All 34 embedded Python checks were additionally executed with CPython + SymPy 1.13 and reproduce the paper's values (e.g. Δ = 0.027128…, best rates 0.4553 / 0.6575, v₃ = 1 + p³X³ + X⁶).
 
 ## 5. Risk analysis & mitigations
 
