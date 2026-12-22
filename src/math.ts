@@ -325,3 +325,9 @@ export function shelfBooks(N: number): { books: { p: number; v: number; w: numbe
   books.sort((a, b) => Number(b.guaranteed) - Number(a.guaranteed) || b.p - a.p);
   return { books, shelf: N * Math.log(4), logM: books.reduce((s, b) => s + b.w, 0) };
 }
+
+/** Accounts per output: m tags of (logq + eps) against size m·logq + slack; a plain power also multiplies the slack by m. */
+export function breakEven(m: number, logq: number, eps: number, slack: number, frobenius: boolean) {
+  const main = m * logq, surplus = m * eps, sl = frobenius ? slack : m * slack;
+  return { main, surplus, slack: sl, savings: main + surplus, size: main + sl, overflow: surplus > sl };
+}

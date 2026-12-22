@@ -1,101 +1,258 @@
-// "Easy part": three key questions, bilingual. Placed first in the reading path.
+// "Easy part": one thread in nine steps, bilingual. Placed first in the reading path.
 import type { MathNode } from './content';
 
+const PYH = 'import sympy as sp, math, warnings\nwarnings.filterwarnings("ignore", category=DeprecationWarning)\n';
+
 export const EASY: MathNode[] = [
-  { id: 'q0-shelf', ch: 'ce', kind: 'concept', title: 'The bookshelf metaphor (start here)', sec: '§3.1, §3.4, §6.11 (retold)', demo: 'shelf',
-    deps: ['eq-cheb', 'rem-lessons', 'thm-bomb-vanish', 'eq-half'],
-    idea: 'The goal is the primes in a band from N+1 to 2N; to count them we build, on purpose, a number of known size: a shelf of fixed length; each prime that divides it is a book as thick as log p. All the books must fit. If RH were false there would be one extra book, too thin to see; the whole proof is a way to make that book thicker without lengthening the shelf as much.',
-    why: 'One picture for all three key questions: the budget (question 1), the need for a smarter object than powering (question 2), and the price m² that gives ½ (question 3).',
-    analogy: 'A bookshelf: fixed length, books of different thickness. Overflow means contradiction.',
-    body: String.raw`<ol>
-<li><b>The shelf.</b> <i>Goal first:</i> how many primes are there in the band from $N+1$ to $2N$? <i>Then the tool:</i> we build a number on purpose, $M=\binom{2N}{N}=\dfrac{(N+1)(N+2)\cdots(2N)}{N!}$. The numerator is exactly the numbers of the band, so every prime of the band is in it; the denominator $N!$ only has numbers up to $N$, so it cannot cancel them. Dividing by $N!$ “cleans up” the product and gives a number whose size we know: $M\le4^N$, because it counts some of the $2^{2N}=4^N$ subsets of $2N$ objects. So the shelf is $N\log4$ long and each prime of the band is a book of thickness $\log p$ that must fit. The number $M$ is not the goal: it is a ruler of known length, made to measure for the band. Example: band $6..10$, $M=\binom{10}{5}=\frac{6\cdot7\cdot8\cdot9\cdot10}{120}=252=7\cdot36$.</li>
-<li><b>One book too many.</b> A zero off the line would add a tiny surplus of primes: an extra book that disappears into the free space at the end of the shelf.</li>
-<li><b>Powering is a zoom.</b> Replacing $M$ by $M^m$ multiplies the shelf <i>and</i> every book by $m$. The proportions do not change, the extra book stays invisible.</li>
-<li><b>Frobenius.</b> Modulo $q$, raising to the power $q$ is a full turn of the clock: values do not move, so on the counted points the power is free, but every book becomes $m$ times thicker. The price is about $m$ per tag, $m^2$ in all, inside a budget $X$. The extra book overflows only if $X^{1-\beta}\ll m\ll X^{1/2}$: possible exactly when $\beta>\frac12$.</li></ol>
-<p>Use the four tabs of the demo below, one per step.</p>` },
-  { id: 'q1-zero-primes', ch: 'ce', kind: 'concept', title: 'Key question 1: why would a bad zero give too many primes?', sec: '§3.2, §6.2 (retold)', demo: 'psi',
-    deps: ['eq-explicit', 'eq-excess'],
-    idea: String.raw`Prime counts are “main term + waves”, one wave per zero. A zero with real part $\beta$ makes a wave of size $x^\beta$. If $\beta>\frac12$, that wave is bigger than the normal $\sqrt x$ noise and, in suitable windows, pushes the count of primes persistently <b>up</b>.`,
+  { id: 'q0-shelf', ch: 'ce', kind: 'concept', title: '1 · The goal and the shelf (start here)', sec: '§3.1 (retold)', demo: 'shelf',
+    deps: ['eq-cheb'],
+    idea: 'We want to know how many primes there can be in a band of numbers. The trick: build, on purpose, one number that all those primes must divide and whose size we know. The number is a shelf of known length; each prime is a book as thick as log p; all the books must fit.',
+    why: 'The whole proof is this budget, made sharper and sharper: what divisibility “uses” cannot exceed the size available.',
+    analogy: 'A bookshelf: fixed length, books of different thickness. If the books do not fit, some assumption was false. (The shelf is this lab’s metaphor, not the paper’s; the budget principle is Chebyshev’s.)',
+    body: String.raw`<p><b>Goal.</b> How many primes are there from $N+1$ to $2N$?</p>
+<p><b>Tool.</b> Take $M=\binom{2N}{N}=\dfrac{(N+1)(N+2)\cdots(2N)}{N!}$. The numerator contains exactly the numbers of the band, so every prime of the band is in it. The denominator only has numbers up to $N$, so it cannot cancel them.</p>
+<p><b>Length of the shelf.</b> $M$ counts some of the $4^N$ subsets of $2N$ objects, so $M\le4^N$: the shelf is $N\log4$ long. Each prime of the band is a book of thickness $\log p$, and all of them must fit.</p>
+<p><b>Example.</b> Band $6..10$: $M=\binom{10}{5}=\frac{6\cdot7\cdot8\cdot9\cdot10}{120}=252=2^2\cdot3^2\cdot7$. The only prime of the band is $7$, and it is there.</p>
+<p><b>One book too many.</b> If RH were false, there would be slightly too many primes somewhere: one extra, very thin book. On this shelf nobody would notice. The primes of the band fill only about 72% of it for large $N$; the rest is smaller primes and free space. (Second tab of the demo.)</p>
+<p><b>What changes in the real proof.</b> The paper does not use this shelf. It counts primes near a large $X$, each with weight $d_p\log p$ where $d_p=\frac{p-1}{p^2}\approx\frac1p$, and builds a far richer object. The principle stays the same: savings at the primes $\le$ size.</p>` },
+
+  { id: 'e-zeta', ch: 'ce', kind: 'concept', title: '2 · Where ζ comes from: the same books, packed in one function', sec: '§2.1, §3.2 (retold)',
+    deps: ['q0-shelf', 'def-dedekind', 'eq-explicit', 'bg-zeta-primes'],
+    idea: String.raw`$\zeta(s)=1+\frac1{2^s}+\frac1{3^s}+\cdots$ is a sum over <b>all</b> integers, but it can also be written as a product over <b>primes only</b>. So it contains exactly the information “which numbers are prime”, and its zeros give that information back.`,
+    why: 'It is the bridge between the shelf (primes and their thickness log p) and the Riemann hypothesis (where the zeros of ζ are).',
+    analogy: 'A song and its spectrum: the primes are the song, the zeros of ζ are the notes it is made of. Same information, two descriptions.',
+    body: String.raw`<p><b>Step 1: sum = product.</b> Every integer is a product of primes in exactly one way. Therefore, multiplying out
+$$\begin{gathered}\bigl(1+\tfrac1{2^s}+\tfrac1{4^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{3^s}+\tfrac1{9^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{5^s}+\cdots\bigr)\times\cdots\end{gathered}$$
+each integer appears once. For example $\frac1{12^s}$ comes from $\frac1{4^s}\cdot\frac1{3^s}$, and from nowhere else. The result is $\zeta(s)$ (for $\Re s>1$).</p>
+<p><b>Step 2: the books appear.</b> A logarithm turns the product into a sum; taking the derivative brings down a factor $\log p$:
+$$-\frac{\zeta'(s)}{\zeta(s)}=\sum_n\frac{\Lambda(n)}{n^s}.$$
+Here $\Lambda(n)=\log p$ if $n$ is a power of a prime $p$, and $0$ otherwise. That $\log p$ is <b>the same thickness as the books on the shelf</b>.</p>
+<p><b>Step 3: lay the books in a row.</b> $\psi(x)=\sum_{n\le x}\Lambda(n)$ is the total thickness up to $x$. Up to 10: the numbers $2,4,8$ give three times $\log2$; $3,9$ give twice $\log3$; then $\log5$ and $\log7$. Total $\log(8\cdot9\cdot5\cdot7)=\log2520\approx7.83$. For large $x$, $\psi(x)\approx x$.</p>
+<p><b>Step 4: why the zeros matter.</b> In $\zeta'/\zeta$ we divide by $\zeta$: wherever $\zeta$ is zero, the fraction blows up. Those points decide the error in $\psi(x)\approx x$: each zero $\rho$ contributes a term $x^\rho/\rho$, and nothing else of that size does.</p>
+<p><b>One caveat.</b> The zeros we care about have $0<\Re s<1$, where the sum above does not converge. There $\zeta$ is defined by its unique analytic continuation (see Basics).</p>`,
+    py: PYH + String.raw`# books up to 10: psi(10) = log(lcm(1..10))
+print(math.log(2520), math.log(sp.ilcm(*range(1, 11))))
+# -zeta'/zeta(2) against the sum of Lambda(n)/n^2
+s = 2
+lam = 0.0
+for p in sp.primerange(2, 200000):
+    lam += math.log(p) / (p**s - 1)      # sum over all powers p, p^2, p^3, ...
+import mpmath as mp
+print(lam, -mp.zeta(s, derivative=1)/mp.zeta(s))` },
+
+  { id: 'q1-zero-primes', ch: 'ce', kind: 'concept', title: '3 · Key question: why would a bad zero give too many primes?', sec: '§3.2, §6.2 (retold)', demo: 'psi',
+    deps: ['e-zeta', 'eq-explicit', 'eq-excess'],
+    idea: String.raw`Prime counts are “main term + waves”, one wave per zero. A zero with real part $\beta$ makes a wave whose height grows like $x^\beta$. If $\beta>\frac12$ that wave eventually rises above the normal $\sqrt x$ noise; by looking in the right windows we catch it while it pushes the count <b>up</b>.`,
     why: 'This is the only place where the hypothetical zero enters the proof. Everything after it turns this small surplus into a contradiction.',
-    analogy: 'A signal with a hidden low-frequency component that is too strong: averaged in the right windows, it shows up as a steady bias.',
-    body: String.raw`<p><b>In 30 seconds.</b> Riemann’s explicit formula says
-$$\psi(x)-x=-\sum_\rho\frac{x^\rho}{\rho}+\text{(tiny)} .$$
-Each zero $\rho=\beta+i\gamma$ adds an oscillation of size about $x^\beta/|\rho|$. If every $\beta=\frac12$, the total error is about $\sqrt x$.</p>
-<p><b>A number.</b> At $x=10^{12}$: $\sqrt x=10^6$, but $x^{0.7}\approx2.5\cdot10^{8}$. A zero at $\beta=0.7$ would be 250 times louder than the normal noise.</p>
-<p><b>Why “too many” and not “too few”?</b> A wave goes up and down. The proof smooths and selects windows (positive dilations, a Gaussian filter, random translates) where the wave pushes up. It only needs that one-sided surplus: in the paper, $S(X,s;E)\ge\log q+m^{-1+\xi}$.</p>
-<p><b>Try it:</b> in the demo below, switch on “inject off-line pair” and move $\beta$ above 0.5: the curve leaves the $\pm\sqrt x$ band.</p>` },
-  { id: 'q2-why-tensors', ch: 'ce', kind: 'concept', title: 'Key question 2: why tensors, and why put them in the plane?', sec: '§4 (retold)',
-    deps: ['eq-cheb', 'rem-lessons', 'con-placed', 'eq-copy'],
-    idea: 'An integer can show that primes divide it, but repeating the trick (taking powers) multiplies gain and cost equally. A tensor is a richer object: its rank measures information, and placing its indices in the plane makes “known together” cheaper than “known separately”, so repetition can be made cheaper than the gain.',
-    why: 'The surplus from question 1 is tiny; it must be amplified m times. Tensors with positions are the device that makes amplification possible.',
-    analogy: 'From a single checksum to a distributed database with a cost model: what matters is which node holds which data, and moving data costs bandwidth.',
-    body: String.raw`<ol>
-<li><b>Chebyshev’s budget.</b> A nonzero integer $n$ satisfies $\sum_p v_p(n)\log p\le\log|n|$: savings from divisibility cannot exceed size. So an object divisible by many primes limits how many primes there are.</li>
-<li><b>The problem.</b> The surplus of primes is tiny; you must count it $m$ times. With $n^m$ both sides of the budget get multiplied by $m$: nothing gained.</li>
-<li><b>The fix: a table.</b> A tensor here is not the tensor of physics or neural networks: it is a <b>0/1 table of “this goes with that”</b>, like a database table. Each <b>row</b> is a case $i$ from the range being studied; each <b>column</b> is a function of $i$ (a base-$q$ digit, a residue mod $q$, an output $y$). Every column is an <b>axis</b>, plus one axis for the row: so there are usually more than two axes, each with its own size ($q$ values for a residue, $q^{m+A}$ for an output). Each row lights up <b>exactly one cell</b>, because every column is determined by $i$; all other cells are 0.
-<br><i>Example</i> ($q=3$, $i=0..8$): column 1 = $i\bmod3$, column 2 = $\lfloor i/3\rfloor$. Row $i=5$ lights the cell $(5,2,1)$. Nine rows, nine lit cells.
-<br>The <b>rank</b> does not count rows: it counts how many different combinations of values actually occur. If a thousand cases land on the same few combinations, the rank is low: little information. Divisibility at each prime becomes a statement about this table. (The picture of a grid of polynomial coefficients is the classical auxiliary-polynomial idea, not the paper’s object.)</li>
-<li><b>Positions.</b> Each column (leg) sits at a point of the plane. Operations are free only where data sit together. If $w$ and $z$ are held at the same point, $w+z$ is free; held at different points, it costs. With two bits: together the sum costs $0$, apart it costs $(1-\frac1{\sqrt2})\log2$.</li>
-<li><b>Costs become geometry.</b> The cost of a label held on a set of points $S$ is (width of $S$) × (bits); copying to a new point costs only what sticks out of the convex hull. Now the proof can design where things sit so that repetition is cheap except where it wants to charge.</li></ol>` },
-  { id: 'q3-why-half', ch: 'ce', kind: 'concept', title: 'Key question 3: why exactly ½?', sec: '§6.11 (retold)', demo: 'half',
-    deps: ['eq-half', 'con-three', 'eq-bomb'],
-    idea: String.raw`Repeating the surplus $m$ times gains about $m\,X^{\beta-1}$; keeping $m$ repetitions costs about $m^2$, which must fit inside a budget about $X$. Gain wins only if $m\gtrsim X^{1-\beta}$, cost fits only if $m\lesssim X^{1/2}$: both are possible exactly when $\beta>\frac12$.`,
-    why: 'It explains why the method proves the critical line and nothing weaker or stronger: linear gain against quadratic cost always lands on the square root.',
-    analogy: 'An optimisation with linear benefit and quadratic overhead: the best batch size is √budget.',
-    body: String.raw`<p><b>Gain.</b> Each repetition (a “tag”) carries the relative surplus $X^{\beta-1}$; $m$ of them give $m\,X^{\beta-1}$, which must beat a small threshold $m^\xi$. So $m$ must be at least about $X^{1-\beta}$.</p>
-<p><b>Cost.</b> To get $m$ tags, each factor must carry about $1/m$ of the “momentum”, which costs about $m$ each: total about $m^2$. That must stay below $X$, so $m$ is at most about $X^{1/2}$.</p>
-<p><b>Window.</b> $X^{1-\beta}\ll m\ll X^{1/2}$ is possible iff $1-\beta<\frac12$, i.e. $\beta>\frac12$. The paper takes $m\asymp X^{1/2-\delta}$. In the demo below, move $\beta^*$ down to 0.5 and watch the window close.</p>
-<p><b>Why that settles everything.</b> Zeros come in mirror pairs $\beta$ and $1-\beta$ (functional equation). Excluding every zero with $\beta>\frac12$ therefore excludes $\beta<\frac12$ too: all zeros lie on $\Re s=\frac12$.</p>
-<p><b>Same pattern in the model proof.</b> In Bombieri’s argument for curves, multiplicity $r$ costs $r\cdot r$ inside a budget $Q$, so $r\approx\sqrt Q$ and the error is $\sqrt Q$.</p>` },
+    analogy: 'Many notes played together, one of which gets louder faster than all the others: far enough along, it is the one you hear. What counts is how its volume grows, not whether it is high or low.',
+    body: String.raw`<p><b>The formula.</b> Riemann’s explicit formula says
+$$\psi(x)-x=-\sum_\rho\frac{x^\rho}{\rho}+\text{(small)} .$$
+A zero $\rho=\beta+i\gamma$ and its mirror $\beta-i\gamma$ together give an oscillation of height about $2x^\beta/|\rho|$.</p>
+<p><b>A number.</b> Take $x=10^{12}$ and height $\gamma\approx14$. With $\beta=0.5$ the wave is about $1.4\cdot10^5$ high; with $\beta=0.7$ about $3.5\cdot10^7$: the same wave, 250 times higher.</p>
+<p><b>Why “too many” and not “too few”?</b> A wave goes up and down. The proof smooths and <i>chooses</i> windows where it pushes up. It only needs that one-sided surplus: in the paper, $S(X,s;E)\ge\log q+m^{-1+\xi}$, where $\log q$ is the normal value.</p>
+<p><b>How big is the surplus?</b> Relative to the main term, about $X^{\beta-1}$: tiny. With $X=10^{12}$ and $\beta=0.7$ it is about $2.5$ parts in ten thousand. It has to be amplified: next step.</p>
+<p><b>Try it.</b> In the demo switch on “inject off-line pair” and move $\beta$. On this short range the wave leaves the $\pm\sqrt x$ band only from about $\beta=0.67$, because of the factor $2/|\rho|$; for larger $x$ a smaller $\beta$ is enough, and in the limit any $\beta>\frac12$.</p>` },
+
+  { id: 'e-power', ch: 'ce', kind: 'concept', title: '4 · Why simply repeating does not work', sec: '§1.2 of [15], §4.1 (retold)', demo: 'shelfPower',
+    deps: ['q0-shelf', 'q1-zero-primes', 'rem-lessons'],
+    idea: String.raw`To make the thin book visible we want to count it $m$ times. The obvious idea, replacing $M$ by $M^m$, makes <b>everything</b> $m$ times bigger: the books, the shelf and also the free space that hides the extra book. It is a zoom.`,
+    why: 'It says what the real proof must do: multiply the surplus by m without multiplying the free space by m.',
+    analogy: 'Enlarging a blurred photo: more pixels, no new detail.',
+    body: String.raw`<p>$\log(M^m)=m\log M$. In $252^2=63504=2^4\cdot3^4\cdot7^2$ the book “7” appears twice, but the shelf is twice as long.</p>
+<p>Write one line of accounts: the books occupy $(\text{main part})+(\text{surplus})$ and the shelf measures $(\text{main part})+(\text{slack})$. To get a contradiction we need surplus $>$ slack.</p>
+<ul><li><b>With the power:</b> $m\cdot\text{surplus}$ against $m\cdot\text{slack}$. Same comparison as before.</li>
+<li><b>What we need:</b> $m\cdot\text{surplus}$ against a slack that <b>does not grow with $m$</b>. Then a large enough $m$ always wins, however thin the book.</li></ul>` },
+
+  { id: 'e-breakeven', ch: 'ce', kind: 'concept', title: '5 · Frobenius and the break-even', sec: '§6.1–6.5 (retold)', demo: 'breakeven',
+    deps: ['e-power', 'thm-bomb-vanish', 'con-ledger', 'thm-dwork'],
+    idea: String.raw`Modulo a prime $q$, raising a number to the power $q$ gives the number back. So a value can be written as an $m$-th power <b>without changing its last digit</b>, and be certified $m$ times. Books and shelf then grow by the same main amount, which cancels; only the surplus is left, multiplied by $m$.`,
+    why: 'This is the amplification: gain counted m times, fixed cost paid once.',
+    analogy: 'A clock with q hours on which “to the power q” is a full turn: the hand is back where it was, but the turn has been made.',
+    body: String.raw`<p><b>The clock.</b> With $q=5$: $2^5=32$, which ends the turn at $2$ again ($32=6\cdot5+2$). Repeating, $2^{25}\equiv2$ too. In general $b^m\equiv b\pmod q$ whenever $m$ is a power of $q$.</p>
+<p><b>Two different primes, two different jobs.</b> The primes $p$ near $X$ are the ones we count. The prime $q$ is a single auxiliary prime, fixed once: it only serves to repeat.</p>
+<p><b>The accounts, per output.</b> An output is an integer with $m$ ordinary digits in base $q$, plus a few extra ones.</p>
+<ul><li><b>Shelf (size):</b> $m$ digits, each worth $\log q$, plus the extra digits: $m\log q+(\text{slack})$.</li>
+<li><b>Books (savings):</b> $m$ certificates, called <b>tags</b>. The window of primes is chosen so that each tag normally saves exactly one digit, $\log q$; the bad zero adds a little: $m\log q+m\cdot(\text{surplus})$.</li></ul>
+<p><b>Break-even.</b> The two $m\log q$ cancel <b>exactly</b>. So the shelf does grow, by as much as the books: what matters is that the slack does not get multiplied by $m$. What remains is $m\cdot\text{surplus}\approx m^\xi$ against $A\log q$ plus an entropy term, which are much smaller for large $m$.</p>
+<p><b>What is hidden here.</b> Writing $b^m$ is not enough: one factor could do all the work and collect a single tag. Making each of the $m$ factors really earn its own tag is the hard part of the construction (slope filters, reflection, angular clock).</p>` },
+
+  { id: 'q3-why-half', ch: 'ce', kind: 'concept', title: '6 · Key question: why exactly ½?', sec: '§6.11 (retold)', demo: 'shelfHalf',
+    deps: ['e-breakeven', 'eq-half', 'con-three', 'eq-bomb'],
+    idea: String.raw`$m$ cannot be as large as we like. It must be <b>large enough</b> for the surplus to show, $m\gg X^{1-\beta}$, and <b>small enough</b> to respect a second, separate limit, $m^2\ll X$. Both are possible exactly when $\beta>\frac12$.`,
+    why: 'It explains where the critical line comes from in this proof: a gain that grows like m, a cost that grows like m², a budget X.',
+    analogy: 'A weight limit on the truck, not on the shelf: the accounts of step 5 balance, but you can only load so much.',
+    body: String.raw`<p><b>Lower limit on $m$.</b> Each tag carries a relative surplus $X^{\beta-1}$; $m$ of them give $m\,X^{\beta-1}$, which must beat a small threshold $m^\xi$. So $m$ must be at least about $X^{1-\beta}$.</p>
+<p><b>Upper limit on $m$: the angular budget.</b> This is <b>not the length of the shelf</b>. To collect $m$ tags, each of the $m$ factors may carry only about $\frac1m$ of the “momentum”; a source working at such a low frequency weighs about $m$. With $m$ factors: about $m\cdot m=m^2$ per output. That total must stay below $X$, so $m$ is at most about $X^{1/2}$.</p>
+<p><b>Example.</b> $X=10^{12}$. If $\beta=0.7$, $m$ must lie between $10^{3.6}\approx4000$ and $10^6$: plenty of room. If $\beta=0.5$, it must be above $10^6$ and below $10^6$: no room.</p>
+<p><b>Why that settles everything.</b> Zeros come in mirror pairs $\beta$ and $1-\beta$. Excluding every zero with $\beta>\frac12$ also excludes those with $\beta<\frac12$: all of them lie on $\Re s=\frac12$.</p>
+<p><b>Same pattern in the model proof.</b> In Bombieri’s argument for curves, multiplicity $r$ comes with $r\cdot r=Q$, and the error in the count is about $\sqrt Q$. Eto stresses that this is an analogy of type: it does not show that every method must pay a quadratic cost.</p>` },
+
+  { id: 'q2-why-tensors', ch: 'ce', kind: 'concept', title: '7 · Key question: why tensors? The table and its rank', sec: '§4.1–4.2 (retold)',
+    deps: ['e-breakeven', 'thm-bomb-nonzero', 'con-rank', 'ex-41'],
+    idea: 'Here a tensor is a table of zeros and ones that says “this goes with that”. Its rank counts how many different things the table can tell apart. We need it because the accounts of step 5 are worthless if the object is empty: rank measures how far from empty it is.',
+    why: 'The repetition comes from Frobenius, not from tensors. Tensors are there to measure that something real is being repeated.',
+    analogy: 'A database table: the rank of a column is SELECT COUNT(DISTINCT …).',
+    body: String.raw`<p><b>The trap.</b> The number $0$ is divisible by every prime, any number of times. An “object” that is secretly zero passes every divisibility check and proves nothing. So one must show it is not zero, and here by a <b>measured amount</b>.</p>
+<p><b>The table.</b> Each <b>row</b> of the data is a case $i$; each <b>column</b> is something computed from $i$: a digit, a remainder, an output. Example with $q=3$, $i=0,\dots,8$ (printed sideways, cases from left to right):</p>
+<table class="mt"><tr><th>case $i$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>$a=i\bmod3$</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>$b=\lfloor i/3\rfloor$</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>$c=(a+b)\bmod3$</td><td>0</td><td>1</td><td>2</td><td>1</td><td>2</td><td>0</td><td>2</td><td>0</td><td>1</td></tr></table>
+<p><b>Rank = number of different values.</b></p>
+<ul><li>Reading only $a$: nine cases, three different values. Rank 3.</li>
+<li>Reading $a$ and $b$: nine different pairs. Rank 9, three times as much: $b$ was <b>new</b> information.</li>
+<li>Adding $c$ to $a$ and $b$: still nine. Rank 9: $c$ was already known, it tells nothing new.</li>
+<li>Adding $c$ to $a$ alone: nine. Here $c$ <b>is</b> new.</li></ul>
+<p>The factor by which the rank grows is what we learn from a new column. A factor $q$ means one full new digit: the prototype of the quantity the proof squeezes (step 9).</p>
+<p><b>Why “tensor” and not “matrix”.</b> With one axis for the cases and one for the label, this is a matrix and has one rank. If every column gets its <b>own axis</b> there are more than two axes, each with its own size, and no single notion of rank is enough: the paper uses a softer measure, $H$.</p>`,
+    py: PYH + String.raw`rows = [(i % 3, i // 3, (i % 3 + i // 3) % 3) for i in range(9)]
+def rank(cols):
+    labels = sorted({tuple(r[c] for c in cols) for r in rows})
+    A = sp.zeros(len(rows), len(labels))
+    for i, r in enumerate(rows): A[i, labels.index(tuple(r[c] for c in cols))] = 1
+    return A.rank()
+print('a:', rank([0]), ' a,b:', rank([0,1]), ' a,b,c:', rank([0,1,2]), ' a,c:', rank([0,2]))` },
+
+  { id: 'e-positions', ch: 'ce', kind: 'concept', title: '8 · Why the columns are placed in the plane', sec: '§4.3–4.5 (retold)', demo: 'width',
+    deps: ['q2-why-tensors', 'con-placed', 'eq-copy', 'ex-44'],
+    idea: 'In step 7, once a and b are known, their sum is free. But that is true only if they are known in the same place. So every column gets a point of the plane: what sits together can be combined for free, what sits apart cannot. Information becomes geometry.',
+    why: 'It lets the construction keep the extra digits independent while their ingredients are being certified: “known separately” becomes a measurable quantity.',
+    analogy: 'A distributed database: a join is free on a server that holds both tables; between two servers you must first copy the data.',
+    body: String.raw`<p><b>The price list.</b> A label with $N$ values, held at a set of points $S$, is worth
+$$W(S)\cdot\log N,$$
+where $W(S)$ is <b>half the perimeter</b> of the shape spanned by the points. For two points it is simply their distance.</p>
+<p><b>Copying.</b> Copying a label to a new point costs at most what sticks out of that shape. A point <b>inside</b> it is free: from the two ends of a segment, a copy in the middle costs nothing.</p>
+<p><b>Two bits kept apart.</b> Put a bit $w$ at $(1,0)$, a bit $z$ at $(0,1)$, and the full label at the origin.</p>
+<ul><li>Independent bits: worth $2\log2$.</li><li>Bits forced to be equal, so that the sum $w+z$ is always $0$: worth $(1+\frac1{\sqrt2})\log2$.</li></ul>
+<p>The difference, $(1-\frac1{\sqrt2})\log2\approx0.20$, is <b>the information that the two separated bits carry about their sum</b>. It is not a price for computing the sum; it is a quantity that exists only because the bits are in different places.</p>
+<p><b>What the proof does with it.</b> It decides where to put things: a copy is free where it does not matter, and it sticks out exactly in the directions where the proof wants to see new information.</p>` },
+
+  { id: 'e-squeeze', ch: 'ce', kind: 'concept', title: '9 · The squeeze: one number, two incompatible answers', sec: '§6.4–6.11 (retold)', demo: 'roadmap',
+    deps: ['q1-zero-primes', 'q3-why-half', 'e-positions', 'thm-upper', 'thm-lower', 'thm-contra'],
+    idea: String.raw`Everything meets in one number, $e(T)$: the new information per output that nobody has paid for. Arithmetic, using the bad zero, says it is almost zero. Geometry, without ever looking at primes, builds a case where it is large. So the bad zero cannot exist.`,
+    why: 'This is the architecture of the whole paper. If you can tell it aloud, you have understood the proof’s plan.',
+    analogy: 'Two independent audits of the same account: one says “nothing missing”, the other finds the money. The assumption behind the first audit was false.',
+    body: String.raw`<p><b>What $e(T)$ is.</b> The outputs have $m$ ordinary digits and $A$ extra ones. $e(T)$ measures the information modulo $q$ in the exact outputs, beyond what the table already contained and what has been paid for. It is the “rank grows by a factor $q$” of step 7, measured with the prices of step 8.</p>
+<p><b>From above (uses the bad zero).</b> By step 5 the savings exceed the size of the ordinary digits by $m^\xi$. That surplus leaves no room for the extra digits to carry unpaid information:
+$$e(T)\le\text{something that tends to }0 .$$</p>
+<p><b>From below (never uses the zero).</b> A construction in the plane keeps the extra digits invisible in a narrow cone of directions; a final copy reveals them there. Each extra digit gains at least a fixed $c_0>0$:
+$$e(T)\ge c_0A-\text{(smaller terms)}.$$
+And the number of extra digits, $A=\lfloor\sqrt{\log m}\rfloor$, grows without limit.</p>
+<p><b>Contradiction.</b> A number cannot tend to $0$ and grow without limit. The lower bound is unconditional, so the assumption used in the upper one is false: there is no zero with $\beta>\frac12$.</p>
+<p><b>A sanity check.</b> If all zeros are on the line there is no surplus, the bound from above disappears, and nothing contradicts anything. Good: the argument attacks only bad zeros.</p>
+<p>In the map, the left column is the bound from above, the right column the one from below. The next chapter retells the plan in seven steps with links to the details.</p>` },
 ];
 
 export const EASY_IT: Record<string, { t: string; i: string; w: string; a: string; b: string }> = {
-  'q0-shelf': { t: 'La metafora dello scaffale (parti da qui)',
-    i: 'L’obiettivo sono i primi in una fascia da N+1 a 2N; per contarli si costruisce apposta un numero di grandezza nota: uno scaffale di lunghezza fissa; ogni primo che lo divide è un libro spesso log p. Tutti i libri devono starci. Se RH fosse falsa ci sarebbe un libro in più, troppo sottile per vederlo; tutta la prova è un modo per ingrossare quel libro senza allungare altrettanto lo scaffale.',
-    w: 'Un’unica immagine per le tre domande chiave: il budget (domanda 1), la necessità di un oggetto più furbo della potenza (domanda 2) e il prezzo m² che dà ½ (domanda 3).',
-    a: 'Uno scaffale: lunghezza fissa, libri di spessore diverso. Se trabocca, è una contraddizione.',
-    b: String.raw`<ol>
-<li><b>Lo scaffale.</b> <i>Prima l’obiettivo:</i> quanti primi ci sono nella fascia da $N+1$ a $2N$? <i>Poi lo strumento:</i> si costruisce apposta un numero, $M=\binom{2N}{N}=\dfrac{(N+1)(N+2)\cdots(2N)}{N!}$. Il numeratore è esattamente i numeri della fascia, quindi ogni primo della fascia c’è; il denominatore $N!$ ha solo numeri fino a $N$, quindi non li può cancellare. Dividere per $N!$ “ripulisce” il prodotto e dà un numero di cui conosciamo la grandezza: $M\le4^N$, perché conta una parte dei $2^{2N}=4^N$ sottoinsiemi di $2N$ oggetti. Quindi lo scaffale è lungo $N\log4$ e ogni primo della fascia è un libro di spessore $\log p$ che deve starci. Il numero $M$ non è l’obiettivo: è un righello di lunghezza nota, fatto su misura per la fascia. Esempio: fascia $6..10$, $M=\binom{10}{5}=\frac{6\cdot7\cdot8\cdot9\cdot10}{120}=252=7\cdot36$.</li>
-<li><b>Un libro di troppo.</b> Uno zero fuori dalla retta aggiungerebbe un piccolissimo surplus di primi: un libro in più che sparisce nello spazio libero in fondo allo scaffale.</li>
-<li><b>La potenza è uno zoom.</b> Sostituire $M$ con $M^m$ moltiplica per $m$ lo scaffale <i>e</i> ogni libro. Le proporzioni non cambiano, il libro in più resta invisibile.</li>
-<li><b>Frobenius.</b> Modulo $q$, elevare alla $q$ è un giro intero dell’orologio: i valori non si muovono, quindi sui punti contati la potenza è gratis, ma ogni libro diventa $m$ volte più spesso. Il prezzo è circa $m$ per tag, $m^2$ in tutto, dentro un budget $X$. Il libro in più trabocca solo se $X^{1-\beta}\ll m\ll X^{1/2}$: possibile esattamente quando $\beta>\frac12$.</li></ol>
-<p>Usa le quattro schede della demo qui sotto, una per passo.</p>` },
-  'q1-zero-primes': { t: 'Domanda chiave 1: perché uno zero cattivo darebbe troppi primi?',
-    i: String.raw`I conteggi dei primi sono “termine principale + onde”, un’onda per ogni zero. Uno zero con parte reale $\beta$ produce un’onda di ampiezza $x^\beta$. Se $\beta>\frac12$ quell’onda è più grande del normale rumore $\sqrt x$ e, nelle finestre giuste, spinge il conteggio dei primi stabilmente <b>verso l’alto</b>.`,
+  'q0-shelf': { t: '1 · L’obiettivo e lo scaffale (parti da qui)',
+    i: 'Vogliamo sapere quanti primi possono stare in una fascia di numeri. Il trucco: costruire apposta un numero che tutti quei primi devono dividere e di cui conosciamo la grandezza. Il numero è uno scaffale di lunghezza nota; ogni primo è un libro spesso log p; tutti i libri devono starci.',
+    w: 'Tutta la prova è questo bilancio, reso sempre più preciso: quello che la divisibilità “occupa” non può superare la grandezza disponibile.',
+    a: 'Uno scaffale: lunghezza fissa, libri di spessore diverso. Se i libri non ci stanno, qualche ipotesi era falsa. (Lo scaffale è una metafora di questo laboratorio, non del paper; il principio del bilancio è di Chebyshev.)',
+    b: String.raw`<p><b>Obiettivo.</b> Quanti primi ci sono da $N+1$ a $2N$?</p>
+<p><b>Strumento.</b> Si prende $M=\binom{2N}{N}=\dfrac{(N+1)(N+2)\cdots(2N)}{N!}$. Il numeratore contiene esattamente i numeri della fascia, quindi ogni primo della fascia c’è. Il denominatore ha solo numeri fino a $N$, quindi non li può cancellare.</p>
+<p><b>Lunghezza dello scaffale.</b> $M$ conta una parte dei $4^N$ sottoinsiemi di $2N$ oggetti, quindi $M\le4^N$: lo scaffale è lungo $N\log4$. Ogni primo della fascia è un libro spesso $\log p$, e devono starci tutti.</p>
+<p><b>Esempio.</b> Fascia $6..10$: $M=\binom{10}{5}=\frac{6\cdot7\cdot8\cdot9\cdot10}{120}=252=2^2\cdot3^2\cdot7$. L’unico primo della fascia è $7$, e c’è.</p>
+<p><b>Un libro di troppo.</b> Se RH fosse falsa, da qualche parte ci sarebbero un po’ troppi primi: un libro in più, sottilissimo. Su questo scaffale nessuno se ne accorgerebbe. I primi della fascia ne riempiono solo circa il 72% per $N$ grande; il resto sono primi più piccoli e spazio libero. (Seconda scheda della demo.)</p>
+<p><b>Cosa cambia nella prova vera.</b> Il paper non usa questo scaffale. Conta i primi vicino a un $X$ grande, ciascuno con peso $d_p\log p$ dove $d_p=\frac{p-1}{p^2}\approx\frac1p$, e costruisce un oggetto molto più ricco. Il principio resta lo stesso: risparmi nei primi $\le$ taglia.</p>` },
+  'e-zeta': { t: '2 · Da dove viene ζ: gli stessi libri, chiusi in una funzione',
+    i: String.raw`$\zeta(s)=1+\frac1{2^s}+\frac1{3^s}+\cdots$ è una somma su <b>tutti</b> gli interi, ma si può scrivere anche come prodotto sui <b>soli primi</b>. Contiene quindi esattamente l’informazione “quali numeri sono primi”, e i suoi zeri la restituiscono.`,
+    w: 'È il ponte tra lo scaffale (i primi e il loro spessore log p) e l’ipotesi di Riemann (dove stanno gli zeri di ζ).',
+    a: 'Un brano e il suo spettro: i primi sono il brano, gli zeri di ζ sono le note di cui è fatto. Stessa informazione, due descrizioni.',
+    b: String.raw`<p><b>Passo 1: somma = prodotto.</b> Ogni intero è un prodotto di primi in un solo modo. Quindi, svolgendo
+$$\begin{gathered}\bigl(1+\tfrac1{2^s}+\tfrac1{4^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{3^s}+\tfrac1{9^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{5^s}+\cdots\bigr)\times\cdots\end{gathered}$$
+ogni intero compare una volta sola. Per esempio $\frac1{12^s}$ viene da $\frac1{4^s}\cdot\frac1{3^s}$, e da nessun’altra parte. Il risultato è $\zeta(s)$ (per $\Re s>1$).</p>
+<p><b>Passo 2: compaiono i libri.</b> Il logaritmo trasforma il prodotto in somma; la derivata fa scendere un fattore $\log p$:
+$$-\frac{\zeta'(s)}{\zeta(s)}=\sum_n\frac{\Lambda(n)}{n^s}.$$
+Qui $\Lambda(n)=\log p$ se $n$ è potenza di un primo $p$, e $0$ altrimenti. Quel $\log p$ è <b>lo stesso spessore dei libri sullo scaffale</b>.</p>
+<p><b>Passo 3: i libri in fila.</b> $\psi(x)=\sum_{n\le x}\Lambda(n)$ è lo spessore totale fino a $x$. Fino a 10: i numeri $2,4,8$ danno tre volte $\log2$; $3,9$ danno due volte $\log3$; poi $\log5$ e $\log7$. Totale $\log(8\cdot9\cdot5\cdot7)=\log2520\approx7.83$. Per $x$ grande, $\psi(x)\approx x$.</p>
+<p><b>Passo 4: perché contano gli zeri.</b> In $\zeta'/\zeta$ si divide per $\zeta$: dove $\zeta$ vale zero, la frazione esplode. Quei punti decidono l’errore in $\psi(x)\approx x$: ogni zero $\rho$ contribuisce con un termine $x^\rho/\rho$, e nient’altro di quella grandezza lo fa.</p>
+<p><b>Un’avvertenza.</b> Gli zeri che ci interessano hanno $0<\Re s<1$, dove la somma qui sopra non converge. Lì $\zeta$ è definita dal suo unico prolungamento analitico (vedi Basi).</p>` },
+  'q1-zero-primes': { t: '3 · Domanda chiave: perché uno zero cattivo darebbe troppi primi?',
+    i: String.raw`I conteggi dei primi sono “termine principale + onde”, un’onda per ogni zero. Uno zero con parte reale $\beta$ produce un’onda la cui altezza cresce come $x^\beta$. Se $\beta>\frac12$ quell’onda prima o poi supera il normale rumore $\sqrt x$; guardando nelle finestre giuste la si coglie mentre spinge il conteggio <b>verso l’alto</b>.`,
     w: 'È l’unico punto in cui lo zero ipotetico entra nella prova. Tutto il resto trasforma questo piccolo surplus in una contraddizione.',
-    a: 'Un segnale con una componente a bassa frequenza nascosta e troppo forte: mediato nelle finestre giuste, si vede come uno sbilanciamento costante.',
-    b: String.raw`<p><b>In 30 secondi.</b> La formula esplicita di Riemann dice
-$$\psi(x)-x=-\sum_\rho\frac{x^\rho}{\rho}+\text{(trascurabile)} .$$
-Ogni zero $\rho=\beta+i\gamma$ aggiunge un’oscillazione di ampiezza circa $x^\beta/|\rho|$. Se ogni $\beta=\frac12$, l’errore totale è circa $\sqrt x$.</p>
-<p><b>Un numero.</b> Per $x=10^{12}$: $\sqrt x=10^6$, ma $x^{0.7}\approx2.5\cdot10^{8}$. Uno zero con $\beta=0.7$ sarebbe 250 volte più forte del rumore normale.</p>
-<p><b>Perché “troppi” e non “troppo pochi”?</b> Un’onda sale e scende. La prova liscia e seleziona finestre (dilatazioni positive, un filtro gaussiano, traslazioni casuali) in cui l’onda spinge verso l’alto. Le basta quel surplus unilaterale: nel paper, $S(X,s;E)\ge\log q+m^{-1+\xi}$.</p>
-<p><b>Provalo:</b> nella demo qui sotto attiva “inject off-line pair” e porta $\beta$ sopra 0.5: la curva esce dalla fascia $\pm\sqrt x$.</p>` },
-  'q2-why-tensors': { t: 'Domanda chiave 2: perché i tensori, e perché metterli nel piano?',
-    i: 'Un intero può mostrare che dei primi lo dividono, ma ripetere il trucco (elevare a potenza) moltiplica allo stesso modo guadagno e costo. Un tensore è un oggetto più ricco: il suo rango misura l’informazione, e mettere i suoi indici nel piano rende “noto insieme” più economico di “noto separatamente”, così la ripetizione può costare meno del guadagno.',
-    w: 'Il surplus della domanda 1 è minuscolo: va amplificato m volte. I tensori con posizioni sono il dispositivo che rende possibile l’amplificazione.',
-    a: 'Da un singolo checksum a un database distribuito con un modello di costo: conta quale nodo tiene quali dati, e spostare dati costa banda.',
-    b: String.raw`<ol>
-<li><b>Il budget di Chebyshev.</b> Un intero non nullo $n$ soddisfa $\sum_p v_p(n)\log p\le\log|n|$: i risparmi da divisibilità non superano la taglia. Un oggetto divisibile per molti primi limita quanti primi ci sono.</li>
-<li><b>Il problema.</b> Il surplus di primi è minuscolo; va contato $m$ volte. Con $n^m$ entrambi i lati del budget si moltiplicano per $m$: nessun guadagno.</li>
-<li><b>La soluzione: una tabella.</b> Qui un tensore non è quello della fisica o delle reti neurali: è una <b>tabella di zeri e uni del tipo “questo va con quello”</b>, come una tabella di database. Ogni <b>riga</b> è un caso $i$ preso dall’intervallo che si studia; ogni <b>colonna</b> è una funzione di $i$ (una cifra in base $q$, un resto mod $q$, un’uscita $y$). Ogni colonna è un <b>asse</b>, più un asse per la riga: quindi gli assi sono di solito più di due, ognuno con la sua dimensione ($q$ valori per un resto, $q^{m+A}$ per un’uscita). Ogni riga accende <b>esattamente una casella</b>, perché ogni colonna è determinata da $i$; tutte le altre caselle valgono 0.
-<br><i>Esempio</i> ($q=3$, $i=0..8$): colonna 1 = $i\bmod3$, colonna 2 = $\lfloor i/3\rfloor$. La riga $i=5$ accende la casella $(5,2,1)$. Nove righe, nove caselle accese.
-<br>Il <b>rango</b> non conta le righe: conta quante combinazioni di valori diverse compaiono davvero. Se mille casi finiscono sulle stesse poche combinazioni, il rango è basso: poca informazione. La divisibilità in ogni primo diventa un’affermazione su questa tabella. (L’immagine della griglia dei coefficienti di un polinomio è l’idea classica dei polinomi ausiliari, non l’oggetto del paper.)</li>
-<li><b>Posizioni.</b> Ogni colonna (gamba) sta in un punto del piano. Le operazioni sono gratuite solo dove i dati stanno insieme. Se $w$ e $z$ sono nello stesso punto, $w+z$ è gratis; in punti diversi, costa. Con due bit: insieme la somma costa $0$, separati costa $(1-\frac1{\sqrt2})\log2$.</li>
-<li><b>I costi diventano geometria.</b> Il costo di un’etichetta tenuta su un insieme di punti $S$ è (larghezza di $S$) × (bit); copiare in un nuovo punto costa solo ciò che sporge dall’inviluppo convesso. Ora la prova può progettare dove mettere le cose perché la ripetizione costi poco, tranne dove vuole far pagare.</li></ol>` },
-  'q3-why-half': { t: 'Domanda chiave 3: perché proprio ½?',
-    i: String.raw`Ripetere il surplus $m$ volte guadagna circa $m\,X^{\beta-1}$; mantenere $m$ ripetizioni costa circa $m^2$, che deve stare in un budget circa $X$. Il guadagno vince solo se $m\gtrsim X^{1-\beta}$, il costo ci sta solo se $m\lesssim X^{1/2}$: entrambe sono possibili esattamente quando $\beta>\frac12$.`,
-    w: 'Spiega perché il metodo dimostra la retta critica e niente di più debole o più forte: guadagno lineare contro costo quadratico finisce sempre sulla radice quadrata.',
-    a: 'Un’ottimizzazione con beneficio lineare e overhead quadratico: la dimensione ottima del batch è √budget.',
-    b: String.raw`<p><b>Guadagno.</b> Ogni ripetizione (un “tag”) porta il surplus relativo $X^{\beta-1}$; $m$ ripetizioni danno $m\,X^{\beta-1}$, che deve superare una piccola soglia $m^\xi$. Quindi $m$ deve essere almeno circa $X^{1-\beta}$.</p>
-<p><b>Costo.</b> Per avere $m$ tag ogni fattore deve portare circa $1/m$ del “momento”, e questo costa circa $m$ ciascuno: in totale circa $m^2$. Deve restare sotto $X$, quindi $m$ è al massimo circa $X^{1/2}$.</p>
-<p><b>Finestra.</b> $X^{1-\beta}\ll m\ll X^{1/2}$ è possibile se e solo se $1-\beta<\frac12$, cioè $\beta>\frac12$. Il paper prende $m\asymp X^{1/2-\delta}$. Nella demo qui sotto porta $\beta^*$ a 0.5 e guarda la finestra chiudersi.</p>
-<p><b>Perché questo chiude la questione.</b> Gli zeri vengono a coppie speculari $\beta$ e $1-\beta$ (equazione funzionale). Escludere ogni zero con $\beta>\frac12$ esclude quindi anche $\beta<\frac12$: tutti gli zeri stanno su $\Re s=\frac12$.</p>
-<p><b>Stesso schema nella prova modello.</b> Nell’argomento di Bombieri per le curve, la molteplicità $r$ costa $r\cdot r$ dentro un budget $Q$, quindi $r\approx\sqrt Q$ e l’errore è $\sqrt Q$.</p>` },
+    a: 'Tante note suonate insieme, una delle quali aumenta di volume più in fretta delle altre: abbastanza avanti, è quella che senti. Conta come cresce il volume, non se la nota è alta o bassa.',
+    b: String.raw`<p><b>La formula.</b> La formula esplicita di Riemann dice
+$$\psi(x)-x=-\sum_\rho\frac{x^\rho}{\rho}+\text{(piccolo)} .$$
+Uno zero $\rho=\beta+i\gamma$ e il suo speculare $\beta-i\gamma$ danno insieme un’oscillazione alta circa $2x^\beta/|\rho|$.</p>
+<p><b>Un numero.</b> Prendi $x=10^{12}$ e $\gamma\approx14$. Con $\beta=0.5$ l’onda è alta circa $1.4\cdot10^5$; con $\beta=0.7$ circa $3.5\cdot10^7$: la stessa onda, 250 volte più alta.</p>
+<p><b>Perché “troppi” e non “troppo pochi”?</b> Un’onda sale e scende. La prova liscia e <i>sceglie</i> le finestre in cui spinge verso l’alto. Le basta quel surplus unilaterale: nel paper, $S(X,s;E)\ge\log q+m^{-1+\xi}$, dove $\log q$ è il valore normale.</p>
+<p><b>Quanto è grande il surplus?</b> Rispetto al termine principale, circa $X^{\beta-1}$: minuscolo. Con $X=10^{12}$ e $\beta=0.7$ sono circa $2.5$ parti su diecimila. Va amplificato: prossimo passo.</p>
+<p><b>Provalo.</b> Nella demo attiva “inject off-line pair” e muovi $\beta$. In questo intervallo corto l’onda esce dalla fascia $\pm\sqrt x$ solo da circa $\beta=0.67$, per via del fattore $2/|\rho|$; con $x$ più grande basta un $\beta$ più piccolo, e al limite qualunque $\beta>\frac12$.</p>` },
+  'e-power': { t: '4 · Perché ripetere e basta non funziona',
+    i: String.raw`Per rendere visibile il libro sottile vogliamo contarlo $m$ volte. L’idea ovvia, sostituire $M$ con $M^m$, ingrandisce <b>tutto</b> di $m$ volte: i libri, lo scaffale e anche lo spazio libero che nasconde il libro in più. È uno zoom.`,
+    w: 'Dice cosa deve fare la prova vera: moltiplicare per m il surplus senza moltiplicare per m lo spazio libero.',
+    a: 'Ingrandire una foto sfocata: più pixel, nessun dettaglio nuovo.',
+    b: String.raw`<p>$\log(M^m)=m\log M$. In $252^2=63504=2^4\cdot3^4\cdot7^2$ il libro “7” compare due volte, ma lo scaffale è lungo il doppio.</p>
+<p>Scriviamo una riga di conti: i libri occupano $(\text{parte principale})+(\text{surplus})$ e lo scaffale misura $(\text{parte principale})+(\text{margine})$. Per avere una contraddizione serve surplus $>$ margine.</p>
+<ul><li><b>Con la potenza:</b> $m\cdot\text{surplus}$ contro $m\cdot\text{margine}$. Lo stesso confronto di prima.</li>
+<li><b>Quello che serve:</b> $m\cdot\text{surplus}$ contro un margine che <b>non cresce con $m$</b>. Allora un $m$ abbastanza grande vince sempre, per quanto sottile sia il libro.</li></ul>` },
+  'e-breakeven': { t: '5 · Frobenius e il pareggio',
+    i: String.raw`Modulo un primo $q$, elevare un numero alla $q$ restituisce il numero stesso. Un valore si può quindi scrivere come potenza $m$-esima <b>senza cambiarne l’ultima cifra</b>, e certificare $m$ volte. Libri e scaffale crescono allora della stessa quantità principale, che si cancella; resta solo il surplus, moltiplicato per $m$.`,
+    w: 'È l’amplificazione: guadagno contato m volte, costo fisso pagato una volta sola.',
+    a: 'Un orologio con q ore in cui “alla q” è un giro completo: la lancetta è di nuovo dov’era, ma il giro è stato fatto.',
+    b: String.raw`<p><b>L’orologio.</b> Con $q=5$: $2^5=32$, che a fine giro è di nuovo sul $2$ ($32=6\cdot5+2$). Ripetendo, anche $2^{25}\equiv2$. In generale $b^m\equiv b\pmod q$ ogni volta che $m$ è una potenza di $q$.</p>
+<p><b>Due primi diversi, due mestieri diversi.</b> I primi $p$ vicino a $X$ sono quelli che contiamo. Il primo $q$ è un solo primo ausiliario, fissato una volta per tutte: serve solo a ripetere.</p>
+<p><b>I conti, per ogni uscita.</b> Un’uscita è un intero con $m$ cifre ordinarie in base $q$, più qualche cifra extra.</p>
+<ul><li><b>Scaffale (taglia):</b> $m$ cifre, ognuna vale $\log q$, più le cifre extra: $m\log q+(\text{margine})$.</li>
+<li><b>Libri (risparmi):</b> $m$ certificati, chiamati <b>tag</b>. La finestra dei primi è scelta in modo che ogni tag risparmi normalmente esattamente una cifra, $\log q$; lo zero cattivo aggiunge un pochino: $m\log q+m\cdot(\text{surplus})$.</li></ul>
+<p><b>Pareggio.</b> I due $m\log q$ si cancellano <b>esattamente</b>. Quindi lo scaffale cresce, e tanto quanto i libri: ciò che conta è che il margine non venga moltiplicato per $m$. Resta $m\cdot\text{surplus}\approx m^\xi$ contro $A\log q$ più un termine di entropia, molto più piccoli per $m$ grande.</p>
+<p><b>Cosa c’è di nascosto.</b> Scrivere $b^m$ non basta: un solo fattore potrebbe fare tutto il lavoro e incassare un tag solo. Fare in modo che ognuno degli $m$ fattori si guadagni davvero il suo è la parte difficile della costruzione (filtri di pendenza, riflessione, orologio angolare).</p>` },
+  'q3-why-half': { t: '6 · Domanda chiave: perché proprio ½?',
+    i: String.raw`$m$ non può essere grande a piacere. Deve essere <b>abbastanza grande</b> da far emergere il surplus, $m\gg X^{1-\beta}$, e <b>abbastanza piccolo</b> da rispettare un secondo limite, separato, $m^2\ll X$. Le due cose sono possibili insieme esattamente quando $\beta>\frac12$.`,
+    w: 'Spiega da dove viene la retta critica in questa prova: un guadagno che cresce come m, un costo che cresce come m², un budget X.',
+    a: 'Un limite di peso sul camion, non sullo scaffale: i conti del passo 5 tornano, ma si può caricare solo fino a un certo punto.',
+    b: String.raw`<p><b>Limite inferiore per $m$.</b> Ogni tag porta un surplus relativo $X^{\beta-1}$; $m$ tag danno $m\,X^{\beta-1}$, che deve battere una piccola soglia $m^\xi$. Quindi $m$ deve essere almeno circa $X^{1-\beta}$.</p>
+<p><b>Limite superiore per $m$: il budget angolare.</b> <b>Non è la lunghezza dello scaffale.</b> Per raccogliere $m$ tag, ognuno degli $m$ fattori può portare solo circa $\frac1m$ del “momento”; una sorgente che lavora a frequenza così bassa pesa circa $m$. Con $m$ fattori: circa $m\cdot m=m^2$ per uscita. Quel totale deve restare sotto $X$, quindi $m$ è al massimo circa $X^{1/2}$.</p>
+<p><b>Esempio.</b> $X=10^{12}$. Se $\beta=0.7$, $m$ deve stare tra $10^{3.6}\approx4000$ e $10^6$: c’è molto spazio. Se $\beta=0.5$, deve stare sopra $10^6$ e sotto $10^6$: non c’è spazio.</p>
+<p><b>Perché questo chiude la questione.</b> Gli zeri vengono a coppie speculari $\beta$ e $1-\beta$. Escludere ogni zero con $\beta>\frac12$ esclude anche quelli con $\beta<\frac12$: stanno tutti su $\Re s=\frac12$.</p>
+<p><b>Stesso schema nella prova modello.</b> Nell’argomento di Bombieri per le curve, la molteplicità $r$ viene con $r\cdot r=Q$, e l’errore nel conteggio è circa $\sqrt Q$. Eto sottolinea che è un’analogia di tipo: non dimostra che ogni metodo debba pagare un costo quadratico.</p>` },
+  'q2-why-tensors': { t: '7 · Domanda chiave: perché i tensori? La tabella e il suo rango',
+    i: 'Qui un tensore è una tabella di zeri e uni che dice “questo va con quello”. Il suo rango conta quante cose diverse la tabella sa distinguere. Serve perché i conti del passo 5 non valgono niente se l’oggetto è vuoto: il rango misura quanto è lontano dall’essere vuoto.',
+    w: 'La ripetizione viene da Frobenius, non dai tensori. I tensori servono a misurare che si stia ripetendo qualcosa di reale.',
+    a: 'Una tabella di database: il rango di una colonna è SELECT COUNT(DISTINCT …).',
+    b: String.raw`<p><b>La trappola.</b> Il numero $0$ è divisibile per ogni primo, quante volte vuoi. Un “oggetto” che di nascosto è zero supera ogni controllo di divisibilità e non dimostra niente. Bisogna quindi mostrare che non è zero, e qui <b>di quanto</b> non lo è.</p>
+<p><b>La tabella.</b> Ogni <b>riga</b> dei dati è un caso $i$; ogni <b>colonna</b> è qualcosa che si calcola da $i$: una cifra, un resto, un’uscita. Esempio con $q=3$, $i=0,\dots,8$ (stampata di lato, con i casi da sinistra a destra):</p>
+<table class="mt"><tr><th>caso $i$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>$a=i\bmod3$</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>$b=\lfloor i/3\rfloor$</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>$c=(a+b)\bmod3$</td><td>0</td><td>1</td><td>2</td><td>1</td><td>2</td><td>0</td><td>2</td><td>0</td><td>1</td></tr></table>
+<p><b>Rango = numero di valori diversi.</b></p>
+<ul><li>Leggendo solo $a$: nove casi, tre valori diversi. Rango 3.</li>
+<li>Leggendo $a$ e $b$: nove coppie diverse. Rango 9, il triplo: $b$ era informazione <b>nuova</b>.</li>
+<li>Aggiungendo $c$ ad $a$ e $b$: ancora nove. Rango 9: $c$ si sapeva già, non dice niente di nuovo.</li>
+<li>Aggiungendo $c$ alla sola $a$: nove. Qui $c$ <b>è</b> nuova.</li></ul>
+<p>Il fattore di cui cresce il rango è quello che impariamo da una colonna in più. Un fattore $q$ vuol dire una cifra nuova intera: è il prototipo della quantità che la prova stringe (passo 9).</p>
+<p><b>Perché “tensore” e non “matrice”.</b> Con un asse per i casi e uno per l’etichetta è una matrice, e ha un solo rango. Se ogni colonna ha un <b>asse suo</b>, gli assi sono più di due, ognuno con la propria dimensione, e un’unica nozione di rango non basta: il paper usa una misura più morbida, $H$.</p>` },
+  'e-positions': { t: '8 · Perché le colonne stanno nel piano',
+    i: 'Nel passo 7, noti a e b, la loro somma è gratis. Ma questo vale solo se sono noti nello stesso posto. Per questo ogni colonna riceve un punto del piano: quello che sta insieme si combina gratis, quello che sta separato no. L’informazione diventa geometria.',
+    w: 'Permette alla costruzione di tenere indipendenti le cifre extra mentre si certificano i loro ingredienti: “noto separatamente” diventa una quantità misurabile.',
+    a: 'Un database distribuito: un join è gratis su un server che ha entrambe le tabelle; tra due server bisogna prima copiare i dati.',
+    b: String.raw`<p><b>Il listino.</b> Un’etichetta con $N$ valori, tenuta su un insieme di punti $S$, vale
+$$W(S)\cdot\log N,$$
+dove $W(S)$ è <b>metà del perimetro</b> della figura formata dai punti. Per due punti è semplicemente la loro distanza.</p>
+<p><b>Copiare.</b> Copiare un’etichetta in un punto nuovo costa al massimo quanto sporge da quella figura. Un punto <b>interno</b> è gratis: dai due estremi di un segmento, una copia nel mezzo non costa niente.</p>
+<p><b>Due bit tenuti separati.</b> Metti un bit $w$ in $(1,0)$, un bit $z$ in $(0,1)$ e l’etichetta completa nell’origine.</p>
+<ul><li>Bit indipendenti: valore $2\log2$.</li><li>Bit obbligati a essere uguali, così che la somma $w+z$ sia sempre $0$: valore $(1+\frac1{\sqrt2})\log2$.</li></ul>
+<p>La differenza, $(1-\frac1{\sqrt2})\log2\approx0.20$, è <b>l’informazione che i due bit separati portano sulla loro somma</b>. Non è il prezzo per calcolare la somma: è una quantità che esiste solo perché i bit stanno in posti diversi.</p>
+<p><b>Cosa ne fa la prova.</b> Decide dove mettere le cose: una copia è gratis dove non interessa, e sporge esattamente nelle direzioni in cui la prova vuole vedere informazione nuova.</p>` },
+  'e-squeeze': { t: '9 · La doppia stretta: un numero, due risposte incompatibili',
+    i: String.raw`Tutto si incontra in un numero, $e(T)$: l’informazione nuova per uscita che nessuno ha pagato. L’aritmetica, usando lo zero cattivo, dice che è quasi zero. La geometria, senza mai guardare i primi, costruisce un caso in cui è grande. Quindi lo zero cattivo non può esistere.`,
+    w: 'È l’architettura di tutto il paper. Se sai raccontarla a voce, hai capito il piano della prova.',
+    a: 'Due revisioni indipendenti dello stesso conto: una dice “non manca niente”, l’altra trova i soldi. L’ipotesi dietro la prima revisione era falsa.',
+    b: String.raw`<p><b>Che cos’è $e(T)$.</b> Le uscite hanno $m$ cifre ordinarie e $A$ cifre extra. $e(T)$ misura l’informazione modulo $q$ nelle uscite esatte, oltre a quella che la tabella conteneva già e a quella già pagata. È il “rango che cresce di un fattore $q$” del passo 7, misurato con i prezzi del passo 8.</p>
+<p><b>Dall’alto (usa lo zero cattivo).</b> Per il passo 5 i risparmi superano la taglia delle cifre ordinarie di $m^\xi$. Quel surplus non lascia posto a informazione non pagata nelle cifre extra:
+$$e(T)\le\text{qualcosa che tende a }0 .$$</p>
+<p><b>Dal basso (non usa mai lo zero).</b> Una costruzione nel piano tiene le cifre extra invisibili in un cono stretto di direzioni; una copia finale le rivela proprio lì. Ogni cifra extra guadagna almeno un $c_0>0$ fisso:
+$$e(T)\ge c_0A-\text{(termini più piccoli)}.$$
+E il numero di cifre extra, $A=\lfloor\sqrt{\log m}\rfloor$, cresce senza limite.</p>
+<p><b>Contraddizione.</b> Un numero non può tendere a $0$ e insieme crescere senza limite. Il limite dal basso vale sempre, quindi è falsa l’ipotesi usata in quello dall’alto: nessuno zero ha $\beta>\frac12$.</p>
+<p><b>Una prova del nove.</b> Se tutti gli zeri stanno sulla retta non c’è surplus, il limite dall’alto sparisce e niente contraddice niente. Bene: l’argomento colpisce solo gli zeri cattivi.</p>
+<p>Nella mappa, la colonna sinistra è il limite dall’alto, la destra quello dal basso. Il capitolo dopo riracconta il piano in sette passi, con i collegamenti ai dettagli.</p>` },
 };
 
 export const EASY_CH = {
-  en: { id: 'ce', title: 'Easy part · three key questions', goal: 'Start from the bookshelf picture, then answer in your own words: why a bad zero gives too many primes, why tensors, why exactly ½.',
-    story: 'This is research-level mathematics: checking the proof line by line needs analytic and algebraic number theory, p-adic analysis, tensor theory and convex geometry, and the central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture. These three questions are that architecture. If you can answer them aloud in your own words, you have the core; everything else in the lab is detail you can open on demand.' },
-  it: { t: 'Parte facile · tre domande chiave', g: 'Partire dall’immagine dello scaffale, poi rispondere con parole tue: perché uno zero cattivo dà troppi primi, perché i tensori, perché proprio ½.',
-    s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede teoria analitica e algebrica dei numeri, analisi p-adica, teoria dei tensori e geometria convessa, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura. Queste tre domande sono quell’architettura. Se sai rispondere a voce con parole tue, hai il nucleo; tutto il resto del laboratorio è dettaglio da aprire al bisogno.' },
+  en: { id: 'ce', title: 'Easy part · one thread in nine steps', goal: 'Read the nine steps in order: goal, ζ, bad zero, why repeating fails, break-even, ½, the table and its rank, positions, the squeeze.',
+    story: 'This is research-level mathematics: checking the proof line by line needs years of background, and its central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture, and these nine steps are that architecture. Each step uses only the ones before it. The rest of the lab is detail you can open on demand: use Basics and Toolkit as a dictionary, not as a prerequisite.' },
+  it: { t: 'Parte facile · un filo in nove passi', g: 'Leggere i nove passi in ordine: obiettivo, ζ, zero cattivo, perché ripetere non basta, pareggio, ½, la tabella e il rango, posizioni, la doppia stretta.',
+    s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede anni di preparazione, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura, e questi nove passi sono quell’architettura. Ogni passo usa solo i precedenti. Il resto del laboratorio è dettaglio da aprire al bisogno: usa Basi e Strumenti come un dizionario, non come un prerequisito.' },
 };

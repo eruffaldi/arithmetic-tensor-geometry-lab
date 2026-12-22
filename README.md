@@ -18,13 +18,13 @@
 > The app was built with the help of Claude (Anthropic) as a coding and explanation assistant. Mathematical content is credited to its authors node by node; see *Attributions* below.
 
 ## Features
-- **Easy part first**: an interactive **bookshelf metaphor** in four steps (Chebyshev’s shelf built from the real factorisation of C(2N,N); one extra book lost in the margin; powering is only a zoom; Frobenius amplification against an m² cost, and the ½ window), then the three key questions (why a bad zero ⇒ too many primes, why tensors, why ½), each with a short and a longer answer and a demo.
+- **Easy part first**: one thread in nine steps, each using only the previous ones: the goal and the shelf (Chebyshev’s budget; the bookshelf is this lab’s metaphor, not the paper’s) → where ζ comes from → why a bad zero gives too many primes → why powering fails → Frobenius and the break-even → why ½ (the angular budget m² ≪ X, a constraint separate from size) → the table and its rank → positions in the plane → the two-sided squeeze on e(T).
 - **Reading path**: 16 chapters: Easy part → Orientation (the proof in seven plain steps, clickable roadmap) → Basics → Toolkit → the paper’s chapters (target, Chebyshev, Bombieri, tensors, H, ATG, upper bound, lower bound, ½, number fields, comparison, Lean).
 - **Plain-language layer on every card**: “In one sentence”, “Role in the proof”, “Think of it as”; an *Ideas only* switch hides the formal content.
 - **Basics** (20 definitions from scratch, each with extra worked examples) and **Toolkit** (18 background concepts from outside the paper: p-adics, product formula, auxiliary polynomials, Frobenius, Riemann–Roch, tensors and Strassen’s spectrum, log-sum-exp, convexity, Smith normal form, heights, entropy, ultraproducts, CAT(0), Lean), linked as prerequisites in the trace graph.
-- **Trace model**: 120 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
+- **Trace model**: 126 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
 - **English / Italian** switch for the interface, all titles, the plain-language layer, Basics and Easy part (the paper’s formal blocks stay in English).
-- **17 interactive demos** with plots (bookshelf metaphor, ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
+- **20 interactive demos** with plots (bookshelf metaphor, ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
 - **32 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
 - **Export**: chapter / bookmarks / whole path → Jupyter notebook; checks → `.py`; everything → Markdown; trace graph → JSON. Bookmarks, notes and “understood” marks are kept in the browser.
 - Single file, KaTeX and fonts inlined (Base64 payload, decoded after first paint).
@@ -39,7 +39,7 @@ make clean
 Without Docker: `npm ci && npm test && npm run package`.
 
 ## Layout
-`src/math.ts` numerics · `src/content.ts` paper nodes, chapters, references · `src/easy.ts` the three key questions · `src/basics.ts`, `src/basics_more.ts` Basics · `src/intuition.ts` plain-language layer, Toolkit, chapter stories · `src/it.ts`, `src/i18n.ts` Italian and UI strings · `src/model.ts` trace derivations, search, export · `src/demos.ts`, `src/plot.ts` demos and plots · `src/index.ts` app shell · `scripts/bundle.ts` single-file packager · `SPEC.md` requirements, test traceability, risks.
+`src/math.ts` numerics · `src/content.ts` paper nodes, chapters, references · `src/easy.ts` the nine-step thread · `src/basics.ts`, `src/basics_more.ts` Basics · `src/intuition.ts` plain-language layer, Toolkit, chapter stories · `src/it.ts`, `src/i18n.ts` Italian and UI strings · `src/model.ts` trace derivations, search, export · `src/demos.ts`, `src/plot.ts` demos and plots · `src/index.ts` app shell · `scripts/bundle.ts` single-file packager · `SPEC.md` requirements, test traceability, risks.
 
 ## Attributions & licensing
 - **Mathematical content** summarises T. Eto, hexagon:2612.01637v1, and the works it cites (OpenAI preprints, Bombieri, Strassen, Dwork, Schneider, Bombieri–Gubler, …); background cards cite standard textbooks (Koblitz, Neukirch, Bürgisser–Clausen–Shokrollahi, Bridson–Haefliger, Guth, Schoutens, Edwards, Schmidt). Credits are given per node in the app and in the References view.

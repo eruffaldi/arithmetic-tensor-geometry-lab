@@ -200,9 +200,11 @@ test('SR-016 t() substitutes variables and switches language', () => {
   setLang('en'); assert.equal(t('step', { i: 2, n: 15 }), 'Reading path · step 2 of 15');
 });
 
-test('SR-018 the reading path starts with the three key questions', () => {
+test('SR-018 the reading path starts with the nine-step thread, each step using only earlier steps', () => {
   assert.equal(CHAPTERS[0].id, 'ce');
-  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'q1-zero-primes', 'q2-why-tensors', 'q3-why-half']);
+  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'q1-zero-primes', 'e-power', 'e-breakeven', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-squeeze']);
+  const ce = NODES.filter((n) => n.ch === 'ce').map((n) => n.id);
+  for (const id of ce) for (const d of T.byId.get(id)!.deps ?? []) if (ce.includes(d)) assert.ok(ce.indexOf(d) < ce.indexOf(id), `${id} -> ${d}`);
 });
 
 test('SR-019 every Basics definition has at least 3 extra examples in EN and IT (or is a new hook card)', () => {
@@ -222,4 +224,33 @@ test('SR-020 shelf metaphor: books multiply to C(2N,N), all primes in (N,2N] pre
     assert.ok(S.logM <= S.shelf + 1e-9);
   }
   assert.equal(M.centralBinom(5), 252n);
+});
+
+test('SR-021 break-even: main terms cancel; Frobenius overflows for large m, a plain power never does', () => {
+  const lq = Math.log(5);
+  for (const m of [1, 5, 25, 125, 625]) {
+    const F = M.breakEven(m, lq, 0.1, 2, true), P = M.breakEven(m, lq, 0.1, 2, false);
+    near(F.savings - F.size, F.surplus - F.slack, 1e-9);
+    assert.equal(F.overflow, m > 20); assert.equal(P.overflow, false);
+  }
+  assert.equal(2 ** 5 % 5, 2); assert.equal(2 ** 25 % 5, 2);
+});
+test('SR-021 numbers quoted in the nine steps', () => {
+  near(M.chebyshevPsi(10)[10], Math.log(2520), 1e-9);
+  const wave = (b: number) => (2 * 10 ** (12 * b)) / Math.hypot(b, 14.1347);
+  near(wave(0.5) / 1e5, 1.4, 0.05); near(wave(0.7) / 1e7, 3.5, 0.06); near(wave(0.7) / wave(0.5), 251, 1);
+  assert.ok((2 * 1e5 ** 0.16) / Math.hypot(0.66, 14.1347) < 1 && (2 * 1e5 ** 0.18) / Math.hypot(0.68, 14.1347) > 1); // demo leaves the band near 0.67
+  const N = 100000; let s = 0; for (const p of M.sieve(2 * N)) if (p > N) s += Math.log(p);
+  near(s / (N * Math.log(4)), 0.72, 0.01);
+  const R = Array.from({ length: 9 }, (_, i) => [i % 3, Math.floor(i / 3), ((i % 3) + Math.floor(i / 3)) % 3]);
+  const rank = (c: number[]) => new Set(R.map((r) => c.map((k) => r[k]).join())).size;
+  assert.deepEqual([rank([0]), rank([0, 1]), rank([0, 1, 2]), rank([0, 2])], [3, 9, 9, 9]);
+  near((1 - Math.SQRT1_2) * Math.LN2, 0.203, 1e-3);
+});
+test('SR-002 the angular budget feeds the upper bound and the assembly estimate feeds the lower bound', () => {
+  assert.ok(T.ancestors('thm-upper').has('def-angular') && T.ancestors('thm-lower').has('rem-assembly') && T.ancestors('eq-half').has('def-angular'));
+});
+test('SR-010 no control characters in any text (a lost String.raw turns \\frac into form feed)', () => {
+  for (const n of NODES) for (const l of [L(n, 'en'), L(n, 'it')]) for (const s of [l.title, l.idea ?? '', l.why ?? '', l.analogy ?? '', l.body])
+    assert.ok(!/[\x00-\x08\x0b-\x1f]/.test(s), n.id);
 });

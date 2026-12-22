@@ -114,6 +114,7 @@ function citeChips(n: MathNode) {
 function cardHtml(n: MathNode): string {
   const ub = T.usedBy.get(n.id) ?? [];
   const l = L(n), it = getLang() === 'it';
+  const plain = n.ch === 'ce' || n.id === 'map-story'; // plain-language bodies stay visible in “Ideas only”
   return `<article class="card" id="n-${n.id}" style="--kc:var(--k-${n.kind})">
     <div class="top"><span class="k k-${n.kind}">${kindName(n.kind)}</span><h3>${esc(l.title)}</h3>
       <div class="acts"><button data-bm="${n.id}" class="${bm.has(n.id) ? 'on' : ''}" title="${tx('bmTitle')}">${bm.has(n.id) ? '★' : '☆'}</button>
@@ -122,8 +123,8 @@ function cardHtml(n: MathNode): string {
     <div class="meta"><code>${n.id}</code> · ${n.outside ? `<span class="outside">${tx('outside')}</span>` : `Eto ${esc(n.sec)}${n.page ? `, p. ${n.page}` : ''}`}</div>
     ${l.idea ? `<div class="idea"><span class="lab2">${tx('inOne')}</span>${l.idea}</div>` : ''}
     ${l.why || l.analogy ? `<div class="intu">${l.why ? `<p><span class="lab2">${tx('role')}</span>${l.why}</p>` : ''}${l.analogy ? `<p><span class="lab2">${tx('think')}</span>${l.analogy}</p>` : ''}</div>` : ''}
-    <div class="flabel">${tx('formal')} ${it && !l.bodyLocal ? `<span class="fen">${tx('formalEn')}</span>` : ''}</div>
-    <div class="body formal">${l.body}</div>
+    <div class="flabel${plain ? ' plain' : ''}">${plain ? tx('explained') : tx('formal')} ${it && !l.bodyLocal ? `<span class="fen">${tx('formalEn')}</span>` : ''}</div>
+    <div class="body formal${plain ? ' plain' : ''}">${l.body}</div>
     ${n.demo ? `<div class="demo" data-demo="${n.demo}"><div class="ph">${tx('demoLoading')}</div></div>` : ''}
     ${n.py ? `<details class="py"><summary>${tx('pyCheck')}</summary><pre><code>${esc(n.py)}</code></pre>
       <div class="bar"><button class="btn" data-copy="${n.id}">${tx('copy')}</button><button class="btn" data-dl="${n.id}">${tx('downloadPy')}</button><button class="btn" data-run="${n.id}">${tx('runHere')}</button><a class="btn" href="${esc(T.jupyterLiteUrl(n.py))}" target="_blank" rel="noopener">JupyterLite ↗</a></div><pre class="out" hidden></pre></details>` : ''}

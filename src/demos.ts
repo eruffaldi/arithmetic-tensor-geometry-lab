@@ -99,7 +99,7 @@ const ledger: Demo = (host, tex) => {
 
 // ---------------------------------------------------------------------------
 const bombieri: Demo = (host, tex) => {
-  const st = { r: 9, g: 2 };
+  const st = { r: 9, g: 1 };
   const c = controls(host);
   select(c, 'r (Q = r²)', [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 25, 27, 32], st.r, (v) => { st.r = +v; draw(); });
   slider(c, 'genus g', 0, 12, 1, st.g, (v) => { st.g = v; draw(); }, (v) => String(v));
@@ -459,7 +459,7 @@ const roadmap: Demo = (host) => {
     ['eq-excess', '   ⇒ prime excess', 'surplus m^ξ in Σ d_p log p'],
     ['thm-dwork', '   ⇒ tags at each prime', 'Dwork: saving d_p log p per degree'],
     ['def-pressure', '   ⇒ pressure gains', 'convexity: price drop ⇒ rate gain'],
-    ['thm-pf', '   ⇒ product formula, once', 'Σ savings ≤ size + entropy'],
+    ['thm-pf', '   ⇒ product formula', 'Σ savings ≤ size + entropy'],
     ['thm-upper', 'UPPER: e(T) ≤ o(1)', 'no unpaid info mod q'],
   ];
   const R: [string, string, string][] = [
@@ -484,13 +484,13 @@ const roadmap: Demo = (host) => {
 };
 
 // ---------------------------------------------------------------------------
-// Bookshelf metaphor: Chebyshev's budget, the hidden extra book, powering = zoom, Frobenius amplification.
-const shelf: Demo = (host, tex) => {
+// Bookshelf metaphor: Chebyshev's budget, the hidden extra book, powering = zoom, and the two limits on m.
+const mkShelf = (show: number[]): Demo => (host, tex) => {
   const IT = getLang() === 'it';
   const T = (en: string, it: string) => (IT ? it : en);
-  const st = { step: 0, N: 5, eps: 0.03, m: 4, lx: 8, beta: 0.7, th: 0.45 };
+  const st = { step: show[0], N: 5, eps: 0.03, m: 4, lx: 12, beta: 0.7, th: 0.45 };
   const tabs = h('div', { class: 'controls shelf-tabs' }); host.append(tabs);
-  const steps = [T('1 · The shelf', '1 · Lo scaffale'), T('2 · One book too many', '2 · Un libro di troppo'), T('3 · Powering = zoom', '3 · Potenza = zoom'), T('4 · Frobenius and ½', '4 · Frobenius e ½')];
+  const steps = [T('The shelf', 'Lo scaffale'), T('One book too many', 'Un libro di troppo'), '', ''];
   const ctl = h('div', { class: 'controls' }); host.append(ctl);
   const pic = h('div', { class: 'svgbox shelfbox' }); host.append(pic);
   const ro = readout(host);
@@ -513,12 +513,12 @@ const shelf: Demo = (host, tex) => {
     return { g, used: x - PAD, L, over };
   };
   function draw() {
-    tabs.innerHTML = steps.map((l, i) => `<button class="btn ${i === st.step ? 'on' : ''}" data-s="${i}">${l}</button>`).join('');
+    tabs.innerHTML = show.length < 2 ? '' : show.map((i) => `<button class="btn ${i === st.step ? 'on' : ''}" data-s="${i}">${steps[i]}</button>`).join('');
     tabs.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => (b.onclick = () => { st.step = +b.dataset.s!; build(); }));
     build();
   }
   function build() {
-    tabs.querySelectorAll<HTMLElement>('[data-s]').forEach((b, i) => b.classList.toggle('on', i === st.step));
+    tabs.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => b.classList.toggle('on', +b.dataset.s! === st.step));
     ctl.innerHTML = '';
     if (st.step <= 2) slider(ctl, 'N', 2, 30, 1, st.N, (v) => { st.N = v; render(); }, (v) => String(v));
     if (st.step >= 1 && st.step <= 2) slider(ctl, T('surplus (share of shelf)', 'surplus (quota dello scaffale)'), 0.005, 0.1, 0.005, st.eps, (v) => { st.eps = v; render(); });
@@ -559,8 +559,8 @@ const shelf: Demo = (host, tex) => {
       const b = drawShelf(190, S.shelf * st.m, sc, [...scaled, { w: extra, label: '', cls: 'sur' }], narrow() ? `M^${st.m}: ×${st.m}` : T(`M^${st.m}: shelf ×${st.m}, books ×${st.m}`, `M^${st.m}: scaffale ×${st.m}, libri ×${st.m}`));
       pic.innerHTML = `<svg viewBox="0 0 ${W} 220" width="100%">${a.g}${b.g}</svg>`;
       ro.innerHTML = T(
-        `Taking $M^m$ multiplies the shelf by $m$ ($\\log M^m=m\\log M$) <b>and</b> every book by $m$. Extra book / shelf: ${f3(st.eps)} at $m=1$, ${f3(extra / (S.shelf * st.m))} at $m=${st.m}$ — <b>identical</b>. It is a zoom: bigger picture, no new detail. We need books that grow $m$ times while the shelf grows less.`,
-        `Prendere $M^m$ moltiplica lo scaffale per $m$ ($\\log M^m=m\\log M$) <b>e</b> ogni libro per $m$. Libro in più / scaffale: ${f3(st.eps)} con $m=1$, ${f3(extra / (S.shelf * st.m))} con $m=${st.m}$ — <b>identico</b>. È uno zoom: foto più grande, nessun dettaglio nuovo. Servono libri che crescono $m$ volte mentre lo scaffale cresce meno.`);
+        `Taking $M^m$ multiplies the shelf by $m$ ($\\log M^m=m\\log M$) <b>and</b> every book by $m$. Extra book / shelf: ${f3(st.eps)} at $m=1$, ${f3(extra / (S.shelf * st.m))} at $m=${st.m}$ — <b>identical</b>. It is a zoom: bigger picture, no new detail. The free space is multiplied by $m$ too, and that is the problem: we need the surplus to grow $m$ times while the free space stays put.`,
+        `Prendere $M^m$ moltiplica lo scaffale per $m$ ($\\log M^m=m\\log M$) <b>e</b> ogni libro per $m$. Libro in più / scaffale: ${f3(st.eps)} con $m=1$, ${f3(extra / (S.shelf * st.m))} con $m=${st.m}$ — <b>identico</b>. È uno zoom: foto più grande, nessun dettaglio nuovo. Anche lo spazio libero si moltiplica per $m$, ed è questo il problema: serve che il surplus cresca $m$ volte mentre lo spazio libero resta fermo.`);
     } else {
       const lX = st.lx * Math.LN10, lm = st.th * lX;
       const gainLog = lm + (st.beta - 1) * lX;           // log(m X^{β−1})
@@ -575,14 +575,18 @@ const shelf: Demo = (host, tex) => {
       const wx = (t: number) => PAD + t / 0.8 * (W - 2 * PAD);
       const win = lo < hi ? `<rect x="${wx(lo)}" y="160" width="${wx(hi) - wx(lo)}" height="16" class="gok" opacity=".5"/>` : '';
       pic.innerHTML = `<svg viewBox="0 0 ${W} 200" width="100%">
-        ${gauge(30, gainLog, 0, gainOk, narrow() ? T('red book m·X^(β−1): past the line', 'libro rosso m·X^(β−1): oltre la linea') : T('red book after m tags: m·X^(β−1)  (must pass the line: visible above noise)', 'libro rosso dopo m tag: m·X^(β−1)  (deve superare la linea: visibile sopra il rumore)'), 'gsur')}
-        ${gauge(90, costLog, lX, costOk, narrow() ? T('shelf cost m²: before the line X', 'costo scaffale m²: prima della linea X') : T('shelf cost of m tags: m²  (must stay left of the line: budget X)', 'costo di scaffale di m tag: m²  (deve restare a sinistra della linea: budget X)'), 'gwood')}
+        ${gauge(30, gainLog, 0, gainOk, narrow() ? T('surplus m·X^(β−1): past the line', 'surplus m·X^(β−1): oltre la linea') : T('1. surplus after m tags: m·X^(β−1)  (must pass the line, or it does not show)', '1. surplus dopo m tag: m·X^(β−1)  (deve superare la linea, altrimenti non si vede)'), 'gsur')}
+        ${gauge(90, costLog, lX, costOk, narrow() ? T('angular budget m²: before the line X', 'budget angolare m²: prima della linea X') : T('2. angular budget used by m tags: m²  (must stay before the line X; it is not the shelf)', '2. budget angolare usato da m tag: m²  (deve restare prima della linea X; non è lo scaffale)'), 'gang')}
         <text x="${PAD}" y="152" class="cap">${narrow() ? T('θ window: 1−β … ½', 'finestra θ: 1−β … ½') : T('window for θ (m = X^θ): from 1−β to ½', 'finestra per θ (m = X^θ): da 1−β a ½')}</text>
         <rect x="${PAD}" y="160" width="${W - 2 * PAD}" height="16" rx="3" class="gtrack"/>${win}
         <line x1="${wx(st.th)}" x2="${wx(st.th)}" y1="156" y2="180" class="mark"/></svg>`;
+      const fmt = (e: number) => `10^{${(+e.toFixed(2))}}`;
+      const verdict = (it: boolean) => gainOk && costOk
+        ? `<span class="ok">${it ? 'Valgono entrambe: con questo $m$ il surplus si vede e il budget è rispettato. La prova può partire.' : 'Both hold: with this $m$ the surplus shows and the budget is respected. The proof can run.'}</span>`
+        : `<span class="bad">${!gainOk ? (it ? 'Il surplus non si vede ancora: aumenta θ. ' : 'The surplus does not show yet: increase θ. ') : ''}${!costOk ? (it ? 'Il budget angolare è superato: diminuisci θ. ' : 'The angular budget is exceeded: decrease θ. ') : ''}</span>`;
       ro.innerHTML = T(
-        `Frobenius: modulo $q$, raising to the power $q$ is a full turn of the clock — values do not move, so on the counted points the power is <b>free</b>. But as an expression it is still an $m$-th power, so every book becomes $m$ times thicker. The price: each of the $m$ tags costs about $m$ of shelf, total $m^2$, inside a budget $X$.<br>${gainOk && costOk ? '<span class="ok">Both conditions hold: the red book overflows a shelf that fits the budget — contradiction, so this zero cannot exist.</span>' : `<span class="bad">${!gainOk ? 'The red book is still lost in the noise (increase θ). ' : ''}${!costOk ? 'The shelf exceeds the budget (decrease θ). ' : ''}</span>`} The window $1-\\beta<\\theta<\\frac12$ is open only when $\\beta>\\frac12$: move β to 0.5 and it closes. That is the ½ of the critical line.`,
-        `Frobenius: modulo $q$, elevare alla $q$ è un giro intero dell’orologio — i valori non si muovono, quindi sui punti contati la potenza è <b>gratis</b>. Ma come espressione resta una potenza $m$-esima, quindi ogni libro diventa $m$ volte più spesso. Il prezzo: ognuno degli $m$ tag costa circa $m$ di scaffale, in totale $m^2$, dentro un budget $X$.<br>${gainOk && costOk ? '<span class="ok">Valgono entrambe: il libro rosso fa traboccare uno scaffale che sta nel budget — contraddizione, quindi questo zero non può esistere.</span>' : `<span class="bad">${!gainOk ? 'Il libro rosso è ancora perso nel rumore (aumenta θ). ' : ''}${!costOk ? 'Lo scaffale supera il budget (diminuisci θ). ' : ''}</span>`} La finestra $1-\\beta<\\theta<\\frac12$ è aperta solo se $\\beta>\\frac12$: porta β a 0.5 e si chiude. È il ½ della retta critica.`);
+        `Here $X=10^{${st.lx}}$, $m=${fmt(st.th * st.lx)}$. Surplus $m\\,X^{\\beta-1}=${fmt(st.th * st.lx + (st.beta - 1) * st.lx)}$; angular budget $m^2=${fmt(2 * st.th * st.lx)}$ against $10^{${st.lx}}$.<br>${verdict(false)}<br>The window $1-\\beta<\\theta<\\frac12$ is open only when $\\beta>\\frac12$: move β to 0.5 and it closes.`,
+        `Qui $X=10^{${st.lx}}$, $m=${fmt(st.th * st.lx)}$. Surplus $m\\,X^{\\beta-1}=${fmt(st.th * st.lx + (st.beta - 1) * st.lx)}$; budget angolare $m^2=${fmt(2 * st.th * st.lx)}$ contro $10^{${st.lx}}$.<br>${verdict(true)}<br>La finestra $1-\\beta<\\theta<\\frac12$ è aperta solo se $\\beta>\\frac12$: porta β a 0.5 e si chiude.`);
     }
     tex(ro);
   }
@@ -590,4 +594,49 @@ const shelf: Demo = (host, tex) => {
   draw();
 };
 
-export const DEMOS: Record<string, Demo> = { shelf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
+// Break-even ledger: main terms cancel, surplus is multiplied by m; the slack is multiplied only when powering.
+const breakeven: Demo = (host, tex) => {
+  const IT = getLang() === 'it';
+  const T = (en: string, it: string) => (IT ? it : en);
+  const st = { u: 2, eps: 0.1, slack: 2, frob: true };
+  const q = 5;
+  const tabs = h('div', { class: 'controls shelf-tabs' }); host.append(tabs);
+  const ctl = controls(host);
+  const pic = h('div', { class: 'svgbox shelfbox' }); host.append(pic);
+  const ro = readout(host);
+  slider(ctl, T('repetitions m', 'ripetizioni m'), 0, 4, 1, st.u, (v) => { st.u = v; draw(); }, (v) => String(q ** v));
+  slider(ctl, T('surplus per tag', 'surplus per tag'), 0.01, 0.3, 0.01, st.eps, (v) => { st.eps = v; draw(); });
+  slider(ctl, T('slack', 'margine'), 0.5, 10, 0.5, st.slack, (v) => { st.slack = v; draw(); });
+  let W = 640; const PAD = 16;
+  function draw() {
+    W = Math.max(300, Math.min(640, Math.round(pic.clientWidth || host.clientWidth || 640)));
+    tabs.innerHTML = [T('Frobenius', 'Frobenius'), T('Plain power', 'Potenza semplice')].map((l, i) => `<button class="btn ${(i === 0) === st.frob ? 'on' : ''}">${l}</button>`).join('');
+    tabs.querySelectorAll('button').forEach((b, i) => ((b as HTMLElement).onclick = () => { st.frob = i === 0; draw(); }));
+    const L = M.breakEven(q ** st.u, Math.log(q), st.eps, st.slack, st.frob);
+    const full = W - 2 * PAD, sc = full / Math.max(L.savings, L.size), z = full / Math.max(L.surplus, L.slack);
+    const seg = (x: number, y: number, w: number, cls: string, txt = '') => `<rect x="${x}" y="${y}" width="${Math.max(1.5, w)}" height="20" class="${cls}"/>` + (txt && w > txt.length * 7 + 8 ? `<text x="${x + w / 2}" y="${y + 14}" text-anchor="middle" class="seg">${txt}</text>` : '');
+    const cap = (y: number, t: string) => `<text x="${PAD}" y="${y}" class="cap">${t}</text>`;
+    const mw = L.main * sc;
+    pic.innerHTML = `<svg viewBox="0 0 ${W} 226" width="100%">
+      ${cap(14, T('Books (savings)', 'Libri (risparmi)'))}${seg(PAD, 20, mw, 'gmain', 'm·log q')}${seg(PAD + mw, 20, L.surplus * sc, 'gsur')}
+      ${cap(60, T('Shelf (size)', 'Scaffale (taglia)'))}${seg(PAD, 66, mw, 'gwood', 'm·log q')}${seg(PAD + mw, 66, L.slack * sc, 'gslack')}
+      ${cap(116, T('After cancelling m·log q, enlarged:', 'Tolto m·log q, ingrandito:'))}
+      ${cap(136, T(`surplus ${f3(L.surplus)}`, `surplus ${f3(L.surplus)}`))}${seg(PAD, 142, L.surplus * z, 'gsur')}
+      ${cap(182, T(`slack ${f3(L.slack)}`, `margine ${f3(L.slack)}`))}${seg(PAD, 188, L.slack * z, 'gslack')}</svg>`;
+    const m = q ** st.u;
+    ro.innerHTML = T(
+      `$m=${m}$, one digit is worth $\\log ${q}=${f3(Math.log(q))}$. Savings $${f3(L.savings)}$, size $${f3(L.size)}$; the common part $m\\log q=${f3(L.main)}$ cancels.<br>` + (st.frob
+        ? `The slack stays $${f3(L.slack)}$, the surplus is $${m}\\times${f3(st.eps)}=${f3(L.surplus)}$. ${L.surplus > L.slack ? '<span class="ok">The surplus wins: the books no longer fit.</span>' : '<span class="bad">Not yet: increase m.</span>'}`
+        : `With a plain power the slack is also multiplied by $${m}$: $${f3(L.slack)}$. <span class="bad">${st.eps < st.slack ? 'No value of m will ever help.' : ''}</span>`) + `<br>Illustrative numbers. In the paper the slack is $A\\log q$ plus an entropy term, and the conclusion is not yet a contradiction but “the extra digits cannot carry unpaid information” (step 9).`,
+      `$m=${m}$, una cifra vale $\\log ${q}=${f3(Math.log(q))}$. Risparmi $${f3(L.savings)}$, taglia $${f3(L.size)}$; la parte comune $m\\log q=${f3(L.main)}$ si cancella.<br>` + (st.frob
+        ? `Il margine resta $${f3(L.slack)}$, il surplus è $${m}\\times${f3(st.eps)}=${f3(L.surplus)}$. ${L.surplus > L.slack ? '<span class="ok">Vince il surplus: i libri non ci stanno più.</span>' : '<span class="bad">Non ancora: aumenta m.</span>'}`
+        : `Con la potenza semplice anche il margine è moltiplicato per $${m}$: $${f3(L.slack)}$. <span class="bad">${st.eps < st.slack ? 'Nessun valore di m aiuterà mai.' : ''}</span>`) + `<br>Numeri illustrativi. Nel paper il margine è $A\\log q$ più un termine di entropia, e la conclusione non è ancora una contraddizione ma “le cifre extra non possono portare informazione non pagata” (passo 9).`);
+    tex(ro);
+  }
+  new ResizeObserver(() => { const w = Math.round(pic.clientWidth); if (w && Math.abs(Math.min(640, w) - W) > 24) draw(); }).observe(pic);
+  draw();
+};
+
+const shelf = mkShelf([0, 1]), shelfPower = mkShelf([2]), shelfHalf = mkShelf([3]);
+
+export const DEMOS: Record<string, Demo> = { shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };

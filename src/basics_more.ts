@@ -132,7 +132,7 @@ export const BASICS_NEW: MathNode[] = [
     py: PYH + "A=sp.eye(2); B=sp.eye(3)\nprint(sp.diag(A,B).rank(), sp.kronecker_product(A,B).rank())" },
   { id: 'ba-dot', ch: 'ca', kind: 'definition', title: 'Dot product, directions and the dual plane', sec: 'basics', outside: true, deps: ['ba-convexity'],
     idea: String.raw`$x\cdot P=x_1P_1+x_2P_2$ measures how far point $x$ reaches in direction $P$. Positions $x$ live in one plane, directions (“momenta”) $P$ in a second, dual plane.`,
-    why: 'Support functions, tags (“$V\cdot P>\frac34$”), the aperture cone Ω and slope filters are all stated with dot products.',
+    why: String.raw`Support functions, tags (“$V\cdot P>\frac34$”), the aperture cone Ω and slope filters are all stated with dot products.`,
     analogy: 'Projecting a point onto an axis: a shadow length.',
     body: String.raw`<p>$x=(1,0)$, $P=(\cos\theta,\sin\theta)$: $x\cdot P=\cos\theta$, largest when $P$ points along $x$. In the paper a momentum is written $P=(s,r)$; $s(P)$ is its horizontal part, and the cone $\Omega$ is $2\le r/s\le3$.</p>` },
   { id: 'ba-curve', ch: 'ca', kind: 'definition', title: 'Curves over finite fields and rational points', sec: 'basics', outside: true, deps: ['ba-field', 'ba-poly'],

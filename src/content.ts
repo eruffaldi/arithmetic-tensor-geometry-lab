@@ -170,7 +170,7 @@ $$f=\Phi(\tau)=\sum_i u_i^r v_i^{Q}=\Bigl(\sum_i u_i v_i^{r}\Bigr)^{r}$$
     deps: ['def-bomb-setup'], cites: [{ r: 4 }, { r: 'E', loc: '§3.4' }] },
   { id: 'eq-bomb', ch: 'c3', kind: 'equation', title: 'Zeros ≤ poles ⇒ N ≤ Q + (2g+1)√Q', sec: '§3.4', page: 5,
     body: String.raw`$$r(N-1)\le ar+bQ\ \Longrightarrow\ N\le Q+(2g+1)\sqrt Q .$$
-<p>Optimal exponent $\frac12$; constant $2g+1$ instead of Weil’s $2g$. The cost $bQ\approx r\cdot r^2$ divided by the multiplicity $r$ leaves an error $\approx r=\sqrt Q$: gain linear, cost quadratic.</p>`,
+<p>Optimal exponent $\frac12$; constant $2g+1$ instead of Weil’s $2g$. Dividing by the multiplicity $r$: $\frac{bQ}r=(r+2g)r=Q+2g\sqrt Q$ is the main term plus part of the error, $\frac{ar}r+1=r=\sqrt Q$ is the rest. The square root comes from $Q=r\cdot r$, which is what makes $f$ an $r$-th power.</p>`,
     deps: ['thm-bomb-vanish', 'thm-bomb-nonzero'], cites: [{ r: 4 }], status: 'Arithmetic re-checked by Eto.',
     py: PYH + String.raw`r, g = sp.symbols('r g', positive=True)
 a, b, Q = r-1, r+2*g, r**2
@@ -373,10 +373,15 @@ $$S(X,s;E)\ge\log q+m^{-1+\xi}\ \ (s\in I)\quad\Longrightarrow\quad m\,S(X,s;E)\
   { id: 'def-Tplus', ch: 'c7', kind: 'definition', title: 'Momenta, low signals, T ⊂ T⁺', sec: '§6.3', page: 17,
     body: String.raw`<p>$T$: centered 0/1 label tensor, full row label at $O$, signals (functions of $i$) at other points. <b>Momenta</b> $P=(s,r)$ live in the dual plane, paired via $x\cdot P$; $s(P)$ = horizontal coordinate. Each <b>low signal</b> has a <b>frequency band</b>, and supplies tags only at momenta whose rescaled $s(P)$ lies in its band. $T^+$ adds, on the axis through $D=(1,0)$: residue copies $x_i\bmod q$ at $V_i=v_iD$ (tag suppliers), and exact copies of each of $n$ outputs at $D/100$.</p>`,
     deps: ['def-read', 'def-params'], cites: [{ r: 15, loc: '§§4.1, 5.2' }] },
+  { id: 'def-angular', ch: 'c7', kind: 'definition', title: 'The angular budget: the cost that limits m', sec: '§6.4, §6.11', page: 23,
+    body: String.raw`<p>To pass $m$ tags at horizontal momentum 1, each of the $m$ factors of an output carries momentum about $1/m$, so the low signals that supply the tags have frequency bands starting near $s_i\approx1/m$. In the measure $d\Lambda=d\mu\,d\rho/\rho^2$ on momenta, a low signal whose band starts at $s_i$ weighs $\propto1/s_i\approx m$. Hence about $m^2$ per output; the admissibility condition is</p>
+$$\text{angular budget}\ \le\ n\,m^{2+50\xi},\qquad\text{and the proof needs } m^{2+60\xi}=o(X).$$
+<p>This is a <b>separate constraint from the size</b> $\log|y|\le m\log q+o(\log m)$, whose main term cancels against the tags. It is used where the prime excess is applied: the tested momenta have scale about $1/X$, and the archimedean expense enters multiplied by that scale.</p>`,
+    deps: ['def-Tplus', 'def-params', 'con-tagtest'], cites: [{ r: 15, loc: '§7.4, Lemma 12.1, (5.3)' }, { r: 'E', loc: '§6.11(c)' }] },
   { id: 'def-excess', ch: 'c7', kind: 'definition', title: 'Excess per output e(T) (eq. 9)', sec: '§6.4', page: 18,
     body: String.raw`$$B_{\rm low}=(\log q)\sum_i\bigl(W(K_i\cup\{V_i\})-W(K_i)\bigr),\qquad e(T)=\frac{J(T^+)-H(T)-B_{\rm low}}n .$$
 <p>In words: information <b>modulo $q$</b> in the exact outputs, beyond what $T$ carried and what the residue copies were paid for. The tensor analogue of the factor $q$ in Ex 4.1. <b>Admissible</b>: outputs of size $\le m\log q+o(\log m)$, bounded low signals with an angular budget, and the tag test.</p>`,
-    deps: ['def-Tplus', 'thm-J', 'eq-copy', 'ex-41'], cites: [{ r: 15, loc: '(5.1), Def 5.3' }],
+    deps: ['def-Tplus', 'def-angular', 'thm-J', 'eq-copy', 'ex-41'], cites: [{ r: 15, loc: '(5.1), Def 5.3' }],
     lean: { path: 'Comparison/{TagTest,Gain,LowSignal}.lean', cls: 'B' } },
   { id: 'con-ledger', ch: 'c7', kind: 'concept', title: 'The accounting in one paragraph (Fig. 11)', sec: '§6.5', page: 18, demo: 'ledger6',
     body: String.raw`<p><b>Tags and digits break even</b>: main term $\log q$ per tag = size of one base-$q$ digit, so $m$ digits cost $m\log q$ and $m$ tags save $m\log q$. <b>The zero creates a surplus</b> $m^\xi$, far more than the extra digits’ cost $A\log q=o(\log m)$, so arithmetic cannot let the extra digits carry unpaid information mod $q$: $e(T)\le o(1)$. <b>The construction makes them carry it anyway</b>: $\ge c_0$ per extra digit. The gain is the information in the extra digits that the arithmetic cannot afford to see.</p>`,
@@ -411,14 +416,14 @@ $$k\varrho\le\log\binom\ell k\le k\log\frac{e\ell}k\ \Longrightarrow\ \frac k\el
   { id: 'thm-activation', ch: 'c7', kind: 'theorem', title: 'Activation inequality (Thm 11.2, Cor 11.3)', sec: '§6.7', page: 20,
     body: String.raw`<p>The real proof never applies the product formula to one entry. (1) Tags certify local pressure estimates. (2) Optimise over sectors of tensor powers and normalise: the relevant quantity is the exponent per copy $\bar k$. (3) Apply (5) once to one nearly optimal sector at all places:</p>
 $$\text{gain}\times\bar k\le\bar k\,h_z+\bar k\log\frac{eD_f}{\bar k},\qquad \tfrac\varrho2\bar k\le U+e^{-\varrho/2}D_f .$$
-<p>This is the <b>only</b> use of the tensor product formula inequality. (4) Install sensors, propagate surpluses by Frobenius, extract outputs in characteristic 0, and only then reduce mod $q$ via $J\le H$ (reversing would identify $0$ and $q$).</p>`,
+<p>Within the theorem the inequality is applied once per use, and this theorem is its <b>only</b> place in the proof; the theorem itself (through Cor 11.3) is invoked at several stages. (4) Install sensors, propagate surpluses by Frobenius, extract outputs in characteristic 0, and only then reduce mod $q$ via $J\le H$ (reversing would identify $0$ and $q$).</p>`,
     deps: ['eq-model', 'rem-activation-link', 'con-tagtest'], cites: [{ r: 15, loc: 'Thm 11.2, Cor 11.3, §12' }],
     lean: { path: 'Activation/Gain/*', cls: 'B' } },
   { id: 'thm-upper', ch: 'c7', kind: 'theorem', title: 'Theorem 6.2: arithmetic bound e(T) ≤ o(1)', sec: '§6.7', page: 19,
     body: String.raw`<p>For regular data and the prime excess (7), with $H$ as in Thm 5.3 and $J$ at a prime above $q$, every admissible family satisfies</p>
 $$J(T^+)\le H(T)+B_{\rm low}+o(n),\quad\text{i.e.}\quad e(T)\le o(1).$$
 <p>All analytic arithmetic and all arithmetic at the counted primes lives here.</p>`,
-    deps: ['thm-activation', 'def-excess', 'eq-excess'], cites: [{ r: 15, loc: 'Thm 5.5' }],
+    deps: ['thm-activation', 'def-excess', 'def-angular', 'eq-excess'], cites: [{ r: 15, loc: 'Thm 5.5' }],
     lean: { path: 'Activation/Statement.lean, Activation/Theorem.lean (ArithmeticBound)', cls: 'B' } },
 
   // ======================= c8 =======================
@@ -426,7 +431,7 @@ $$J(T^+)\le H(T)+B_{\rm low}+o(n),\quad\text{i.e.}\quad e(T)\le o(1).$$
     body: String.raw`<p>For regular data, $q$ large and <b>any</b> $H,J$ as above, there is an admissible family with</p>
 $$e(T)\ge\frac{\Delta\log q}{100}A-o(A),\qquad\Delta=\frac12\int_2^3\frac{dt}{(1+t^2)^{3/2}}=\frac12\Bigl(\frac3{\sqrt{10}}-\frac2{\sqrt5}\Bigr)\approx0.0271 .$$
 <p>No prime excess, no estimate at counted primes. In Lean it is proved for every pair satisfying the axioms.</p>`,
-    deps: ['eq-aperture', 'con-shares', 'con-filters', 'con-reflection', 'con-clock', 'def-excess'], cites: [{ r: 15, loc: 'Thm 5.6' }],
+    deps: ['eq-aperture', 'con-shares', 'con-filters', 'con-reflection', 'con-clock', 'rem-assembly', 'def-excess'], cites: [{ r: 15, loc: 'Thm 5.6' }],
     lean: { path: 'Comparison/Gain.lean: GainLowerBound; Comparison/UnboundedGain.lean', cls: 'B' }, status: 'Constant Δ checked by Eto.' },
   { id: 'ex-zero-function', ch: 'c8', kind: 'example', title: 'Why multiplicity alone is worthless', sec: '§6.8', page: 20,
     body: String.raw`<p>$T=D_{\{O,D\}}(q)$: one output held at $O$ and $D$. Since $D\cdot P=1>\frac34$ when $s(P)=1$, it passes all $m$ tags. But the final copy at $D/100$ lies inside the segment $[O,D]$: free, so $H=J=\log q$ and $e(T)=0$. The tensor analogue of the zero function in Stepanov and of $n\mapsto n^m$: the multiplicity is paid for by the very quantity it should beat.</p>`,
@@ -470,7 +475,7 @@ $$\bigl(W(\{O,V,V'\})-W(\{O,V\})\bigr)\log q=\bigl((1+\sqrt2)-\sqrt2\bigr)\log q
   { id: 'eq-half', ch: 'c9', kind: 'equation', title: 'Where ½ comes from: gain m vs cost m² vs budget X', sec: '§6.11', page: 23, demo: 'half',
     body: String.raw`<ul><li>(a) A zero gives relative deviation $X^{\beta^*-1}$.</li><li>(b) Multiplicity: surplus $\approx mX^{\beta^*-1}$, must exceed $m^\xi$.</li><li>(c) Cost: $m$ tags at momentum 1 ⇒ each factor carries $\approx1/m$ ⇒ bands start near $1/m$ ⇒ weight $\propto1/s_i\approx m$ per factor ⇒ $m^2$ per output (angular budget $\le nm^{2+50\xi}$), needs $m^{2+O(\xi)}=o(X)$.</li></ul>
 $$m\asymp X^{1/2-\delta}:\quad mX^{\beta^*-1}\gg m^\xi\quad\text{and}\quad m^{2+60\xi}=o(X).$$`,
-    deps: ['eq-excess', 'con-filters', 'con-three', 'eq-bomb'], cites: [{ r: 15, loc: '§7.4, Lemma 12.1, (5.3)' }],
+    deps: ['eq-excess', 'def-angular', 'con-filters', 'con-three', 'eq-bomb'], cites: [{ r: 15, loc: '§7.4, Lemma 12.1, (5.3)' }],
     py: PYH + String.raw`beta, delta, logX = 0.6, 0.009, 1e4
 xi = delta/1000; logm = (0.5-delta)*logX
 print('log surplus', logm + (beta-1)*logX, '> log m^xi', xi*logm)
