@@ -140,7 +140,7 @@ $$e(T)\ge c_0A-\text{(smaller terms)}.$$
 And the number of extra digits, $A=\lfloor\sqrt{\log m}\rfloor$, grows without limit.</p>
 <p><b>Contradiction.</b> A number cannot tend to $0$ and grow without limit. The lower bound is unconditional, so the assumption used in the upper one is false: there is no zero with $\beta>\frac12$.</p>
 <p><b>A sanity check.</b> If all zeros are on the line there is no surplus, the bound from above disappears, and nothing contradicts anything. Good: the argument attacks only bad zeros.</p>
-<p>In the map, the left column is the bound from above, the right column the one from below. The next chapter retells the plan in seven steps with links to the details.</p>` },
+<p>In the map, the left column is the bound from above, the right column the one from below. The full version starts by retelling this plan in seven steps, with links to the details.</p>` },
 ];
 
 export const EASY_IT: Record<string, { t: string; i: string; w: string; a: string; b: string }> = {
@@ -247,12 +247,12 @@ $$e(T)\ge c_0A-\text{(termini più piccoli)}.$$
 E il numero di cifre extra, $A=\lfloor\sqrt{\log m}\rfloor$, cresce senza limite.</p>
 <p><b>Contraddizione.</b> Un numero non può tendere a $0$ e insieme crescere senza limite. Il limite dal basso vale sempre, quindi è falsa l’ipotesi usata in quello dall’alto: nessuno zero ha $\beta>\frac12$.</p>
 <p><b>Una prova del nove.</b> Se tutti gli zeri stanno sulla retta non c’è surplus, il limite dall’alto sparisce e niente contraddice niente. Bene: l’argomento colpisce solo gli zeri cattivi.</p>
-<p>Nella mappa, la colonna sinistra è il limite dall’alto, la destra quello dal basso. Il capitolo dopo riracconta il piano in sette passi, con i collegamenti ai dettagli.</p>` },
+<p>Nella mappa, la colonna sinistra è il limite dall’alto, la destra quello dal basso. La versione completa comincia riraccontando questo piano in sette passi, con i collegamenti ai dettagli.</p>` },
 };
 
 export const EASY_CH = {
   en: { id: 'ce', title: 'Easy part · one thread in nine steps', goal: 'Read the nine steps in order: goal, ζ, bad zero, why repeating fails, break-even, ½, the table and its rank, positions, the squeeze.',
-    story: 'This is research-level mathematics: checking the proof line by line needs years of background, and its central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture, and these nine steps are that architecture. Each step uses only the ones before it. The rest of the lab is detail you can open on demand: use Basics and Toolkit as a dictionary, not as a prerequisite.' },
+    story: 'This is research-level mathematics: checking the proof line by line needs years of background, and its central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture, and these nine steps are that architecture. Each step uses only the ones before it. The full version starts from here and adds the details, chapter by chapter.' },
   it: { t: 'Parte facile · un filo in nove passi', g: 'Leggere i nove passi in ordine: obiettivo, ζ, zero cattivo, perché ripetere non basta, pareggio, ½, la tabella e il rango, posizioni, la doppia stretta.',
-    s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede anni di preparazione, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura, e questi nove passi sono quell’architettura. Ogni passo usa solo i precedenti. Il resto del laboratorio è dettaglio da aprire al bisogno: usa Basi e Strumenti come un dizionario, non come un prerequisito.' },
+    s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede anni di preparazione, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura, e questi nove passi sono quell’architettura. Ogni passo usa solo i precedenti. La versione completa parte da qui e aggiunge i dettagli, capitolo per capitolo.' },
 };

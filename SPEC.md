@@ -41,6 +41,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-018 | The reading path opens with an “Easy part”: one bilingual thread in nine steps (goal, ζ, bad zero, powering, break-even, ½, table and rank, positions, squeeze); each step depends only on earlier steps; its text stays visible in “Ideas only” mode. | UR-009 |
 | SR-019 | Every Basics definition carries ≥ 3 extra worked examples in EN and IT; four hook definitions (information, ⊕/⊗, dot product, curves over finite fields) link Basics to the Toolkit and paper nodes. | UR-010 |
 | SR-020 | The bookshelf metaphor is interactive (Chebyshev shelf from the real factorisation of C(2N,N); one extra book; powering = zoom), labelled as the lab’s own metaphor, bilingual and readable at 390 px. | UR-009 |
+| SR-022 | Two reading paths (brief = nine steps; full = nine steps + chapters 0–12), chosen on the first page and persisted; Basics/Toolkit form a side dictionary; each brief step links to its detailed cards; off-path pages offer a way back. | UR-009 |
 | SR-021 | Size and angular budget are shown as two separate accounts: a break-even demo (main terms cancel, the surplus is multiplied by m, the slack is not) and a two-limit demo for m; quoted numbers are pinned in tests. | UR-009 |
 | SR-017 | KaTeX hydration starts on idle with a hard timeout fallback (some pages never report idle). | UR-008 |
 | SR-015 | A Toolkit chapter of background concepts (outside the paper, cited) is linked into the trace graph as prerequisites of paper nodes and chapters. | UR-009, UR-002 |
@@ -78,6 +79,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-018 | `SR-018 the reading path starts with the nine-step thread …` + headless check of “Ideas only”. |
 | SR-019 | `SR-019 every Basics definition has at least 3 extra examples …` |
 | SR-020 | `SR-020 shelf metaphor …` + Playwright screenshots (IT 390 px, EN desktop). |
+| SR-022 | `SR-022 two reading paths …`; `SR-022 every brief step points …` + headless navigation test. |
 | SR-021 | `SR-021 break-even …`; `SR-021 numbers quoted in the nine steps`; `SR-002 the angular budget feeds the upper bound …` |
 | SR-017 | Headless check: `.katex` count > 0 within 1 s on every chapter, both locales. |
 | SR-010 (HTML safety) | `SR-010 no raw "<letter" inside TeX …` |

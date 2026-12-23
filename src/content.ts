@@ -61,8 +61,6 @@ const BASE_REFS: Record<string, { short: string; full: string; url?: string }> =
 const BASE_CHAPTERS: Chapter[] = [
   EASY_CH.en,
   { id: 'c0', title: '0 · Orientation', goal: 'See the whole proof as one squeeze on one number, and learn how to read this lab.' },
-  { id: 'ca', title: 'Basics · definitions from scratch', goal: 'The elementary notions (primes, logs, complex numbers, O/o, congruences, rank…) with examples.', story: 'Basic definitions, each with an example and an analogy. If a word stops you, look it up here or in the Glossary.' },
-  { id: 'cb', title: 'Toolkit · concepts from outside the paper', goal: 'Background a reader is assumed to know, each with an example and an analogy. Use on demand.' },
   { id: 'c1', title: '1 · The target: ERH', goal: 'Know exactly what is claimed and why zeros off the line mean too many primes.' },
   { id: 'c2', title: '2 · Chebyshev’s principle', goal: 'Divisibility at many primes is paid for by one size. Learn the three needs: divisibility, amplification, cost.' },
   { id: 'c3', title: '3 · Stepanov–Bombieri model', goal: 'Work the model argument by hand; see where ½ comes from (gain ∝ r, cost ∝ r²).' },
@@ -75,6 +73,8 @@ const BASE_CHAPTERS: Chapter[] = [
   { id: 'c10', title: '10 · All number fields', goal: 'What changes for K ≠ ℚ and why the method is uniform.' },
   { id: 'c11', title: '11 · The two proofs compared', goal: 'Survival, replacement, inversion; the common scheme of Prop. 9.1.' },
   { id: 'c12', title: '12 · Formalization & trust', goal: 'What the Lean checks do and do not establish.' },
+  { id: 'ca', title: 'Basics · definitions from scratch', goal: 'The elementary notions (primes, logs, complex numbers, O/o, congruences, rank…) with examples.', story: 'Basic definitions, each with an example and an analogy. If a word stops you, look it up here or in the Glossary.' },
+  { id: 'cb', title: 'Toolkit · concepts from outside the paper', goal: 'Background a reader is assumed to know, each with an example and an analogy. Use on demand.' },
 ];
 
 const PYH = 'import sympy as sp, math, warnings\nwarnings.filterwarnings("ignore", category=DeprecationWarning)\n';

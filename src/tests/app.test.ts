@@ -6,6 +6,7 @@ import { NODES, CHAPTERS } from '../content';
 import { encodeBase64Text, decodeBase64Text } from '../payload';
 import { DEMOS } from '../demos';
 import { L, t, setLang } from '../i18n';
+import { BRIEF, FULL, DICTIONARY, DEEPER } from '../paths';
 import { IT_NODES, IT_CH, UI } from '../it';
 import { BASICS_IT } from '../basics';
 import { EASY_IT } from '../easy';
@@ -253,4 +254,16 @@ test('SR-002 the angular budget feeds the upper bound and the assembly estimate 
 test('SR-010 no control characters in any text (a lost String.raw turns \\frac into form feed)', () => {
   for (const n of NODES) for (const l of [L(n, 'en'), L(n, 'it')]) for (const s of [l.title, l.idea ?? '', l.why ?? '', l.analogy ?? '', l.body])
     assert.ok(!/[\x00-\x08\x0b-\x1f]/.test(s), n.id);
+});
+
+test('SR-022 two reading paths: brief is the start of full, the dictionary is on neither, nothing is lost', () => {
+  assert.deepEqual(FULL.slice(0, BRIEF.length), BRIEF);
+  assert.deepEqual(FULL.slice(1), Array.from({ length: 13 }, (_, i) => 'c' + i));
+  assert.ok(DICTIONARY.every((d) => !FULL.includes(d)));
+  assert.deepEqual([...FULL, ...DICTIONARY].sort(), CHAPTERS.map((c) => c.id).sort());
+});
+test('SR-022 every brief step points to existing cards of the full version', () => {
+  const steps = NODES.filter((n) => n.ch === 'ce').map((n) => n.id);
+  assert.deepEqual(Object.keys(DEEPER).sort(), [...steps].sort());
+  for (const s of steps) { assert.ok(DEEPER[s].length >= 2, s); for (const d of DEEPER[s]) assert.ok(/^c\d+$/.test(T.byId.get(d)!.ch), d); }
 });

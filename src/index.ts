@@ -2,21 +2,31 @@ import { CHAPTERS, NODES, REFS, MathNode, Kind } from './content';
 import * as T from './model';
 import { DEMOS } from './demos';
 import { decodeBase64Text } from './payload';
+import { PathId, DICTIONARY, DEEPER, chaptersOf, onPath } from './paths';
 import { t as tx, L, LC, setLang, getLang, Lang, kindName } from './i18n';
 
 // ---------------- state & persistence ----------------
 type View = 'read' | 'trace' | 'matrix' | 'bookmarks' | 'refs' | 'glossary';
-interface Saved { bm: string[]; done: string[]; notes: Record<string, string>; last?: string; theme?: string; mode?: string; lang?: string }
+interface Saved { bm: string[]; done: string[]; notes: Record<string, string>; last?: string; theme?: string; mode?: string; lang?: string; path?: PathId }
 const KEY = 'atg-lab-v1';
 function load(): Saved {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { bm: s.bm ?? [], done: s.done ?? [], notes: s.notes ?? {}, last: s.last, theme: s.theme, mode: s.mode, lang: s.lang }; }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { bm: s.bm ?? [], done: s.done ?? [], notes: s.notes ?? {}, last: s.last, theme: s.theme, mode: s.mode, lang: s.lang, path: s.path === 'brief' || s.path === 'full' ? s.path : undefined }; }
   catch { return { bm: [], done: [], notes: {} }; }
 }
 const saved = load();
 const bm = new Set(saved.bm), done = new Set(saved.done);
-function persist() { try { localStorage.setItem(KEY, JSON.stringify({ bm: [...bm], done: [...done], notes: saved.notes, last: saved.last, theme: saved.theme, mode: saved.mode, lang: saved.lang })); } catch { /* storage unavailable: keep in memory */ } }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ bm: [...bm], done: [...done], notes: saved.notes, last: saved.last, theme: saved.theme, mode: saved.mode, lang: saved.lang, path: saved.path })); } catch { /* storage unavailable: keep in memory */ } }
 
 const st: { view: View; ch: string; node: string | null } = { view: 'read', ch: CHAPTERS[0].id, node: null };
+
+// Reading path: brief (nine steps) or full. `home` remembers the last place on the path, so details and dictionary can lead back.
+let path: PathId = saved.path ?? 'brief';
+let home: { ch: string; node: string | null } = { ch: CHAPTERS[0].id, node: null };
+function setPath(p: PathId) { path = saved.path = p; persist(); }
+function openChapter(ch: string) { st.view = 'read'; st.ch = ch; st.node = null; document.body.classList.remove('tocopen'); render(); window.scrollTo(0, 0); }
+function goHome() { if (home.node) go(home.node); else openChapter(home.ch); }
+const chooser = (sub: boolean) => `<div class="chooser${sub ? '' : ' mini'}" role="group" aria-label="${tx('choose')}">${(['brief', 'full'] as PathId[]).map((p) => `<button class="btn ${path === p ? 'on' : ''}" data-path="${p}" aria-pressed="${path === p}"><b>${tx(p)}</b>${sub ? `<small>${tx(p === 'brief' ? 'briefSub' : 'fullSub')}</small>` : ''}</button>`).join('')}</div>`;
+function wireChooser(root: HTMLElement) { root.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => { setPath(b.dataset.path as PathId); render(); })); }
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -69,12 +79,20 @@ function readHash() {
   if (CHAPTERS.some((x) => x.id === h)) { st.view = 'read'; st.ch = h; st.node = null; }
 }
 
+/** Jump to a card and stay on it while formulas and lazy demos above it change the page height; any touch by the reader stops this. */
+let landing = 0;
+function land(id: string) {
+  const me = ++landing, stop = () => { if (landing === me) landing++; };
+  for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(ev, stop, { once: true, passive: true });
+  const step = (k: number) => { if (landing !== me) return; document.getElementById('n-' + id)?.scrollIntoView({ behavior: 'auto', block: 'start' }); if (k < 14) setTimeout(() => step(k + 1), 120); };
+  step(0);
+}
 export function go(id: string, view: View = 'read') {
   const n = T.byId.get(id); if (!n) return;
   st.view = view; st.ch = n.ch; st.node = id; saved.last = id; persist();
   document.body.classList.remove('tocopen');
   render();
-  if (view === 'read') requestAnimationFrame(() => { const el = document.getElementById('n-' + id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); } });
+  if (view === 'read') requestAnimationFrame(() => { const el = document.getElementById('n-' + id); if (el) { land(id); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); } });
 }
 
 // ---------------- header ----------------
@@ -86,8 +104,12 @@ function renderViews() {
 
 function renderToc() {
   const prog = (ch: string) => { const ns = NODES.filter((n) => n.ch === ch); return `${ns.filter((n) => done.has(n.id)).length}/${ns.length}`; };
-  let html = `<div class="tocsec">${tx('readingPath')}</div>`;
-  for (const c of CHAPTERS) {
+  let html = `<div class="tocsec">${tx('readingPath')}</div>${chooser(false)}`;
+  const main = chaptersOf(path), aside = !main.includes(st.ch) && !DICTIONARY.includes(st.ch) ? [st.ch] : [];
+  for (const id of [...main, ...aside, ...DICTIONARY]) {
+    const c = CHAPTERS.find((x) => x.id === id)!;
+    if (id === DICTIONARY[0]) html += `<div class="tocsec">${tx('dict')}</div>`;
+    if (id === aside[0]) html += `<div class="tocsec">${tx('deeper')}</div>`;
     html += `<div class="ch ${c.id === st.ch ? 'cur' : ''}" data-ch="${c.id}"><span>${esc(LC(c).title)}</span><span class="prog">${prog(c.id)}</span></div><div class="nodes">`;
     for (const n of NODES.filter((x) => x.ch === c.id))
       html += `<div class="nd ${done.has(n.id) ? 'done' : ''}" data-id="${n.id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${bm.has(n.id) ? '★ ' : ''}${esc(L(n).title)}</span></div>`;
@@ -97,8 +119,8 @@ function renderToc() {
     html += `<div class="tocsec">${tx('bookmarks')}</div>`;
     for (const id of bm) { const n = T.byId.get(id); if (n) html += `<div class="nd" data-id="${id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${esc(L(n).title)}</span></div>`; }
   }
-  const toc = $('toc'); toc.innerHTML = html;
-  toc.querySelectorAll('.ch').forEach((e) => ((e as HTMLElement).onclick = () => { st.ch = (e as HTMLElement).dataset.ch!; st.node = null; st.view = 'read'; document.body.classList.remove('tocopen'); render(); window.scrollTo(0, 0); }));
+  const toc = $('toc'); toc.innerHTML = html; wireChooser(toc);
+  toc.querySelectorAll('.ch').forEach((e) => ((e as HTMLElement).onclick = () => openChapter((e as HTMLElement).dataset.ch!)));
   toc.querySelectorAll('.nd').forEach((e) => ((e as HTMLElement).onclick = () => go((e as HTMLElement).dataset.id!)));
 }
 
@@ -110,6 +132,11 @@ function chip(id: string): string {
 }
 function citeChips(n: MathNode) {
   return (n.cites ?? []).map((c) => `<span class="chip" data-ref="${c.r}" title="${esc(REFS[String(c.r)]?.full ?? '')}">[${esc(REFS[String(c.r)]?.short ?? String(c.r))}${c.loc ? ', ' + esc(c.loc) : ''}]</span>`).join('');
+}
+function deeperHtml(id: string): string {
+  const by = new Map<string, string[]>();
+  for (const d of DEEPER[id]) { const c = T.byId.get(d)!.ch; by.set(c, [...(by.get(c) ?? []), d]); }
+  return `<div class="deeper"><span class="lab2">${tx('deeper')}</span>${[...by].map(([c, ids]) => `<div><span class="lab">${tx('chap', { n: c.slice(1) })}</span>${ids.map(chip).join('')}</div>`).join('')}</div>`;
 }
 function cardHtml(n: MathNode): string {
   const ub = T.usedBy.get(n.id) ?? [];
@@ -128,9 +155,10 @@ function cardHtml(n: MathNode): string {
     ${n.demo ? `<div class="demo" data-demo="${n.demo}"><div class="ph">${tx('demoLoading')}</div></div>` : ''}
     ${n.py ? `<details class="py"><summary>${tx('pyCheck')}</summary><pre><code>${esc(n.py)}</code></pre>
       <div class="bar"><button class="btn" data-copy="${n.id}">${tx('copy')}</button><button class="btn" data-dl="${n.id}">${tx('downloadPy')}</button><button class="btn" data-run="${n.id}">${tx('runHere')}</button><a class="btn" href="${esc(T.jupyterLiteUrl(n.py))}" target="_blank" rel="noopener">JupyterLite ↗</a></div><pre class="out" hidden></pre></details>` : ''}
+    ${DEEPER[n.id] ? deeperHtml(n.id) : ''}
     <div class="links">
-      ${(n.deps ?? []).length ? `<div><span class="lab">${tx('dependsOn')}</span>${(n.deps ?? []).map(chip).join('')}</div>` : ''}
-      ${ub.length ? `<div><span class="lab">${tx('usedBy')}</span>${ub.map(chip).join('')}</div>` : ''}
+      ${DEEPER[n.id] ? '' : (n.deps ?? []).length ? `<div><span class="lab">${tx('dependsOn')}</span>${(n.deps ?? []).map(chip).join('')}</div>` : ''}
+      ${DEEPER[n.id] ? '' : ub.length ? `<div><span class="lab">${tx('usedBy')}</span>${ub.map(chip).join('')}</div>` : ''}
       ${(n.cites ?? []).length ? `<div><span class="lab">${tx('cites')}</span>${citeChips(n)}</div>` : ''}
       ${n.lean ? `<div class="lean">Lean: ${esc(n.lean.path)}${n.lean.cls ? ` · class ${esc(n.lean.cls)}` : ''}</div>` : ''}
       ${n.status ? `<div class="status">✔ ${esc(n.status)}</div>` : ''}
@@ -141,7 +169,7 @@ function cardHtml(n: MathNode): string {
 
 let demoObserver: IntersectionObserver | null = null;
 function wire(root: HTMLElement) {
-  root.querySelectorAll<HTMLElement>('[data-go]').forEach((e) => (e.onclick = () => go(e.dataset.go!, st.view === 'trace' ? 'trace' : 'read')));
+  root.querySelectorAll<HTMLElement>('[data-go]').forEach((e) => (e.onclick = () => { go(e.dataset.go!, st.view === 'trace' ? 'trace' : 'read'); }));
   root.querySelectorAll<HTMLElement>('[data-ref]').forEach((e) => (e.onclick = () => { st.view = 'refs'; render(); requestAnimationFrame(() => document.getElementById('ref-' + e.dataset.ref)?.scrollIntoView({ block: 'center' })); }));
   root.querySelectorAll<HTMLElement>('[data-bm]').forEach((e) => (e.onclick = () => { const id = e.dataset.bm!; bm.has(id) ? bm.delete(id) : bm.add(id); persist(); rerenderCard(id); renderToc(); renderViews(); }));
   root.querySelectorAll<HTMLElement>('[data-done]').forEach((e) => (e.onclick = () => { const id = e.dataset.done!; done.has(id) ? done.delete(id) : done.add(id); persist(); rerenderCard(id); renderToc(); updateProgress(); }));
@@ -174,13 +202,23 @@ function updateProgress() {
 
 // ---------------- views ----------------
 function renderRead(main: HTMLElement) {
-  const ci = CHAPTERS.findIndex((c) => c.id === st.ch), ch = LC(CHAPTERS[ci]);
+  const ch = LC(CHAPTERS.find((c) => c.id === st.ch)!), line = chaptersOf(path), ci = line.indexOf(st.ch), on = ci >= 0, isDict = DICTIONARY.includes(st.ch);
+  const byId = (id?: string) => CHAPTERS.find((c) => c.id === id);
+  if (on && !(home.ch === st.ch && !st.node)) home = { ch: st.ch, node: st.node };
+  const homeTitle = home.node ? L(T.byId.get(home.node)!).title : LC(byId(home.ch)!).title;
+  const back = `<button class="btn" data-home>${esc(tx('backTo', { t: homeTitle }))}</button>`;
   const ns = NODES.filter((n) => n.ch === st.ch);
-  const prev = CHAPTERS[ci - 1], next = CHAPTERS[ci + 1];
-  main.innerHTML = `<div class="chhead"><div class="meta">${tx('step', { i: ci + 1, n: CHAPTERS.length })}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}<div class="pbar"><i></i></div></div>
+  const prev = on ? byId(line[ci - 1]) : undefined, next = on ? byId(line[ci + 1]) : undefined;
+  const head = on ? (path === 'brief' ? tx('briefStep') : tx('step', { i: ci + 1, n: line.length })) : isDict ? tx('dict') : tx('deeper');
+  const foot = !on ? `<div class="navfoot">${back}${isDict ? '' : `<button class="btn" data-full>${tx('goFull')}</button>`}</div>`
+    : path === 'brief' ? `<div class="briefend"><p>${tx('briefEnd')}</p><button class="btn on" data-full>${tx('goFull')}</button></div>` : '';
+  main.innerHTML = `<div class="chhead">${on ? '' : `<div class="aside"><span>${tx(isDict ? 'asideDict' : 'aside')}</span>${back}</div>`}<div class="meta">${head}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}${st.ch === 'ce' ? `<p class="lab2">${tx('choose')}</p>${chooser(true)}` : ''}<div class="pbar"><i></i></div></div>
     ${ns.map(cardHtml).join('')}
-    <div class="navfoot">${prev ? `<button class="btn" data-ch="${prev.id}">← ${esc(LC(prev).title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-ch="${next.id}">${esc(LC(next).title)} →</button>` : ''}</div>`;
-  main.querySelectorAll<HTMLElement>('.navfoot [data-ch]').forEach((b) => (b.onclick = () => { st.ch = b.dataset.ch!; st.node = null; render(); window.scrollTo(0, 0); }));
+    ${foot || `<div class="navfoot">${prev ? `<button class="btn" data-ch="${prev.id}">← ${esc(LC(prev).title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-ch="${next.id}">${esc(LC(next).title)} →</button>` : ''}</div>`}`;
+  main.querySelectorAll<HTMLElement>('[data-home]').forEach((b) => (b.onclick = goHome));
+  main.querySelectorAll<HTMLElement>('[data-full]').forEach((b) => (b.onclick = () => { const next = st.ch === 'ce' ? 'c0' : null; setPath('full'); if (next) openChapter(next); else render(); }));
+  wireChooser(main);
+  main.querySelectorAll<HTMLElement>('.navfoot [data-ch]').forEach((b) => (b.onclick = () => openChapter(b.dataset.ch!)));
   wire(main); updateProgress();
 }
 
@@ -401,7 +439,10 @@ function boot() {
   setLang((saved.lang as Lang) ?? (navigator.language?.toLowerCase().startsWith('it') ? 'it' : 'en'));
   applyLang();
   readHash();
+  if (!saved.path && !onPath(path, st.ch) && !DICTIONARY.includes(st.ch)) path = 'full'; // deep link or returning reader
   window.addEventListener('hashchange', () => { readHash(); render(); if (st.node && st.view === 'read') go(st.node); });
+  // remember the card a reader leaves from (chips, demos), so details and dictionary can lead back to it
+  document.addEventListener('click', (e) => { const id = (e.target as Element).closest?.('.card')?.id.slice(2); const n = id && T.byId.get(id); if (n && onPath(path, n.ch)) home = { ch: n.ch, node: n.id }; }, true);
   setupSearch();
   render();
   if (st.node && st.view === 'read') go(st.node);

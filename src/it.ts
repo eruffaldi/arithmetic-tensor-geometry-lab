@@ -3,7 +3,7 @@ export interface ItNode { t: string; i?: string; w?: string; a?: string; b?: str
 
 export const IT_CH: Record<string, { t: string; g: string; s?: string }> = {
   c0: { t: '0 · Orientamento', g: 'Vedere tutta la prova come una morsa su un solo numero e capire come leggere il laboratorio.',
-    s: 'La prova OpenAI è lunga 145 pagine, ma lo scheletro è breve: si assume uno zero fuori dalla retta critica e si mostra che un numero e(T) dovrebbe essere insieme minuscolo e grande. Il lato “minuscolo” usa l’aritmetica (i primi), il lato “grande” solo la geometria del piano. Leggi le schede di orientamento, sfoglia Basi e Strumenti, poi segui il percorso.' },
+    s: 'La prova OpenAI è lunga 145 pagine, ma lo scheletro è breve: si assume uno zero fuori dalla retta critica e si mostra che un numero e(T) dovrebbe essere insieme minuscolo e grande. Il lato “minuscolo” usa l’aritmetica (i primi), il lato “grande” solo la geometria del piano. Leggi le schede di orientamento, poi segui i capitoli; apri il dizionario (Basi, Strumenti) solo quando una parola ti ferma.' },
   ca: { t: 'Basi · definizioni da zero', g: 'Le nozioni elementari (primi, logaritmi, complessi, O/o, congruenze, rango…) con esempi.',
     s: 'Definizioni di base, ciascuna con un esempio e un’analogia. Se un termine ti blocca, cercalo qui o nel Glossario.' },
   cb: { t: 'Strumenti · concetti esterni al paper', g: 'Lo sfondo che il paper dà per scontato, con esempi e analogie. Da usare al bisogno.',
@@ -147,7 +147,8 @@ export type UiKey =
   | 'subtitle' | 'read' | 'trace' | 'matrix' | 'refs' | 'glossary' | 'search' | 'export' | 'ideasOnly' | 'ideasFormal' | 'readingPath' | 'bookmarks'
   | 'step' | 'goal' | 'toolkitFor' | 'inOne' | 'role' | 'think' | 'formal' | 'explained' | 'formalEn' | 'outside' | 'dependsOn' | 'usedBy' | 'cites' | 'pyCheck'
   | 'copy' | 'downloadPy' | 'runHere' | 'demoLoading' | 'notePh' | 'bmTitle' | 'markTitle' | 'traceTitle' | 'linkTitle' | 'glossTitle' | 'glossGoal'
-  | 'traceHead' | 'traceGoal' | 'up' | 'down' | 'foundation' | 'leaf' | 'mxTitle' | 'mxGoal' | 'bmViewTitle' | 'bmGoal' | 'noBm' | 'refsTitle' | 'refsGoal' | 'citedBy' | 'langBtn' | 'demoNote';
+  | 'traceHead' | 'traceGoal' | 'up' | 'down' | 'foundation' | 'leaf' | 'mxTitle' | 'mxGoal' | 'bmViewTitle' | 'bmGoal' | 'noBm' | 'refsTitle' | 'refsGoal' | 'citedBy' | 'langBtn' | 'demoNote'
+  | 'brief' | 'full' | 'briefSub' | 'fullSub' | 'choose' | 'dict' | 'deeper' | 'chap' | 'backTo' | 'aside' | 'asideDict' | 'briefStep' | 'briefEnd' | 'goFull';
 
 export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
   en: {
@@ -163,6 +164,9 @@ export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
     mxTitle: 'Traceability matrix', mxGoal: 'Like requirements → tests: each claim (definition, theorem, equation) against the examples, demos and executable checks that exercise it, plus its Lean counterpart. Red edge = no direct example yet.',
     bmViewTitle: '★ Bookmarks & progress', bmGoal: '{k} of {n} nodes marked understood. Bookmarks and notes are stored in this browser.', noBm: 'No bookmarks yet: tap ☆ on any card.',
     refsTitle: 'References', refsGoal: 'Each source with the nodes that cite it (reverse trace). Numbers follow Eto’s bibliography.', citedBy: 'cited by', langBtn: 'IT', demoNote: '',
+    brief: 'Brief version', full: 'Full version', briefSub: 'The nine steps, to understand the plan of the proof.', fullSub: 'The nine steps, then chapters 0–12 with every detail.', choose: 'How do you want to read?',
+    dict: 'Dictionary', deeper: 'Go deeper', chap: 'Chapter {n}', backTo: '← Back to: {t}', aside: 'You are looking at a detail of the full version.', asideDict: 'Dictionary: open it when a word stops you, no need to read it in order.',
+    briefStep: 'Brief version · nine steps', briefEnd: 'This is the end of the brief version. If you can retell step 9 in your own words, you have the plan of the proof.', goFull: 'Continue with the full version →',
   },
   it: {
     subtitle: 'Leggere la prova OpenAI di ERH come grafo di tracciabilità', read: 'Leggi', trace: 'Traccia', matrix: 'Matrice', refs: 'Fonti', glossary: 'Glossario',
@@ -177,5 +181,8 @@ export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
     mxTitle: 'Matrice di tracciabilità', mxGoal: 'Come requisiti → test: ogni affermazione (definizione, teorema, equazione) contro gli esempi, le demo e le verifiche eseguibili che la esercitano, più la controparte in Lean. Bordo rosso = ancora nessun esempio diretto.',
     bmViewTitle: '★ Segnalibri e progressi', bmGoal: '{k} di {n} nodi segnati come capiti. Segnalibri e note sono salvati in questo browser.', noBm: 'Nessun segnalibro: tocca ☆ su una scheda.',
     refsTitle: 'Fonti', refsGoal: 'Ogni fonte con i nodi che la citano (traccia inversa). I numeri seguono la bibliografia di Eto.', citedBy: 'citata da', langBtn: 'EN', demoNote: 'Etichette delle demo in inglese.',
+    brief: 'Versione breve', full: 'Versione completa', briefSub: 'I nove passi, per capire il piano della prova.', fullSub: 'I nove passi, poi i capitoli 0–12 con tutti i dettagli.', choose: 'Come vuoi leggere?',
+    dict: 'Dizionario', deeper: 'Per approfondire', chap: 'Capitolo {n}', backTo: '← Torna a: {t}', aside: 'Stai guardando un dettaglio della versione completa.', asideDict: 'Dizionario: aprilo quando una parola ti ferma, non serve leggerlo in fila.',
+    briefStep: 'Versione breve · nove passi', briefEnd: 'Qui finisce la versione breve. Se sai raccontare il passo 9 con parole tue, hai il piano della prova.', goFull: 'Continua con la versione completa →',
   },
 };
