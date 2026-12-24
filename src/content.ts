@@ -136,7 +136,7 @@ print('psi(N)-N =', psi - N, ' sqrt(N) =', math.sqrt(N))` },
   // ======================= c2 =======================
   { id: 'eq-cheb', ch: 'c2', kind: 'equation', title: 'Chebyshev’s principle (eq. 1)', sec: '§3.1', page: 3,
     body: String.raw`$$n\ne0,\ p^{v_p}\mid n\ \forall p\ \Longrightarrow\ \sum_p v_p\log p\le\log|n| .$$
-<p>Trivial, but powerful: find an integer you <i>know</i> is divisible by many primes and whose size you can compute <i>without</i> knowing those primes. Then divisibility (a lower bound) becomes an upper bound for a prime sum. Chebyshev’s choice $n=\binom{2N}{N}$ gives $\sum_{N\lt p\le2N}\log p\le N\log4$.</p>`,
+<p>Trivial, but powerful: find an integer you <i>know</i> is divisible by many primes and whose size you can compute <i>without</i> knowing those primes. Then divisibility (a lower bound) becomes an upper bound for a prime sum. The choice $n=\binom{2N}{N}$ gives $\sum_{N\lt p\le2N}\log p\le N\log4$. (Eto calls it Chebyshev’s choice; historically Chebyshev used the combination $\frac{(30n)!\,n!}{(15n)!\,(10n)!\,(6n)!}$, in the form of a step function, and the central binomial version is associated with Erdős, 1932.)</p>`,
     cites: [{ r: 'E', loc: '(1)' }],
     py: PYH + String.raw`N = 200
 lhs = sum(math.log(p) for p in sp.primerange(N+1, 2*N+1))

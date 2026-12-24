@@ -5,7 +5,7 @@ const PYH = 'import sympy as sp, math, warnings\nwarnings.filterwarnings("ignore
 
 export const EASY: MathNode[] = [
   { id: 'q0-shelf', ch: 'ce', kind: 'concept', title: '1 · The goal and the shelf (start here)', sec: '§3.1 (retold)', demo: 'shelf',
-    deps: ['eq-cheb'],
+    deps: ['eq-cheb'], cites: [{ r: 'Cheb' }, { r: 'ErB' }],
     idea: 'We want to know how many primes there can be in a band of numbers. The trick: build, on purpose, one number that all those primes must divide and whose size we know. The number is a shelf of known length; each prime is a book as thick as log p; all the books must fit.',
     why: 'The whole proof is this budget, made sharper and sharper: what divisibility “uses” cannot exceed the size available.',
     analogy: 'A bookshelf: fixed length, books of different thickness. If the books do not fit, some assumption was false. (The shelf is this lab’s metaphor, not the paper’s; the budget principle is Chebyshev’s.)',
@@ -14,7 +14,8 @@ export const EASY: MathNode[] = [
 <p><b>Length of the shelf.</b> $M$ counts some of the $4^N$ subsets of $2N$ objects, so $M\le4^N$: the shelf is $N\log4$ long. Each prime of the band is a book of thickness $\log p$, and all of them must fit.</p>
 <p><b>Example.</b> Band $6..10$: $M=\binom{10}{5}=\frac{6\cdot7\cdot8\cdot9\cdot10}{120}=252=2^2\cdot3^2\cdot7$. The only prime of the band is $7$, and it is there.</p>
 <p><b>One book too many.</b> If RH were false, there would be slightly too many primes somewhere: one extra, very thin book. On this shelf nobody would notice. The primes of the band fill only about 72% of it for large $N$; the rest is smaller primes and free space. (Second tab of the demo.)</p>
-<p><b>What changes in the real proof.</b> The paper does not use this shelf. It counts primes near a large $X$, each with weight $d_p\log p$ where $d_p=\frac{p-1}{p^2}\approx\frac1p$, and builds a far richer object. The principle stays the same: savings at the primes $\le$ size.</p>` },
+<p><b>What changes in the real proof.</b> The paper does not use this shelf. It counts primes near a large $X$, each with weight $d_p\log p$ where $d_p=\frac{p-1}{p^2}\approx\frac1p$, and builds a far richer object. The principle stays the same: savings at the primes $\le$ size. After step 5 a bridge card matches the two, piece by piece.</p>
+<p><b>History.</b> The budget idea is Chebyshev’s: in his memoir on primes (presented in 1850, published in 1852) he used it to prove Bertrand’s 1845 conjecture that there is always a prime between $n$ and $2n$. He worked with a more elaborate combination of factorials; the simple version with $\binom{2N}{N}$ was made famous by Erdős in 1932. (<a class="lk" data-go="ba-chebyshev">More in the dictionary</a>.)</p>` },
 
   { id: 'e-zeta', ch: 'ce', kind: 'concept', title: '2 · Where ζ comes from: the same books, packed in one function', sec: '§2.1, §3.2 (retold)',
     deps: ['q0-shelf', 'def-dedekind', 'eq-explicit', 'bg-zeta-primes'],
@@ -75,6 +76,42 @@ A zero $\rho=\beta+i\gamma$ and its mirror $\beta-i\gamma$ together give an osci
 <li><b>Books (savings):</b> $m$ certificates, called <b>tags</b>. The window of primes is chosen so that each tag normally saves exactly one digit, $\log q$; the bad zero adds a little: $m\log q+m\cdot(\text{surplus})$.</li></ul>
 <p><b>Break-even.</b> The two $m\log q$ cancel <b>exactly</b>. So the shelf does grow, by as much as the books: what matters is that the slack does not get multiplied by $m$. What remains is $m\cdot\text{surplus}\approx m^\xi$ against $A\log q$ plus an entropy term, which are much smaller for large $m$.</p>
 <p><b>What is hidden here.</b> Writing $b^m$ is not enough: one factor could do all the work and collect a single tag. Making each of the $m$ factors really earn its own tag is the hard part of the construction (slope filters, reflection, angular clock).</p>` },
+
+  { id: 'e-bridge', ch: 'ce', kind: 'concept', title: 'Bridge · From the toy shelf to the paper’s object', sec: '§3.1, §4.1, §5.2, §6.5 (retold)',
+    deps: ['q0-shelf', 'e-breakeven', 'eq-vander', 'thm-pf', 'con-tagtest'],
+    idea: 'The toy shelf is one number; the paper’s shelf is a table of numbers. With a table of a single cell the paper’s formula becomes exactly the toy. So the metaphor is not left behind: it grows.',
+    why: 'It is the traceability link between the metaphor and the formal objects: each piece of the shelf has its counterpart in the paper, with a link.',
+    analogy: 'A unit test and the full system: same requirement, checked first on the smallest input.',
+    body: String.raw`<p><b>Why believe the shelf at all?</b> Because it is not just a picture: it is the smallest case of the paper’s theorem. The road has three shelves.</p>
+<p><b>Shelf 1: one number.</b> $n=\binom{2N}{N}$. Each prime of the band divides it once and takes $\log p$.</p>
+<p><b>Shelf 2: many differences.</b> Take <i>any</i> 6 different integers and multiply their 15 differences. Two numbers with the same remainder modulo $p$ have a difference divisible by $p$. With 6 numbers and only 3 remainders, at least 3 of the 15 differences are divisible by 3; at least 6 are even; at least 1 is divisible by 5. So every prime is there, whatever numbers you picked, with a share of about $\frac1p$ of the differences. <b>This is where the weight $\frac{\log p}p$ comes from</b>, instead of $\log p$. (It is the paper’s first example, <a class="lk" data-go="eq-vander">eq. 2</a>.)</p>
+<p><b>Shelf 3: a table.</b> Instead of one number $n$, a table $T$ full of numbers. The paper’s formula (<a class="lk" data-go="thm-pf">Thm 5.3</a>) says
+$$\sum_p\bigl(H(T)-B_p(T)\bigr)\le\log\|T\| .$$
+If the table has <b>a single cell</b> containing $n$, then $H=0$, $B_p=-v_p\log p$, $\|T\|=|n|$, and the formula becomes
+$$\sum_p v_p\log p\le\log|n| ,$$
+which is the shelf of step 1, exactly. The paper’s object is the same shelf with more than one cell.</p>
+<p><b>Piece by piece.</b></p>
+<table class="mt"><tr><th>Piece</th><th>Toy shelf</th><th>In the paper</th></tr>
+<tr><td>Where we count</td><td>primes from $N+1$ to $2N$</td><td>primes near a large $X$, in a chosen window. $X$ plays the role of $N$: it is a <b>place</b>, not the length of the shelf (<a class="lk" data-go="eq-excess">eq. 7–8</a>)</td></tr>
+<tr><td>Thickness of a book</td><td>$\log p$</td><td>$d_p\log p$, with $d_p=\frac1p-\frac1{p^2}$ (<a class="lk" data-go="thm-dwork">§6.6</a>)</td></tr>
+<tr><td>All the books</td><td>$\sum\log p$</td><td>$S=\sum d_p\log p$, normally $\log q$: one digit</td></tr>
+<tr><td>Length of the shelf</td><td>$\log\binom{2N}{N}\le N\log4$</td><td>$m\log q$ plus a little: the size of an output with $m$ digits (<a class="lk" data-go="con-ledger">§6.5</a>)</td></tr>
+<tr><td>One book too many</td><td>a thin extra book</td><td>$S\ge\log q+m^{-1+\xi}$ (<a class="lk" data-go="eq-excess">eq. 7–8</a>)</td></tr>
+<tr><td>Counting it $m$ times</td><td>$M^m$: useless</td><td>$m$ tags, thanks to Frobenius (<a class="lk" data-go="con-tagtest">§6.6</a>)</td></tr>
+<tr><td>“The books must fit”</td><td>$\sum v_p\log p\le\log|n|$</td><td>the tensor product formula (<a class="lk" data-go="thm-pf">Thm 5.3</a>)</td></tr>
+<tr><td>The shelf really exists</td><td>obvious: $M\ne0$</td><td>the hard part: it must be measured, with $e(T)$ (<a class="lk" data-go="def-excess">eq. 9</a>)</td></tr></table>
+<p><b>Where the metaphor stops.</b> Two things have no counterpart on the toy shelf: the <b>angular budget</b> $m^2\ll X$ (step 6) and the <b>positions</b> of the columns (step 8). And in the paper the formula is not applied to one table but to a chosen block of many copies of it (<a class="lk" data-go="thm-activation">Thm 11.2</a>).</p>`,
+    py: PYH + String.raw`import itertools, random
+# shelf 2: ANY 6 distinct integers; the forced number of differences divisible by p
+def forced(k, p): return sum((k//p + (r < k % p))*(k//p + (r < k % p) - 1)//2 for r in range(p))
+print('forced (p=2,3,5):', [forced(6, p) for p in (2, 3, 5)])
+for _ in range(3):
+    y = random.sample(range(-500, 500), 6)
+    d = [b - a for a, b in itertools.combinations(y, 2)]
+    print(y, [sum(x % p == 0 for x in d) for p in (2, 3, 5)])
+# shelf 3 with one cell: sum v_p log p = log|n|
+n = 252
+print(sum(e*math.log(p) for p, e in sp.factorint(n).items()), math.log(n))` },
 
   { id: 'q3-why-half', ch: 'ce', kind: 'concept', title: '6 · Key question: why exactly ½?', sec: '§6.11 (retold)', demo: 'shelfHalf',
     deps: ['e-breakeven', 'eq-half', 'con-three', 'eq-bomb'],
@@ -153,7 +190,8 @@ export const EASY_IT: Record<string, { t: string; i: string; w: string; a: strin
 <p><b>Lunghezza dello scaffale.</b> $M$ conta una parte dei $4^N$ sottoinsiemi di $2N$ oggetti, quindi $M\le4^N$: lo scaffale è lungo $N\log4$. Ogni primo della fascia è un libro spesso $\log p$, e devono starci tutti.</p>
 <p><b>Esempio.</b> Fascia $6..10$: $M=\binom{10}{5}=\frac{6\cdot7\cdot8\cdot9\cdot10}{120}=252=2^2\cdot3^2\cdot7$. L’unico primo della fascia è $7$, e c’è.</p>
 <p><b>Un libro di troppo.</b> Se RH fosse falsa, da qualche parte ci sarebbero un po’ troppi primi: un libro in più, sottilissimo. Su questo scaffale nessuno se ne accorgerebbe. I primi della fascia ne riempiono solo circa il 72% per $N$ grande; il resto sono primi più piccoli e spazio libero. (Seconda scheda della demo.)</p>
-<p><b>Cosa cambia nella prova vera.</b> Il paper non usa questo scaffale. Conta i primi vicino a un $X$ grande, ciascuno con peso $d_p\log p$ dove $d_p=\frac{p-1}{p^2}\approx\frac1p$, e costruisce un oggetto molto più ricco. Il principio resta lo stesso: risparmi nei primi $\le$ taglia.</p>` },
+<p><b>Cosa cambia nella prova vera.</b> Il paper non usa questo scaffale. Conta i primi vicino a un $X$ grande, ciascuno con peso $d_p\log p$ dove $d_p=\frac{p-1}{p^2}\approx\frac1p$, e costruisce un oggetto molto più ricco. Il principio resta lo stesso: risparmi nei primi $\le$ taglia. Dopo il passo 5 una scheda ponte li confronta pezzo per pezzo.</p>
+<p><b>Storia.</b> L’idea del bilancio è di Chebyshev: nella sua memoria sui numeri primi (presentata nel 1850, pubblicata nel 1852) la usò per dimostrare la congettura di Bertrand del 1845, cioè che tra $n$ e $2n$ c’è sempre un primo. Lui usava una combinazione di fattoriali più elaborata; la versione semplice con $\binom{2N}{N}$ l’ha resa celebre Erdős nel 1932. (<a class="lk" data-go="ba-chebyshev">Di più nel dizionario</a>.)</p>` },
   'e-zeta': { t: '2 · Da dove viene ζ: gli stessi libri, chiusi in una funzione',
     i: String.raw`$\zeta(s)=1+\frac1{2^s}+\frac1{3^s}+\cdots$ è una somma su <b>tutti</b> gli interi, ma si può scrivere anche come prodotto sui <b>soli primi</b>. Contiene quindi esattamente l’informazione “quali numeri sono primi”, e i suoi zeri la restituiscono.`,
     w: 'È il ponte tra lo scaffale (i primi e il loro spessore log p) e l’ipotesi di Riemann (dove stanno gli zeri di ζ).',
@@ -197,6 +235,29 @@ Uno zero $\rho=\beta+i\gamma$ e il suo speculare $\beta-i\gamma$ danno insieme u
 <li><b>Libri (risparmi):</b> $m$ certificati, chiamati <b>tag</b>. La finestra dei primi è scelta in modo che ogni tag risparmi normalmente esattamente una cifra, $\log q$; lo zero cattivo aggiunge un pochino: $m\log q+m\cdot(\text{surplus})$.</li></ul>
 <p><b>Pareggio.</b> I due $m\log q$ si cancellano <b>esattamente</b>. Quindi lo scaffale cresce, e tanto quanto i libri: ciò che conta è che il margine non venga moltiplicato per $m$. Resta $m\cdot\text{surplus}\approx m^\xi$ contro $A\log q$ più un termine di entropia, molto più piccoli per $m$ grande.</p>
 <p><b>Cosa c’è di nascosto.</b> Scrivere $b^m$ non basta: un solo fattore potrebbe fare tutto il lavoro e incassare un tag solo. Fare in modo che ognuno degli $m$ fattori si guadagni davvero il suo è la parte difficile della costruzione (filtri di pendenza, riflessione, orologio angolare).</p>` },
+  'e-bridge': { t: 'Ponte · Dallo scaffale giocattolo all’oggetto del paper',
+    i: 'Lo scaffale giocattolo è un numero; lo scaffale del paper è una tabella di numeri. Con una tabella di una sola casella la formula del paper diventa esattamente il giocattolo. Quindi la metafora non viene abbandonata: cresce.',
+    w: 'È il collegamento di tracciabilità tra la metafora e gli oggetti formali: ogni pezzo dello scaffale ha il suo corrispondente nel paper, con il link.',
+    a: 'Un test unitario e il sistema completo: stesso requisito, verificato prima sull’ingresso più piccolo.',
+    b: String.raw`<p><b>Perché fidarsi dello scaffale?</b> Perché non è solo un’immagine: è il caso più piccolo del teorema del paper. La strada passa per tre scaffali.</p>
+<p><b>Scaffale 1: un numero.</b> $n=\binom{2N}{N}$. Ogni primo della fascia lo divide una volta e occupa $\log p$.</p>
+<p><b>Scaffale 2: tante differenze.</b> Prendi 6 interi diversi <i>qualsiasi</i> e moltiplica le loro 15 differenze. Due numeri con lo stesso resto modulo $p$ hanno differenza divisibile per $p$. Con 6 numeri e solo 3 resti, almeno 3 delle 15 differenze sono divisibili per 3; almeno 6 sono pari; almeno 1 è divisibile per 5. Quindi ogni primo c’è, qualunque numero tu abbia scelto, con una quota di circa $\frac1p$ delle differenze. <b>È da qui che viene il peso $\frac{\log p}p$</b>, al posto di $\log p$. (È il primo esempio del paper, <a class="lk" data-go="eq-vander">eq. 2</a>.)</p>
+<p><b>Scaffale 3: una tabella.</b> Al posto di un numero $n$, una tabella $T$ piena di numeri. La formula del paper (<a class="lk" data-go="thm-pf">Thm 5.3</a>) dice
+$$\sum_p\bigl(H(T)-B_p(T)\bigr)\le\log\|T\| .$$
+Se la tabella ha <b>una sola casella</b> con dentro $n$, allora $H=0$, $B_p=-v_p\log p$, $\|T\|=|n|$, e la formula diventa
+$$\sum_p v_p\log p\le\log|n| ,$$
+cioè esattamente lo scaffale del passo 1. L’oggetto del paper è lo stesso scaffale con più di una casella.</p>
+<p><b>Pezzo per pezzo.</b></p>
+<table class="mt"><tr><th>Pezzo</th><th>Scaffale giocattolo</th><th>Nel paper</th></tr>
+<tr><td>Dove si conta</td><td>primi da $N+1$ a $2N$</td><td>primi vicino a un $X$ grande, in una finestra scelta. $X$ fa la parte di $N$: è un <b>luogo</b>, non la lunghezza dello scaffale (<a class="lk" data-go="eq-excess">eq. 7–8</a>)</td></tr>
+<tr><td>Spessore di un libro</td><td>$\log p$</td><td>$d_p\log p$, con $d_p=\frac1p-\frac1{p^2}$ (<a class="lk" data-go="thm-dwork">§6.6</a>)</td></tr>
+<tr><td>Tutti i libri</td><td>$\sum\log p$</td><td>$S=\sum d_p\log p$, normalmente $\log q$: una cifra</td></tr>
+<tr><td>Lunghezza dello scaffale</td><td>$\log\binom{2N}{N}\le N\log4$</td><td>$m\log q$ più qualcosina: la taglia di un’uscita con $m$ cifre (<a class="lk" data-go="con-ledger">§6.5</a>)</td></tr>
+<tr><td>Un libro di troppo</td><td>un libro in più, sottile</td><td>$S\ge\log q+m^{-1+\xi}$ (<a class="lk" data-go="eq-excess">eq. 7–8</a>)</td></tr>
+<tr><td>Contarlo $m$ volte</td><td>$M^m$: inutile</td><td>$m$ tag, grazie a Frobenius (<a class="lk" data-go="con-tagtest">§6.6</a>)</td></tr>
+<tr><td>“I libri devono starci”</td><td>$\sum v_p\log p\le\log|n|$</td><td>la formula del prodotto tensoriale (<a class="lk" data-go="thm-pf">Thm 5.3</a>)</td></tr>
+<tr><td>Lo scaffale esiste davvero</td><td>ovvio: $M\ne0$</td><td>la parte difficile: va misurato, con $e(T)$ (<a class="lk" data-go="def-excess">eq. 9</a>)</td></tr></table>
+<p><b>Dove la metafora si ferma.</b> Due cose non hanno un corrispondente sullo scaffale giocattolo: il <b>budget angolare</b> $m^2\ll X$ (passo 6) e le <b>posizioni</b> delle colonne (passo 8). E nel paper la formula non si applica a una tabella sola, ma a un blocco scelto di tante sue copie (<a class="lk" data-go="thm-activation">Thm 11.2</a>).</p>` },
   'q3-why-half': { t: '6 · Domanda chiave: perché proprio ½?',
     i: String.raw`$m$ non può essere grande a piacere. Deve essere <b>abbastanza grande</b> da far emergere il surplus, $m\gg X^{1-\beta}$, e <b>abbastanza piccolo</b> da rispettare un secondo limite, separato, $m^2\ll X$. Le due cose sono possibili insieme esattamente quando $\beta>\frac12$.`,
     w: 'Spiega da dove viene la retta critica in questa prova: un guadagno che cresce come m, un costo che cresce come m², un budget X.',

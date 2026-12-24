@@ -5,6 +5,8 @@ import type { MathNode } from './content';
 export interface Intu { idea: string; why?: string; analogy?: string }
 
 export const EXTRA_REFS: Record<string, { short: string; full: string; url?: string }> = {
+  Cheb: { short: 'Chebyshev 1852', full: 'P. L. Chebyshev (Tchebichef), Mémoire sur les nombres premiers, J. Math. Pures Appl. 17 (1852).' },
+  ErB: { short: 'Erdős 1932', full: 'P. Erdős, Beweis eines Satzes von Tschebyschef, Acta Litt. Sci. Szeged 5 (1932).' },
   Kob: { short: 'Koblitz', full: 'N. Koblitz, p-adic Numbers, p-adic Analysis, and Zeta-Functions, 2nd ed., GTM 58, Springer 1984.', url: 'https://doi.org/10.1007/978-1-4612-1112-9' },
   Edw: { short: 'Edwards', full: 'H. M. Edwards, Riemann’s Zeta Function, Academic Press 1974 (Dover reprint 2001).' },
   Sch: { short: 'W. Schmidt', full: 'W. M. Schmidt, Equations over Finite Fields: An Elementary Approach, LNM 536, Springer 1976 (Stepanov’s method in detail).' },
@@ -184,7 +186,7 @@ export const PREREQS: Record<string, string[]> = {
   'bg-convex': ['ba-convexity', 'ba-average', 'ba-dot'], 'bg-zeta-primes': ['ba-series', 'ba-analytic', 'ba-complex'], 'bg-functions-curve': ['ba-poly'],
   'bg-softmax': ['ba-log'], 'bg-entropy': ['ba-log', 'ba-asym'], 'def-params': ['ba-digits', 'ba-asym'], 'thm-contra': ['ba-contradiction'], 'ex-61': ['ba-poly'],
   'def-dedekind': ['bg-zeta-primes', 'bg-numberfields'], 'eq-explicit': ['bg-zeta-primes', 'ba-complex'],
-  'eq-cheb': ['bg-valuation', 'bg-auxpoly'], 'demo-ledger': ['bg-product-formula'],
+  'eq-cheb': ['ba-chebyshev', 'bg-valuation', 'bg-auxpoly'], 'demo-ledger': ['bg-product-formula'],
   'def-bomb-setup': ['bg-finite-fields', 'bg-functions-curve', 'ba-curve'], 'thm-bomb-vanish': ['bg-finite-fields', 'bg-auxpoly'], 'eq-bomb': ['bg-functions-curve'],
   'con-rank': ['ba-rank', 'bg-tensor', 'ba-info'], 'con-placed': ['bg-restriction'], 'def-meanwidth': ['bg-convex'], 'def-H': ['bg-softmax', 'bg-restriction', 'ba-kron'],
   'con-strassen': ['bg-spectrum'], 'thm-temp': ['bg-restriction'], 'def-P': ['bg-valuation'], 'ex-52': ['bg-snf'],

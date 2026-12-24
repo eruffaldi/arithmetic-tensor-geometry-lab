@@ -203,7 +203,7 @@ test('SR-016 t() substitutes variables and switches language', () => {
 
 test('SR-018 the reading path starts with the nine-step thread, each step using only earlier steps', () => {
   assert.equal(CHAPTERS[0].id, 'ce');
-  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'q1-zero-primes', 'e-power', 'e-breakeven', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-squeeze']);
+  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'q1-zero-primes', 'e-power', 'e-breakeven', 'e-bridge', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-squeeze']);
   const ce = NODES.filter((n) => n.ch === 'ce').map((n) => n.id);
   for (const id of ce) for (const d of T.byId.get(id)!.deps ?? []) if (ce.includes(d)) assert.ok(ce.indexOf(d) < ce.indexOf(id), `${id} -> ${d}`);
 });
@@ -214,7 +214,7 @@ test('SR-019 every Basics definition has at least 3 extra examples in EN and IT 
     assert.ok(BASICS_EX[n.id]?.en.length >= 3 && BASICS_EX[n.id]?.it.length >= 3, n.id);
     assert.ok(n.body.includes('More examples') && L(n, 'it').body.includes('Altri esempi'), n.id);
   }
-  assert.equal(NODES.filter((x) => x.ch === 'ca').length, 20);
+  assert.equal(NODES.filter((x) => x.ch === 'ca').length, 21);
 });
 test('SR-020 shelf metaphor: books multiply to C(2N,N), all primes in (N,2N] present, total ≤ N log 4', () => {
   for (const N of [5, 10, 17, 40]) {
@@ -266,4 +266,15 @@ test('SR-022 every brief step points to existing cards of the full version', () 
   const steps = NODES.filter((n) => n.ch === 'ce').map((n) => n.id);
   assert.deepEqual(Object.keys(DEEPER).sort(), [...steps].sort());
   for (const s of steps) { assert.ok(DEEPER[s].length >= 2, s); for (const d of DEEPER[s]) assert.ok(/^c\d+$/.test(T.byId.get(d)!.ch), d); }
+});
+
+test('SR-023 bridge: forced shares of differences for any six integers, one-cell table = Chebyshev, links resolve', () => {
+  const forced = (k: number, p: number) => Array.from({ length: p }, (_, r) => Math.floor(k / p) + (r < k % p ? 1 : 0)).reduce((s, c) => s + (c * (c - 1)) / 2, 0);
+  assert.deepEqual([2, 3, 5].map((p) => forced(6, p)), [6, 3, 1]);
+  for (const y of [[0, 1, 2, 3, 4, 5], [7, -20, 13, 101, 44, 2], [1, 7, 13, 19, 25, 31]]) for (const p of [2, 3, 5]) {
+    let c = 0; for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) if ((y[i] - y[j]) % p === 0) c++;
+    assert.ok(c >= forced(6, p));
+  }
+  near(2 * Math.log(2) + 2 * Math.log(3) + Math.log(7), Math.log(252), 1e-12);
+  for (const l of ['en', 'it'] as const) { const ids = [...L(T.byId.get('e-bridge')!, l).body.matchAll(/data-go="([^"]+)"/g)].map((m) => m[1]); assert.ok(ids.length >= 10); for (const i of ids) assert.ok(T.byId.has(i), i); }
 });

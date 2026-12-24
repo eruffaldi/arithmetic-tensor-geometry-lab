@@ -15,6 +15,7 @@ export const DEEPER: Record<string, string[]> = {
   'q1-zero-primes': ['eq-explicit', 'demo-psi', 'eq-excess'],
   'e-power': ['eq-vander', 'rem-lessons'],
   'e-breakeven': ['thm-bomb-vanish', 'con-ledger', 'thm-dwork'],
+  'e-bridge': ['eq-vander', 'thm-pf', 'demo-ledger', 'thm-activation'],
   'q3-why-half': ['eq-half', 'def-angular', 'eq-bomb'],
   'q2-why-tensors': ['con-rank', 'ex-41', 'thm-bomb-nonzero'],
   'e-positions': ['con-placed', 'eq-copy', 'ex-44'],

@@ -6,10 +6,10 @@ export const BASICS_EX: Record<string, Ex> = {
   'ba-prime': {
     en: [String.raw`$2,3,5,7,11,13$ are prime; $1$ is not (by convention), $91=7\cdot13$ is not.`,
       String.raw`$v_p$ of a product adds: $v_2(12\cdot10)=v_2(12)+v_2(10)=2+1=3$.`,
-      String.raw`$\binom{2N}{N}$ is divisible by every prime $N\lt p\le2N$ exactly once: that is Chebyshev’s object.`],
+      String.raw`$\binom{2N}{N}$ is divisible by every prime $N\lt p\le2N$ exactly once: that is the toy shelf of step 1.`],
     it: [String.raw`$2,3,5,7,11,13$ sono primi; $1$ no (per convenzione), $91=7\cdot13$ no.`,
       String.raw`$v_p$ di un prodotto si somma: $v_2(12\cdot10)=v_2(12)+v_2(10)=2+1=3$.`,
-      String.raw`$\binom{2N}{N}$ è divisibile esattamente una volta per ogni primo $N\lt p\le2N$: è l’oggetto di Chebyshev.`] },
+      String.raw`$\binom{2N}{N}$ è divisibile esattamente una volta per ogni primo $N\lt p\le2N$: è lo scaffale giocattolo del passo 1.`] },
   'ba-log': {
     en: [String.raw`$\log 1000=3\log10\approx6.91$: a 4-digit number has size about $6.9$ “nats” ($\approx10$ bits).`,
       String.raw`A set with $N$ elements needs $\log N$ to name one element: $\log2$ for a bit, $\log q$ for a base-$q$ digit.`,
@@ -141,6 +141,23 @@ export const BASICS_NEW: MathNode[] = [
     analogy: 'Counting how many pairs (x, y) in a finite grid satisfy an equation.',
     body: String.raw`<p>Over $\mathbb F_5$, $y^2=x^3+x+1$ has 8 affine solutions plus 1 point at infinity: $N=9$, $Q=5$, $g=1$, and $|9-6|\le2\sqrt5\approx4.47$ ✓. The genus $g$ measures complexity (lines and conics: 0; cubics: 1).</p>`,
     py: PYH + "p=5\nN=1+sum(1 for x in range(p) for y in range(p) if (y*y-(x**3+x+1))%p==0)\nprint('N =', N, ' bound Q+1±2g√Q:', p+1-2*math.sqrt(p), p+1+2*math.sqrt(p))" },
+  { id: 'ba-chebyshev', ch: 'ca', kind: 'definition', title: 'Chebyshev and the “budget of primes”: who, when, why', sec: 'history', outside: true, deps: ['ba-prime', 'ba-log'],
+    idea: String.raw`In 1850 (published 1852) Pafnuty Chebyshev found the first good bounds on how many primes there are, using a budget: the primes dividing a number cannot weigh more than the number itself. The toy shelf of this lab, with $\binom{2N}{N}$, is a later simplification of his argument.`,
+    why: 'It is the principle behind the shelf of step 1 and equation (1) of the paper.',
+    analogy: 'The original prototype and the classroom model: same principle, fewer parts.',
+    body: String.raw`<p><b>The problem of the time.</b> Gauss and Legendre had guessed from tables that there are about $x/\log x$ primes up to $x$, but nobody could prove anything close. In 1845 Joseph Bertrand, working on permutations, had conjectured that there is always a prime between $n$ and $2n$.</p>
+<p><b>What Chebyshev did.</b> In the memoir <i>Mémoire sur les nombres premiers</i> he introduced $\psi(x)$, the same function as in step 2, compared it with the logarithms of factorials, and proved that for large $x$
+$$0.921\,\frac x{\log x}\le\pi(x)\le1.106\,\frac x{\log x}.$$
+Bertrand’s conjecture follows from this. He did it without ζ’s zeros: Riemann’s paper came later, in 1859.</p>
+<p><b>His object was not $\binom{2N}{N}$.</b> He used a combination of factorials equivalent to the integer $\dfrac{(30n)!\,n!}{(15n)!\,(10n)!\,(6n)!}$, whose budget is tighter. The version with $\binom{2N}{N}$ became famous with Paul Erdős’s proof of 1932. It is simpler but looser: its shelf is $\log4\approx1.386$ per unit instead of $1.106$.</p>
+<p><b>What was missing.</b> A budget of this kind gives the right order of magnitude, not the exact count. The prime number theorem, $\pi(x)\sim x/\log x$, was proved in 1896 by Hadamard and de la Vallée Poussin, using ζ.</p>`,
+    cites: [{ r: 'Cheb' }, { r: 'ErB' }],
+    py: PYH + String.raw`c1 = math.log(2)/2 + math.log(3)/3 + math.log(5)/5 - math.log(30)/30
+print('Chebyshev constants:', c1, 6*c1/5, ' toy shelf:', math.log(4))
+f = math.factorial
+print('always an integer:', all(f(30*n)*f(n) % (f(15*n)*f(10*n)*f(6*n)) == 0 for n in range(1, 30)))
+x = 10**6
+print('pi(x) log x / x =', int(sp.primepi(x))*math.log(x)/x)` },
 ];
 
 export const BASICS_NEW_IT: Record<string, { t: string; i: string; w: string; a: string; b: string }> = {
@@ -156,6 +173,14 @@ export const BASICS_NEW_IT: Record<string, { t: string; i: string; w: string; a:
   'ba-curve': { t: 'Curve su campi finiti e punti razionali', i: String.raw`Una curva è l’insieme delle soluzioni di un’equazione polinomiale come $y^2=x^3+x+1$. Su $\mathbb F_Q$ le soluzioni (“punti razionali”) sono finite; circa $Q$, con errore al più $2g\sqrt Q$ (Weil).`,
     w: 'La prova modello di Bombieri conta esattamente questi punti; è la versione su campi finiti di RH.', a: 'Contare quante coppie (x, y) di una griglia finita soddisfano un’equazione.',
     b: String.raw`<p>Su $\mathbb F_5$, $y^2=x^3+x+1$ ha 8 soluzioni affini più 1 punto all’infinito: $N=9$, $Q=5$, $g=1$, e $|9-6|\le2\sqrt5\approx4.47$ ✓. Il genere $g$ misura la complessità (rette e coniche: 0; cubiche: 1).</p>` },
+  'ba-chebyshev': { t: 'Chebyshev e il “bilancio dei primi”: chi, quando, perché', i: String.raw`Nel 1850 (pubblicato nel 1852) Pafnutij Chebyshev trovò le prime buone stime su quanti primi ci sono, con un bilancio: i primi che dividono un numero non possono pesare più del numero stesso. Lo scaffale giocattolo di questo laboratorio, con $\binom{2N}{N}$, è una semplificazione successiva del suo argomento.`,
+    w: 'È il principio dietro lo scaffale del passo 1 e l’equazione (1) del paper.', a: 'Il prototipo originale e il modello da aula: stesso principio, meno pezzi.',
+    b: String.raw`<p><b>Il problema dell’epoca.</b> Gauss e Legendre avevano intuito dalle tavole che i primi fino a $x$ sono circa $x/\log x$, ma nessuno sapeva dimostrare niente di simile. Nel 1845 Joseph Bertrand, che lavorava sulle permutazioni, aveva congetturato che tra $n$ e $2n$ c’è sempre un primo.</p>
+<p><b>Cosa fece Chebyshev.</b> Nella memoria <i>Mémoire sur les nombres premiers</i> introdusse $\psi(x)$, la stessa funzione del passo 2, la confrontò con i logaritmi dei fattoriali e dimostrò che per $x$ grande
+$$0.921\,\frac x{\log x}\le\pi(x)\le1.106\,\frac x{\log x}.$$
+Da qui segue la congettura di Bertrand. Lo fece senza gli zeri di ζ: l’articolo di Riemann è successivo, del 1859.</p>
+<p><b>Il suo oggetto non era $\binom{2N}{N}$.</b> Usava una combinazione di fattoriali equivalente all’intero $\dfrac{(30n)!\,n!}{(15n)!\,(10n)!\,(6n)!}$, che dà un bilancio più stretto. La versione con $\binom{2N}{N}$ è diventata celebre con la dimostrazione di Paul Erdős del 1932. È più semplice ma più larga: il suo scaffale è $\log4\approx1.386$ per unità invece di $1.106$.</p>
+<p><b>Cosa mancava.</b> Un bilancio così dà l’ordine di grandezza giusto, non il conteggio esatto. Il teorema dei numeri primi, $\pi(x)\sim x/\log x$, è stato dimostrato nel 1896 da Hadamard e de la Vallée Poussin, usando ζ.</p>` },
 };
 
 export function withExamples(body: string, ex: string[] | undefined, label: string): string {
