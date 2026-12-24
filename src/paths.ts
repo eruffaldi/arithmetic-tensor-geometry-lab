@@ -12,6 +12,7 @@ export const onPath = (p: PathId, ch: string) => chaptersOf(p).includes(ch);
 export const DEEPER: Record<string, string[]> = {
   'q0-shelf': ['eq-cheb', 'demo-ledger'],
   'e-zeta': ['def-dedekind', 'eq-explicit'],
+  'e-riemann': ['def-dedekind', 'eq-explicit', 'demo-psi'],
   'q1-zero-primes': ['eq-explicit', 'demo-psi', 'eq-excess'],
   'e-power': ['eq-vander', 'rem-lessons'],
   'e-breakeven': ['thm-bomb-vanish', 'con-ledger', 'thm-dwork'],

@@ -158,6 +158,32 @@ f = math.factorial
 print('always an integer:', all(f(30*n)*f(n) % (f(15*n)*f(10*n)*f(6*n)) == 0 for n in range(1, 30)))
 x = 10**6
 print('pi(x) log x / x =', int(sp.primepi(x))*math.log(x)/x)` },
+  { id: 'ba-zeta', ch: 'ca', kind: 'definition', title: 'The ζ function: Euler’s and Riemann’s', sec: 'basics', outside: true, deps: ['ba-series', 'ba-complex', 'ba-analytic'],
+    idea: String.raw`One function, three ways to write it. For $\Re s>1$: the sum $\sum\frac1{n^s}$, or Euler’s product over primes. For $\Re s>0$: the alternating sum divided by $1-2^{1-s}$. Riemann’s ζ is the extension to all complex $s\ne1$.`,
+    why: 'The primes are visible in the product, the zeros only in the extension.', analogy: 'One object, several file formats: each opens only on some machines.',
+    body: String.raw`<table class="mt"><tr><th>Where</th><th>Formula</th></tr><tr><td>$\Re s>1$</td><td>$\sum_n\frac1{n^s}=\prod_p\frac1{1-p^{-s}}$</td></tr><tr><td>$\Re s>0$</td><td>$\frac1{1-2^{1-s}}\sum_n\frac{(-1)^{n-1}}{n^s}$</td></tr><tr><td>everywhere, $s\ne1$</td><td>by the mirror $s\leftrightarrow1-s$</td></tr></table>
+<p>In the strip $0\lt\Re s\lt1$ the divisor $1-2^{1-s}$ is never zero, so ζ and the alternating sum have the same zeros there.</p>
+<p><b>Values.</b> $\zeta(2)=\frac{\pi^2}6$, $\zeta(\frac12)\approx-1.4604$, $\zeta(-2)=0$; at $s=1$ it is infinite (harmonic series), which is Euler’s proof that the primes are infinitely many.</p>` },
+  { id: 'ba-psi', ch: 'ca', kind: 'definition', title: 'Chebyshev’s function ψ(x)', sec: 'basics', outside: true, deps: ['ba-prime', 'ba-log', 'ba-chebyshev'],
+    idea: String.raw`$\psi(x)$ adds $\log p$ for every prime $p\le x$, and again $\log p$ for every power $p^2,p^3,\dots\le x$. It is a count of the primes in which each one weighs $\log p$. For large $x$, $\psi(x)\approx x$.`,
+    why: 'It is the count of primes that ζ sees directly: its error is written with the zeros.', analogy: 'The length of the row when you line up all the books up to x.',
+    body: String.raw`<p>Introduced by Chebyshev around 1850. $\psi(x)=\log\operatorname{lcm}(1,2,\dots,\lfloor x\rfloor)$; for example $\psi(10)=\log2520\approx7.83$.</p>
+<p><b>The powers count little.</b> $\psi(1000)\approx996.7$; the primes alone give $956.2$. The part due to powers is about $\sqrt x$.</p>
+<p><b>What is known.</b> $\psi(x)\sim x$ is the prime number theorem (1896). The Riemann hypothesis says that the error is at most about $\sqrt x\,\log^2x$.</p>`,
+    py: PYH + "x=1000\nth=sum(math.log(p) for p in sp.primerange(2,x+1))\npsi=sum(math.log(p)*int(math.log(x)/math.log(p)+1e-12) for p in sp.primerange(2,x+1))\nprint('psi', psi, 'primes only', th, 'difference', psi-th, 'sqrt', math.sqrt(x))" },
+  { id: 'ba-functional', ch: 'ca', kind: 'definition', title: 'Riemann’s functional equation: the mirror', sec: 'basics', outside: true, deps: ['ba-zeta'],
+    idea: String.raw`Multiply ζ by the right factor and nothing changes when $s$ is replaced by $1-s$. So the zeros in the strip are arranged symmetrically around the line $\Re s=\frac12$.`,
+    why: String.raw`It is why excluding the zeros with $\beta>\frac12$ is enough: each zero with $\beta\lt\frac12$ would have a twin with $\beta>\frac12$.`, analogy: 'A mirror standing on the line ½.',
+    body: String.raw`$$\Lambda(s)=\pi^{-s/2}\,\Gamma\!\left(\tfrac s2\right)\zeta(s)$$ $$\Lambda(s)=\Lambda(1-s)$$
+<p>(This $\Lambda(s)$ is not the $\Lambda(n)$ of the primes: the letter is traditionally used for both.) $\Gamma$ extends the factorial. There is also the symmetry above/below: if $\rho$ is a zero, so is its conjugate $\bar\rho$. Together: a zero $\beta+i\gamma$ off the line would come with three companions, $\beta-i\gamma$, $1-\beta+i\gamma$, $1-\beta-i\gamma$. A zero on the line has only one.</p>
+<p>The symmetry alone does not say that the zeros are <b>on</b> the mirror. That is the Riemann hypothesis.</p>` },
+  { id: 'ba-perron', ch: 'ca', kind: 'definition', title: 'Perron’s formula: the switch', sec: 'basics', outside: true, deps: ['ba-analytic', 'ba-psi'],
+    idea: String.raw`An integral along a vertical line that is worth $1$ if $y>1$ and $0$ if $0\lt y\lt1$. With $y=x/n$ it keeps the terms with $n\lt x$ and switches off the others.`,
+    why: String.raw`It turns $-\zeta'/\zeta$ (all primes, damped) into $\psi(x)$ (primes up to $x$, at full weight). The waves come from here.`, analogy: 'WHERE n < x, written as an integral.',
+    body: String.raw`<p>For $c>0$:</p>$$\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}\frac{y^s}s\,ds=\begin{cases}1&y>1\\0&0\lt y\lt1\end{cases}$$
+<p>Apply it to each term of $-\frac{\zeta'}{\zeta}(s)=\sum\frac{\Lambda(n)}{n^s}$, with $c>1$:</p>
+$$\psi(x)=\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}-\frac{\zeta'(s)}{\zeta(s)}\,\frac{x^s}s\,ds$$
+<p>Moving the line to the left, each point where the function blows up leaves its contribution: $s=1$ leaves $x$; each zero $\rho$ leaves $-\frac{x^\rho}\rho$; $s=0$ leaves $-\log2\pi$; the trivial zeros leave $-\frac12\log(1-x^{-2})$. The sum is the explicit formula. (For $x$ not a power of a prime.)</p>` },
 ];
 
 export const BASICS_NEW_IT: Record<string, { t: string; i: string; w: string; a: string; b: string }> = {
@@ -181,6 +207,27 @@ $$0.921\,\frac x{\log x}\le\pi(x)\le1.106\,\frac x{\log x}.$$
 Da qui segue la congettura di Bertrand. Lo fece senza gli zeri di ζ: l’articolo di Riemann è successivo, del 1859.</p>
 <p><b>Il suo oggetto non era $\binom{2N}{N}$.</b> Usava una combinazione di fattoriali equivalente all’intero $\dfrac{(30n)!\,n!}{(15n)!\,(10n)!\,(6n)!}$, che dà un bilancio più stretto. La versione con $\binom{2N}{N}$ è diventata celebre con la dimostrazione di Paul Erdős del 1932. È più semplice ma più larga: il suo scaffale è $\log4\approx1.386$ per unità invece di $1.106$.</p>
 <p><b>Cosa mancava.</b> Un bilancio così dà l’ordine di grandezza giusto, non il conteggio esatto. Il teorema dei numeri primi, $\pi(x)\sim x/\log x$, è stato dimostrato nel 1896 da Hadamard e de la Vallée Poussin, usando ζ.</p>` },
+  'ba-zeta': { t: 'La funzione ζ: di Eulero e di Riemann', i: String.raw`Una funzione sola, tre modi di scriverla. Per $\Re s>1$: la somma $\sum\frac1{n^s}$, oppure il prodotto di Eulero sui primi. Per $\Re s>0$: la somma a segni alterni divisa per $1-2^{1-s}$. La ζ di Riemann è l’estensione a tutti i complessi $s\ne1$.`,
+    w: 'I primi si vedono nel prodotto, gli zeri solo nell’estensione.', a: 'Un oggetto, più formati di file: ognuno si apre solo su certe macchine.',
+    b: String.raw`<table class="mt"><tr><th>Dove</th><th>Formula</th></tr><tr><td>$\Re s>1$</td><td>$\sum_n\frac1{n^s}=\prod_p\frac1{1-p^{-s}}$</td></tr><tr><td>$\Re s>0$</td><td>$\frac1{1-2^{1-s}}\sum_n\frac{(-1)^{n-1}}{n^s}$</td></tr><tr><td>ovunque, $s\ne1$</td><td>con lo specchio $s\leftrightarrow1-s$</td></tr></table>
+<p>Nella striscia $0\lt\Re s\lt1$ il divisore $1-2^{1-s}$ non è mai zero, quindi lì ζ e la somma alterna hanno gli stessi zeri.</p>
+<p><b>Valori.</b> $\zeta(2)=\frac{\pi^2}6$, $\zeta(\frac12)\approx-1.4604$, $\zeta(-2)=0$; in $s=1$ è infinita (serie armonica), ed è la prova di Eulero che i primi sono infiniti.</p>` },
+  'ba-psi': { t: 'La funzione ψ(x) di Chebyshev', i: String.raw`$\psi(x)$ somma $\log p$ per ogni primo $p\le x$, e di nuovo $\log p$ per ogni potenza $p^2,p^3,\dots\le x$. È un conteggio dei primi in cui ognuno pesa $\log p$. Per $x$ grande, $\psi(x)\approx x$.`,
+    w: 'È il conteggio dei primi che ζ vede direttamente: il suo errore si scrive con gli zeri.', a: 'La lunghezza della fila quando metti uno accanto all’altro tutti i libri fino a x.',
+    b: String.raw`<p>Introdotta da Chebyshev intorno al 1850. $\psi(x)=\log\operatorname{mcm}(1,2,\dots,\lfloor x\rfloor)$; per esempio $\psi(10)=\log2520\approx7.83$.</p>
+<p><b>Le potenze contano poco.</b> $\psi(1000)\approx996.7$; i primi da soli danno $956.2$. La parte dovuta alle potenze è circa $\sqrt x$.</p>
+<p><b>Cosa si sa.</b> $\psi(x)\sim x$ è il teorema dei numeri primi (1896). L’ipotesi di Riemann dice che l’errore è al massimo circa $\sqrt x\,\log^2x$.</p>` },
+  'ba-functional': { t: 'L’equazione funzionale di Riemann: lo specchio', i: String.raw`Moltiplicando ζ per il fattore giusto, niente cambia se si sostituisce $s$ con $1-s$. Quindi gli zeri nella striscia sono disposti in modo simmetrico intorno alla retta $\Re s=\frac12$.`,
+    w: String.raw`È il motivo per cui basta escludere gli zeri con $\beta>\frac12$: ogni zero con $\beta\lt\frac12$ avrebbe un gemello con $\beta>\frac12$.`, a: 'Uno specchio appoggiato sulla retta ½.',
+    b: String.raw`$$\Lambda(s)=\pi^{-s/2}\,\Gamma\!\left(\tfrac s2\right)\zeta(s)$$ $$\Lambda(s)=\Lambda(1-s)$$
+<p>(Questa $\Lambda(s)$ non è la $\Lambda(n)$ dei primi: per tradizione si usa la stessa lettera.) $\Gamma$ estende il fattoriale. C’è anche la simmetria sopra/sotto: se $\rho$ è uno zero, lo è anche il coniugato $\bar\rho$. Insieme: uno zero $\beta+i\gamma$ fuori dalla retta avrebbe tre compagni, $\beta-i\gamma$, $1-\beta+i\gamma$, $1-\beta-i\gamma$. Uno zero sulla retta ne ha uno solo.</p>
+<p>La simmetria da sola non dice che gli zeri stanno <b>sullo</b> specchio. Quella è l’ipotesi di Riemann.</p>` },
+  'ba-perron': { t: 'La formula di Perron: l’interruttore', i: String.raw`Un integrale lungo una retta verticale che vale $1$ se $y>1$ e $0$ se $0\lt y\lt1$. Con $y=x/n$ tiene i termini con $n\lt x$ e spegne gli altri.`,
+    w: String.raw`Trasforma $-\zeta'/\zeta$ (tutti i primi, smorzati) in $\psi(x)$ (i primi fino a $x$, a peso pieno). Le onde vengono da qui.`, a: 'WHERE n < x, scritto come integrale.',
+    b: String.raw`<p>Per $c>0$:</p>$$\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}\frac{y^s}s\,ds=\begin{cases}1&y>1\\0&0\lt y\lt1\end{cases}$$
+<p>Si applica a ogni termine di $-\frac{\zeta'}{\zeta}(s)=\sum\frac{\Lambda(n)}{n^s}$, con $c>1$:</p>
+$$\psi(x)=\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}-\frac{\zeta'(s)}{\zeta(s)}\,\frac{x^s}s\,ds$$
+<p>Spostando la retta verso sinistra, ogni punto dove la funzione esplode lascia il suo contributo: $s=1$ lascia $x$; ogni zero $\rho$ lascia $-\frac{x^\rho}\rho$; $s=0$ lascia $-\log2\pi$; gli zeri banali lasciano $-\frac12\log(1-x^{-2})$. La somma è la formula esplicita. (Per $x$ che non è potenza di un primo.)</p>` },
 };
 
 export function withExamples(body: string, ex: string[] | undefined, label: string): string {

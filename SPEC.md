@@ -41,6 +41,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-018 | The reading path opens with an “Easy part”: one bilingual thread in nine steps (goal, ζ, bad zero, powering, break-even, ½, table and rank, positions, squeeze); each step depends only on earlier steps; its text stays visible in “Ideas only” mode. | UR-009 |
 | SR-019 | Every Basics definition carries ≥ 3 extra worked examples in EN and IT; four hook definitions (information, ⊕/⊗, dot product, curves over finite fields) link Basics to the Toolkit and paper nodes. | UR-010 |
 | SR-020 | The bookshelf metaphor is interactive (Chebyshev shelf from the real factorisation of C(2N,N); one extra book; powering = zoom), labelled as the lab’s own metaphor, bilingual and readable at 390 px. | UR-009 |
+| SR-025 | A bridge card explains how ζ is defined in the strip (alternating sum), lists what is known of the zeros, the mirror and Perron’s formula, with a demo of the size of ζ along a vertical line; ζ, ψ, functional equation and Perron have dictionary entries. | UR-009 |
 | SR-024 | The app shows its version, date and release history with the size of each release; a test pins the current entry to the real graph, package.json and CHANGELOG.md. | UR-009 |
 | SR-023 | A bridge card traces each piece of the shelf metaphor to its formal counterpart with links, states that the tensor product formula on a one-cell table is Chebyshev’s inequality, and says where the metaphor stops. | UR-009 |
 | SR-022 | Two reading paths (brief = nine steps; full = nine steps + chapters 0–12), chosen on the first page and persisted; Basics/Toolkit form a side dictionary; each brief step links to its detailed cards; off-path pages offer a way back. | UR-009 |
@@ -81,6 +82,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SR-018 | `SR-018 the reading path starts with the nine-step thread …` + headless check of “Ideas only”. |
 | SR-019 | `SR-019 every Basics definition has at least 3 extra examples …` |
 | SR-020 | `SR-020 shelf metaphor …` + Playwright screenshots (IT 390 px, EN desktop). |
+| SR-025 | `SR-025 zeta in the strip …`. |
 | SR-024 | `SR-024 the current version …`. |
 | SR-023 | `SR-023 bridge …`. |
 | SR-022 | `SR-022 two reading paths …`; `SR-022 every brief step points …` + headless navigation test. |
@@ -90,7 +92,7 @@ Encoding strategy: **Option A, Base64** (decoding speed). The KaTeX payload (JS,
 | SSR-001…005 | `SSR-001 Smith normal form …` … `SSR-005 Dwork slope …` |
 | SR-012, SR-013, SSR-006, SSR-007 | Verified by headless-browser smoke test (Playwright: render all chapters, mount all demos, bookmark → reload → persisted, notebook download). Not in the Node unit suite (DOM). |
 
-All 36 embedded Python checks were additionally executed with CPython + SymPy 1.13 and reproduce the paper's values (e.g. Δ = 0.027128…, best rates 0.4553 / 0.6575, v₃ = 1 + p³X³ + X⁶).
+All 38 embedded Python checks were additionally executed with CPython + SymPy 1.13 and reproduce the paper's values (e.g. Δ = 0.027128…, best rates 0.4553 / 0.6575, v₃ = 1 + p³X³ + X⁶).
 
 ## 5. Risk analysis & mitigations
 

@@ -205,7 +205,7 @@ test('SR-016 t() substitutes variables and switches language', () => {
 
 test('SR-018 the reading path starts with the nine-step thread, each step using only earlier steps', () => {
   assert.equal(CHAPTERS[0].id, 'ce');
-  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'q1-zero-primes', 'e-power', 'e-breakeven', 'e-bridge', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-squeeze']);
+  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'e-riemann', 'q1-zero-primes', 'e-power', 'e-breakeven', 'e-bridge', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-squeeze']);
   const ce = NODES.filter((n) => n.ch === 'ce').map((n) => n.id);
   for (const id of ce) for (const d of T.byId.get(id)!.deps ?? []) if (ce.includes(d)) assert.ok(ce.indexOf(d) < ce.indexOf(id), `${id} -> ${d}`);
 });
@@ -216,7 +216,7 @@ test('SR-019 every Basics definition has at least 3 extra examples in EN and IT 
     assert.ok(BASICS_EX[n.id]?.en.length >= 3 && BASICS_EX[n.id]?.it.length >= 3, n.id);
     assert.ok(n.body.includes('More examples') && L(n, 'it').body.includes('Altri esempi'), n.id);
   }
-  assert.equal(NODES.filter((x) => x.ch === 'ca').length, 21);
+  assert.equal(NODES.filter((x) => x.ch === 'ca').length, 25);
 });
 test('SR-020 shelf metaphor: books multiply to C(2N,N), all primes in (N,2N] present, total ≤ N log 4', () => {
   for (const N of [5, 10, 17, 40]) {
@@ -289,4 +289,16 @@ test('SR-024 the current version matches package.json and the real size of the g
   assert.equal(CURRENT.tests, (readFileSync(new URL('src/tests/app.test.ts', root), 'utf8').match(/^test\(/gm) ?? []).length);
   for (let i = 1; i < RELEASES.length; i++) assert.ok(RELEASES[i].date >= RELEASES[i - 1].date && RELEASES[i].v > RELEASES[i - 1].v);
   assert.ok(readFileSync(new URL('CHANGELOG.md', root), 'utf8').includes(`## ${CURRENT.v}`));
+});
+
+test('SR-025 zeta in the strip: known values, first zeros, mirror pairs, and the plain sum does not settle there', () => {
+  near(M.zeta(2, 0).re, Math.PI ** 2 / 6, 1e-10); near(M.zeta(0.5, 0).re, -1.4603545088, 1e-9);
+  let eta = 0; for (let n = 1; n <= 200000; n++) eta += (n % 2 ? 1 : -1) / Math.sqrt(n);
+  near(eta, 0.6049, 2e-3); near(0.6048986434 / (1 - Math.SQRT2), -1.4603545, 1e-6);
+  const abs = (s: number, t: number) => { const z = M.zeta(s, t); return Math.hypot(z.re, z.im); };
+  for (const g of M.FIRST_ZEROS) { assert.ok(abs(0.5, g) < 1e-5, String(g)); assert.ok(abs(0.7, g) > 0.05); }
+  // mirror: |zeta(1-b+it)| and |zeta(b+it)| vanish together, ratio finite and nonzero
+  for (const t of [10, 20, 33]) { const r = abs(0.3, t) / abs(0.7, t); assert.ok(r > 0.5 && r < 3); }
+  const p = (n: number) => { const z = M.zetaPartial(0.5, 0, n); return z.re; }; assert.ok(p(10000) > 9 * p(100));
+  const psi = M.chebyshevPsi(1000)[1000]; near(psi, 996.68, 0.05); near(M.sieve(1000).reduce((s: number, q: number) => s + Math.log(q), 0), 956.25, 0.05);
 });

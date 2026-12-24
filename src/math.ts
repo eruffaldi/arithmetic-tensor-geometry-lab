@@ -331,3 +331,22 @@ export function breakEven(m: number, logq: number, eps: number, slack: number, f
   const main = m * logq, surplus = m * eps, sl = frobenius ? slack : m * slack;
   return { main, surplus, slack: sl, savings: main + surplus, size: main + sl, overflow: surplus > sl };
 }
+
+/** ζ(σ+it) for σ>0 (s≠1) from the alternating series, accelerated (Borwein); accurate for |t| up to about 60. */
+const ZN = 80;
+const ZD: number[] = (() => { const d: number[] = []; let term = 1 / ZN, sum = 0; for (let i = 0; i <= ZN; i++) { if (i > 0) term *= (4 * (ZN + i - 1) * (ZN - i + 1)) / ((2 * i) * (2 * i - 1)); sum += term; d.push(ZN * sum); } return d; })();
+export function zeta(sigma: number, t: number): { re: number; im: number } {
+  let re = 0, im = 0;
+  for (let k = 0; k < ZN; k++) {
+    const w = (k % 2 ? -1 : 1) * (1 - ZD[k] / ZD[ZN]), L = Math.log(k + 1), a = w * Math.exp(-sigma * L);
+    re += a * Math.cos(t * L); im -= a * Math.sin(t * L);
+  }
+  const r = Math.exp((1 - sigma) * Math.LN2), dr = 1 - r * Math.cos(t * Math.LN2), di = r * Math.sin(t * Math.LN2), D = dr * dr + di * di;
+  return { re: (re * dr + im * di) / D, im: (im * dr - re * di) / D };
+}
+/** Euler's plain sum stopped at N terms (diverges for σ ≤ 1). */
+export function zetaPartial(sigma: number, t: number, N: number): { re: number; im: number } {
+  let re = 0, im = 0;
+  for (let n = 1; n <= N; n++) { const L = Math.log(n), a = Math.exp(-sigma * L); re += a * Math.cos(t * L); im -= a * Math.sin(t * L); }
+  return { re, im };
+}

@@ -5,6 +5,8 @@ import type { MathNode } from './content';
 export interface Intu { idea: string; why?: string; analogy?: string }
 
 export const EXTRA_REFS: Record<string, { short: string; full: string; url?: string }> = {
+  Rie: { short: 'Riemann 1859', full: 'B. Riemann, Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse, Monatsberichte der Berliner Akademie (1859).' },
+  PT: { short: 'Platt–Trudgian 2021', full: 'D. Platt, T. Trudgian, The Riemann hypothesis is true up to 3·10¹², Bull. London Math. Soc. 53 (2021).', url: 'https://arxiv.org/abs/2004.09765' },
   Cheb: { short: 'Chebyshev 1852', full: 'P. L. Chebyshev (Tchebichef), Mémoire sur les nombres premiers, J. Math. Pures Appl. 17 (1852).' },
   ErB: { short: 'Erdős 1932', full: 'P. Erdős, Beweis eines Satzes von Tschebyschef, Acta Litt. Sci. Szeged 5 (1932).' },
   Kob: { short: 'Koblitz', full: 'N. Koblitz, p-adic Numbers, p-adic Analysis, and Zeta-Functions, 2nd ed., GTM 58, Springer 1984.', url: 'https://doi.org/10.1007/978-1-4612-1112-9' },
@@ -185,7 +187,7 @@ export const PREREQS: Record<string, string[]> = {
   'bg-valuation': ['ba-prime', 'ba-log'], 'bg-finite-fields': ['ba-mod', 'ba-field'], 'bg-tensor': ['ba-rank', 'ba-kron'], 'bg-snf': ['ba-basischange'],
   'bg-convex': ['ba-convexity', 'ba-average', 'ba-dot'], 'bg-zeta-primes': ['ba-series', 'ba-analytic', 'ba-complex'], 'bg-functions-curve': ['ba-poly'],
   'bg-softmax': ['ba-log'], 'bg-entropy': ['ba-log', 'ba-asym'], 'def-params': ['ba-digits', 'ba-asym'], 'thm-contra': ['ba-contradiction'], 'ex-61': ['ba-poly'],
-  'def-dedekind': ['bg-zeta-primes', 'bg-numberfields'], 'eq-explicit': ['bg-zeta-primes', 'ba-complex'],
+  'def-dedekind': ['ba-zeta', 'ba-functional', 'bg-zeta-primes', 'bg-numberfields'], 'eq-explicit': ['ba-psi', 'ba-perron', 'bg-zeta-primes', 'ba-complex'],
   'eq-cheb': ['ba-chebyshev', 'bg-valuation', 'bg-auxpoly'], 'demo-ledger': ['bg-product-formula'],
   'def-bomb-setup': ['bg-finite-fields', 'bg-functions-curve', 'ba-curve'], 'thm-bomb-vanish': ['bg-finite-fields', 'bg-auxpoly'], 'eq-bomb': ['bg-functions-curve'],
   'con-rank': ['ba-rank', 'bg-tensor', 'ba-info'], 'con-placed': ['bg-restriction'], 'def-meanwidth': ['bg-convex'], 'def-H': ['bg-softmax', 'bg-restriction', 'ba-kron'],

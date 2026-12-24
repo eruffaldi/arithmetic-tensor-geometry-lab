@@ -25,12 +25,12 @@ export const EASY: MathNode[] = [
     body: String.raw`<p><b>Step 1: sum = product.</b> Every integer is a product of primes in exactly one way. Therefore, multiplying out
 $$\begin{gathered}\bigl(1+\tfrac1{2^s}+\tfrac1{4^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{3^s}+\tfrac1{9^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{5^s}+\cdots\bigr)\times\cdots\end{gathered}$$
 each integer appears once. For example $\frac1{12^s}$ comes from $\frac1{4^s}\cdot\frac1{3^s}$, and from nowhere else. The result is $\zeta(s)$ (for $\Re s>1$).</p>
-<p><b>Step 2: the books appear.</b> A logarithm turns the product into a sum; taking the derivative brings down a factor $\log p$:
+<p><b>Step 2: the books appear.</b> The logarithm turns the product into a sum, but there is no $\log p$ in it yet. It appears with the derivative: deriving $p^{-s}$ with respect to $s$ brings down $-\log p$. The result is
 $$-\frac{\zeta'(s)}{\zeta(s)}=\sum_n\frac{\Lambda(n)}{n^s}.$$
 Here $\Lambda(n)=\log p$ if $n$ is a power of a prime $p$, and $0$ otherwise. That $\log p$ is <b>the same thickness as the books on the shelf</b>.</p>
-<p><b>Step 3: lay the books in a row.</b> $\psi(x)=\sum_{n\le x}\Lambda(n)$ is the total thickness up to $x$. Up to 10: the numbers $2,4,8$ give three times $\log2$; $3,9$ give twice $\log3$; then $\log5$ and $\log7$. Total $\log(8\cdot9\cdot5\cdot7)=\log2520\approx7.83$. For large $x$, $\psi(x)\approx x$.</p>
+<p><b>Step 3: lay the books in a row.</b> $\psi(x)=\sum_{n\le x}\Lambda(n)$ is the total thickness up to $x$: Chebyshev’s function (<a class="lk" data-go="ba-psi">definition</a>). Up to 10: the numbers $2,4,8$ give three times $\log2$; $3,9$ give twice $\log3$; then $\log5$ and $\log7$. Total $\log(8\cdot9\cdot5\cdot7)=\log2520\approx7.83$. For large $x$, $\psi(x)\approx x$.</p>
 <p><b>Step 4: why the zeros matter.</b> In $\zeta'/\zeta$ we divide by $\zeta$: wherever $\zeta$ is zero, the fraction blows up. Those points decide the error in $\psi(x)\approx x$: each zero $\rho$ contributes a term $x^\rho/\rho$, and nothing else of that size does.</p>
-<p><b>One caveat.</b> The zeros we care about have $0<\Re s<1$, where the sum above does not converge. There $\zeta$ is defined by its unique analytic continuation (see Basics).</p>`,
+<p><b>One caveat.</b> The zeros we care about have $0<\Re s<1$, where the sum above does not converge. How ζ gets there is the next card.</p>`,
     py: PYH + String.raw`# books up to 10: psi(10) = log(lcm(1..10))
 print(math.log(2520), math.log(sp.ilcm(*range(1, 11))))
 # -zeta'/zeta(2) against the sum of Lambda(n)/n^2
@@ -41,8 +41,37 @@ for p in sp.primerange(2, 200000):
 import mpmath as mp
 print(lam, -mp.zeta(s, derivative=1)/mp.zeta(s))` },
 
+  { id: 'e-riemann', ch: 'ce', kind: 'concept', title: 'Bridge · From Euler to Riemann: where the zeros live', sec: '§2.1, §3.2 (retold)', demo: 'zetaLine',
+    deps: ['e-zeta', 'def-dedekind', 'eq-explicit'], cites: [{ r: 'Rie' }, { r: 'PT' }],
+    idea: 'Euler’s sum works only for s larger than 1, but the zeros are between 0 and 1. Riemann extended the same function to complex numbers; there we can see the zeros, and from them rebuild ψ.',
+    why: 'The whole proof is about zeros that sit where the starting formula does not work. Without this passage the zeros seem to come from nowhere.',
+    analogy: 'A road map that stops at the border: the territory goes on, you need another map of the same country.',
+    body: String.raw`<p><b>Euler’s ζ and Riemann’s ζ are the same function.</b> Euler (1737) used it for real $s$. Riemann (1859) let $s$ be a <b>complex</b> number, $s=\sigma+it$, and extended it to the whole plane except the point $s=1$. When people say “the Riemann function”, they mean this extended ζ.</p>
+<p><b>The problem.</b> The sum $1+\frac1{2^s}+\frac1{3^s}+\cdots$ gives a number only for $\sigma>1$. There ζ is <b>never zero</b>. All the zeros we care about are in the strip $0\lt\sigma\lt1$, exactly where the sum fails.</p>
+<p><b>The way in: alternate the signs.</b> Take away twice the even terms:
+$$1-\tfrac1{2^s}+\tfrac1{3^s}-\tfrac1{4^s}+\cdots=\Bigl(1-\tfrac2{2^s}\Bigr)\zeta(s) .$$
+The left side converges for every $\sigma>0$. So we can divide and <b>obtain ζ inside the strip</b>:
+$$\zeta(s)=\frac{1-\frac1{2^s}+\frac1{3^s}-\cdots}{1-2^{1-s}} .$$
+Where the old sum works the two agree; and an extension of this kind can only be made in one way (<a class="lk" data-go="ba-analytic">analytic continuation</a>).</p>
+<p><b>An example.</b> At $s=\frac12$ the plain sum $1+\frac1{\sqrt2}+\frac1{\sqrt3}+\cdots$ grows without limit. The alternating one gives $0.6049$; dividing by $1-\sqrt2=-0.4142$ we get $\zeta(\tfrac12)=-1.4604$.</p>
+<p><b>Where the zeros are.</b></p>
+<ul><li><b>Trivial ones:</b> $-2,-4,-6,\dots$ They are known and harmless.</li>
+<li><b>The others:</b> all in the strip. <b>No formula lists them</b>: they are found by computing. The first is $\frac12+14.1347\,i$, then $\frac12+21.022\,i$, $\frac12+25.011\,i$. More than ten thousand billion have been checked, all on the line $\frac12$. Checking is not proving.</li></ul>
+<p><b>The mirror.</b> Riemann also found a symmetry between $s$ and $1-s$ (<a class="lk" data-go="ba-functional">functional equation</a>). So if $\beta+i\gamma$ is a zero, there is one at $1-\beta+i\gamma$ too, at the same height on the other side of $\frac12$. A zero below $\frac12$ always has a twin above it: ruling out those above is enough.</p>
+<p><b>From ζ back to ψ: the switch.</b> $-\zeta'/\zeta$ contains the books of <b>all</b> primes; $\psi(x)$ wants only those up to $x$. An integral found by Perron acts as a switch: it is worth $1$ for the terms with $n\lt x$ and $0$ for those with $n>x$ (<a class="lk" data-go="ba-perron">Perron’s formula</a>). Computing it, only the points where $-\zeta'/\zeta$ blows up matter:</p>
+<ul><li>at $s=1$, where ζ is infinite: it gives $x$;</li><li>at every zero $\rho$: it gives the wave $-x^\rho/\rho$.</li></ul>
+<p>Hence $\psi(x)=x-\sum_\rho x^\rho/\rho+\text{(small)}$: main term minus the waves. The next step looks at one of these waves.</p>
+<p><b>In the demo.</b> The curve is the size of ζ along a vertical line. With $\sigma=0.5$ it touches zero at $14.13$, $21.02$, $25.01$… Move $\sigma$ away: it no longer touches it.</p>`,
+    py: PYH + String.raw`import mpmath as mp
+eta = lambda s: mp.nsum(lambda n: (-1)**(int(n)-1)/mp.mpf(n)**s, [1, mp.inf])
+print('alternating sum at 1/2:', eta(0.5), ' -> zeta(1/2) =', eta(0.5)/(1-mp.mpf(2)**0.5), mp.zeta(0.5))
+print('first zeros:', [mp.nstr(mp.zetazero(k), 8) for k in (1, 2, 3)])
+print('trivial zeros:', [mp.zeta(-2*k) for k in (1, 2, 3)])
+xi = lambda s: mp.pi**(-s/2)*mp.gamma(s/2)*mp.zeta(s)
+print('mirror:', mp.chop(xi(0.3+5j) - xi(0.7-5j)))` },
+
   { id: 'q1-zero-primes', ch: 'ce', kind: 'concept', title: '3 · Key question: why would a bad zero give too many primes?', sec: '§3.2, §6.2 (retold)', demo: 'psi',
-    deps: ['e-zeta', 'eq-explicit', 'eq-excess'],
+    deps: ['e-zeta', 'e-riemann', 'eq-explicit', 'eq-excess'],
     idea: String.raw`Prime counts are “main term + waves”, one wave per zero. A zero with real part $\beta$ makes a wave whose height grows like $x^\beta$. If $\beta>\frac12$ that wave eventually rises above the normal $\sqrt x$ noise; by looking in the right windows we catch it while it pushes the count <b>up</b>.`,
     why: 'This is the only place where the hypothetical zero enters the proof. Everything after it turns this small surplus into a contradiction.',
     analogy: 'Many notes played together, one of which gets louder faster than all the others: far enough along, it is the one you hear. What counts is how its volume grows, not whether it is high or low.',
@@ -121,7 +150,7 @@ print(sum(e*math.log(p) for p, e in sp.factorint(n).items()), math.log(n))` },
     body: String.raw`<p><b>Lower limit on $m$.</b> Each tag carries a relative surplus $X^{\beta-1}$; $m$ of them give $m\,X^{\beta-1}$, which must beat a small threshold $m^\xi$. So $m$ must be at least about $X^{1-\beta}$.</p>
 <p><b>Upper limit on $m$: the angular budget.</b> This is <b>not the length of the shelf</b>. To collect $m$ tags, each of the $m$ factors may carry only about $\frac1m$ of the “momentum”; a source working at such a low frequency weighs about $m$. With $m$ factors: about $m\cdot m=m^2$ per output. That total must stay below $X$, so $m$ is at most about $X^{1/2}$.</p>
 <p><b>Example.</b> $X=10^{12}$. If $\beta=0.7$, $m$ must lie between $10^{3.6}\approx4000$ and $10^6$: plenty of room. If $\beta=0.5$, it must be above $10^6$ and below $10^6$: no room.</p>
-<p><b>Why that settles everything.</b> Zeros come in mirror pairs $\beta$ and $1-\beta$. Excluding every zero with $\beta>\frac12$ also excludes those with $\beta<\frac12$: all of them lie on $\Re s=\frac12$.</p>
+<p><b>Why that settles everything.</b> Zeros come in mirror pairs $\beta$ and $1-\beta$, by Riemann’s <a class="lk" data-go="ba-functional">functional equation</a>. Excluding every zero with $\beta>\frac12$ also excludes those with $\beta<\frac12$: all of them lie on $\Re s=\frac12$.</p>
 <p><b>Same pattern in the model proof.</b> In Bombieri’s argument for curves, multiplicity $r$ comes with $r\cdot r=Q$, and the error in the count is about $\sqrt Q$. Eto stresses that this is an analogy of type: it does not show that every method must pay a quadratic cost.</p>` },
 
   { id: 'q2-why-tensors', ch: 'ce', kind: 'concept', title: '7 · Key question: why tensors? The table and its rank', sec: '§4.1–4.2 (retold)',
@@ -199,12 +228,32 @@ export const EASY_IT: Record<string, { t: string; i: string; w: string; a: strin
     b: String.raw`<p><b>Passo 1: somma = prodotto.</b> Ogni intero è un prodotto di primi in un solo modo. Quindi, svolgendo
 $$\begin{gathered}\bigl(1+\tfrac1{2^s}+\tfrac1{4^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{3^s}+\tfrac1{9^s}+\cdots\bigr)\\ \times\bigl(1+\tfrac1{5^s}+\cdots\bigr)\times\cdots\end{gathered}$$
 ogni intero compare una volta sola. Per esempio $\frac1{12^s}$ viene da $\frac1{4^s}\cdot\frac1{3^s}$, e da nessun’altra parte. Il risultato è $\zeta(s)$ (per $\Re s>1$).</p>
-<p><b>Passo 2: compaiono i libri.</b> Il logaritmo trasforma il prodotto in somma; la derivata fa scendere un fattore $\log p$:
+<p><b>Passo 2: compaiono i libri.</b> Il logaritmo trasforma il prodotto in somma, ma lì dentro non c’è ancora nessun $\log p$. Compare con la derivata: derivando $p^{-s}$ rispetto a $s$ scende un $-\log p$. Il risultato è
 $$-\frac{\zeta'(s)}{\zeta(s)}=\sum_n\frac{\Lambda(n)}{n^s}.$$
 Qui $\Lambda(n)=\log p$ se $n$ è potenza di un primo $p$, e $0$ altrimenti. Quel $\log p$ è <b>lo stesso spessore dei libri sullo scaffale</b>.</p>
-<p><b>Passo 3: i libri in fila.</b> $\psi(x)=\sum_{n\le x}\Lambda(n)$ è lo spessore totale fino a $x$. Fino a 10: i numeri $2,4,8$ danno tre volte $\log2$; $3,9$ danno due volte $\log3$; poi $\log5$ e $\log7$. Totale $\log(8\cdot9\cdot5\cdot7)=\log2520\approx7.83$. Per $x$ grande, $\psi(x)\approx x$.</p>
+<p><b>Passo 3: i libri in fila.</b> $\psi(x)=\sum_{n\le x}\Lambda(n)$ è lo spessore totale fino a $x$: la funzione di Chebyshev (<a class="lk" data-go="ba-psi">definizione</a>). Fino a 10: i numeri $2,4,8$ danno tre volte $\log2$; $3,9$ danno due volte $\log3$; poi $\log5$ e $\log7$. Totale $\log(8\cdot9\cdot5\cdot7)=\log2520\approx7.83$. Per $x$ grande, $\psi(x)\approx x$.</p>
 <p><b>Passo 4: perché contano gli zeri.</b> In $\zeta'/\zeta$ si divide per $\zeta$: dove $\zeta$ vale zero, la frazione esplode. Quei punti decidono l’errore in $\psi(x)\approx x$: ogni zero $\rho$ contribuisce con un termine $x^\rho/\rho$, e nient’altro di quella grandezza lo fa.</p>
-<p><b>Un’avvertenza.</b> Gli zeri che ci interessano hanno $0<\Re s<1$, dove la somma qui sopra non converge. Lì $\zeta$ è definita dal suo unico prolungamento analitico (vedi Basi).</p>` },
+<p><b>Un’avvertenza.</b> Gli zeri che ci interessano hanno $0<\Re s<1$, dove la somma qui sopra non converge. Come ζ ci arriva è la prossima scheda.</p>` },
+  'e-riemann': { t: 'Ponte · Da Eulero a Riemann: dove vivono gli zeri',
+    i: 'La somma di Eulero funziona solo per s maggiore di 1, ma gli zeri stanno tra 0 e 1. Riemann estese la stessa funzione ai numeri complessi: lì gli zeri si vedono, e da loro si ricostruisce ψ.',
+    w: 'Tutta la prova parla di zeri che stanno dove la formula di partenza non funziona. Senza questo passaggio gli zeri sembrano spuntare dal nulla.',
+    a: 'Una mappa stradale che si ferma al confine: il territorio continua, serve un’altra mappa dello stesso paese.',
+    b: String.raw`<p><b>La ζ di Eulero e quella di Riemann sono la stessa funzione.</b> Eulero (1737) la usava con $s$ reale. Riemann (1859) prese $s$ <b>complesso</b>, $s=\sigma+it$, e la estese a tutto il piano tranne il punto $s=1$. Quando si dice “la funzione di Riemann” si intende questa ζ estesa.</p>
+<p><b>Il problema.</b> La somma $1+\frac1{2^s}+\frac1{3^s}+\cdots$ dà un numero solo per $\sigma>1$. Lì ζ <b>non è mai zero</b>. Tutti gli zeri che ci interessano stanno nella striscia $0\lt\sigma\lt1$, proprio dove la somma non funziona.</p>
+<p><b>Come si entra: segni alterni.</b> Si toglie due volte ogni termine pari:
+$$1-\tfrac1{2^s}+\tfrac1{3^s}-\tfrac1{4^s}+\cdots=\Bigl(1-\tfrac2{2^s}\Bigr)\zeta(s) .$$
+Il lato sinistro converge per ogni $\sigma>0$. Quindi si può dividere e <b>ottenere ζ dentro la striscia</b>:
+$$\zeta(s)=\frac{1-\frac1{2^s}+\frac1{3^s}-\cdots}{1-2^{1-s}} .$$
+Dove la vecchia somma funziona le due coincidono; e un’estensione di questo tipo si può fare in un solo modo (<a class="lk" data-go="ba-analytic">prolungamento analitico</a>).</p>
+<p><b>Un esempio.</b> In $s=\frac12$ la somma semplice $1+\frac1{\sqrt2}+\frac1{\sqrt3}+\cdots$ cresce senza limite. Quella alterna dà $0.6049$; dividendo per $1-\sqrt2=-0.4142$ si ottiene $\zeta(\tfrac12)=-1.4604$.</p>
+<p><b>Dove stanno gli zeri.</b></p>
+<ul><li><b>Quelli banali:</b> $-2,-4,-6,\dots$ Si conoscono e non danno fastidio.</li>
+<li><b>Gli altri:</b> tutti nella striscia. <b>Nessuna formula li elenca</b>: si trovano calcolando. Il primo è $\frac12+14.1347\,i$, poi $\frac12+21.022\,i$, $\frac12+25.011\,i$. Ne sono stati controllati più di diecimila miliardi, tutti sulla retta $\frac12$. Controllare non è dimostrare.</li></ul>
+<p><b>Lo specchio.</b> Riemann trovò anche una simmetria tra $s$ e $1-s$ (<a class="lk" data-go="ba-functional">equazione funzionale</a>). Quindi se $\beta+i\gamma$ è uno zero, ce n’è uno anche in $1-\beta+i\gamma$, alla stessa altezza dall’altra parte di $\frac12$. Uno zero sotto $\frac12$ ha sempre un gemello sopra: basta escludere quelli sopra.</p>
+<p><b>Da ζ si torna a ψ: l’interruttore.</b> $-\zeta'/\zeta$ contiene i libri di <b>tutti</b> i primi; $\psi(x)$ vuole solo quelli fino a $x$. Un integrale trovato da Perron fa da interruttore: vale $1$ per i termini con $n\lt x$ e $0$ per quelli con $n>x$ (<a class="lk" data-go="ba-perron">formula di Perron</a>). Nel calcolarlo contano solo i punti dove $-\zeta'/\zeta$ esplode:</p>
+<ul><li>in $s=1$, dove ζ è infinita: dà $x$;</li><li>in ogni zero $\rho$: dà l’onda $-x^\rho/\rho$.</li></ul>
+<p>Quindi $\psi(x)=x-\sum_\rho x^\rho/\rho+\text{(piccolo)}$: termine principale meno le onde. Il prossimo passo ne guarda una.</p>
+<p><b>Nella demo.</b> La curva è la grandezza di ζ lungo una retta verticale. Con $\sigma=0.5$ tocca lo zero a $14.13$, $21.02$, $25.01$… Sposta $\sigma$: non lo tocca più.</p>` },
   'q1-zero-primes': { t: '3 · Domanda chiave: perché uno zero cattivo darebbe troppi primi?',
     i: String.raw`I conteggi dei primi sono “termine principale + onde”, un’onda per ogni zero. Uno zero con parte reale $\beta$ produce un’onda la cui altezza cresce come $x^\beta$. Se $\beta>\frac12$ quell’onda prima o poi supera il normale rumore $\sqrt x$; guardando nelle finestre giuste la si coglie mentre spinge il conteggio <b>verso l’alto</b>.`,
     w: 'È l’unico punto in cui lo zero ipotetico entra nella prova. Tutto il resto trasforma questo piccolo surplus in una contraddizione.',
@@ -265,7 +314,7 @@ cioè esattamente lo scaffale del passo 1. L’oggetto del paper è lo stesso sc
     b: String.raw`<p><b>Limite inferiore per $m$.</b> Ogni tag porta un surplus relativo $X^{\beta-1}$; $m$ tag danno $m\,X^{\beta-1}$, che deve battere una piccola soglia $m^\xi$. Quindi $m$ deve essere almeno circa $X^{1-\beta}$.</p>
 <p><b>Limite superiore per $m$: il budget angolare.</b> <b>Non è la lunghezza dello scaffale.</b> Per raccogliere $m$ tag, ognuno degli $m$ fattori può portare solo circa $\frac1m$ del “momento”; una sorgente che lavora a frequenza così bassa pesa circa $m$. Con $m$ fattori: circa $m\cdot m=m^2$ per uscita. Quel totale deve restare sotto $X$, quindi $m$ è al massimo circa $X^{1/2}$.</p>
 <p><b>Esempio.</b> $X=10^{12}$. Se $\beta=0.7$, $m$ deve stare tra $10^{3.6}\approx4000$ e $10^6$: c’è molto spazio. Se $\beta=0.5$, deve stare sopra $10^6$ e sotto $10^6$: non c’è spazio.</p>
-<p><b>Perché questo chiude la questione.</b> Gli zeri vengono a coppie speculari $\beta$ e $1-\beta$. Escludere ogni zero con $\beta>\frac12$ esclude anche quelli con $\beta<\frac12$: stanno tutti su $\Re s=\frac12$.</p>
+<p><b>Perché questo chiude la questione.</b> Gli zeri vengono a coppie speculari $\beta$ e $1-\beta$, per l’<a class="lk" data-go="ba-functional">equazione funzionale</a> di Riemann. Escludere ogni zero con $\beta>\frac12$ esclude anche quelli con $\beta<\frac12$: stanno tutti su $\Re s=\frac12$.</p>
 <p><b>Stesso schema nella prova modello.</b> Nell’argomento di Bombieri per le curve, la molteplicità $r$ viene con $r\cdot r=Q$, e l’errore nel conteggio è circa $\sqrt Q$. Eto sottolinea che è un’analogia di tipo: non dimostra che ogni metodo debba pagare un costo quadratico.</p>` },
   'q2-why-tensors': { t: '7 · Domanda chiave: perché i tensori? La tabella e il suo rango',
     i: 'Qui un tensore è una tabella di zeri e uni che dice “questo va con quello”. Il suo rango conta quante cose diverse la tabella sa distinguere. Serve perché i conti del passo 5 non valgono niente se l’oggetto è vuoto: il rango misura quanto è lontano dall’essere vuoto.',
@@ -312,8 +361,8 @@ E il numero di cifre extra, $A=\lfloor\sqrt{\log m}\rfloor$, cresce senza limite
 };
 
 export const EASY_CH = {
-  en: { id: 'ce', title: 'Easy part · one thread in nine steps', goal: 'Read the nine steps in order: goal, ζ, bad zero, why repeating fails, break-even, ½, the table and its rank, positions, the squeeze.',
+  en: { id: 'ce', title: 'Easy part · one thread in nine steps', goal: 'Read the nine steps in order: goal, ζ, bad zero, why repeating fails, break-even, ½, the table and its rank, positions, the squeeze. Two bridge cards join the pieces: from Euler to Riemann, and from the shelf to the paper.',
     story: 'This is research-level mathematics: checking the proof line by line needs years of background, and its central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture, and these nine steps are that architecture. Each step uses only the ones before it. The full version starts from here and adds the details, chapter by chapter.' },
-  it: { t: 'Parte facile · un filo in nove passi', g: 'Leggere i nove passi in ordine: obiettivo, ζ, zero cattivo, perché ripetere non basta, pareggio, ½, la tabella e il rango, posizioni, la doppia stretta.',
+  it: { t: 'Parte facile · un filo in nove passi', g: 'Leggere i nove passi in ordine: obiettivo, ζ, zero cattivo, perché ripetere non basta, pareggio, ½, la tabella e il rango, posizioni, la doppia stretta. Due schede ponte uniscono i pezzi: da Eulero a Riemann, e dallo scaffale al paper.',
     s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede anni di preparazione, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura, e questi nove passi sono quell’architettura. Ogni passo usa solo i precedenti. La versione completa parte da qui e aggiunge i dettagli, capitolo per capitolo.' },
 };

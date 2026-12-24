@@ -639,4 +639,29 @@ const breakeven: Demo = (host, tex) => {
 
 const shelf = mkShelf([0, 1]), shelfPower = mkShelf([2]), shelfHalf = mkShelf([3]);
 
-export const DEMOS: Record<string, Demo> = { shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
+// |ζ(σ+it)| along a vertical line, computed from the alternating series; next to it, what the plain partial sum does.
+const zetaLine: Demo = (host, tex) => {
+  const IT = getLang() === 'it', T = (en: string, it: string) => (IT ? it : en);
+  const st = { sigma: 0.5, t: 14.1347 };
+  const c = controls(host);
+  slider(c, T('σ (vertical line)', 'σ (retta verticale)'), 0.1, 1.5, 0.05, st.sigma, (v) => { st.sigma = v; draw(); });
+  const ts = slider(c, T('height t', 'altezza t'), 0, 50, 0.01, st.t, (v) => { st.t = v; draw(); });
+  const go = h('button', { class: 'btn' }, T('next zero ↑', 'prossimo zero ↑')); c.append(go);
+  go.onclick = () => { const z = M.FIRST_ZEROS.find((g) => g > st.t + 0.01) ?? M.FIRST_ZEROS[0]; ts.value = String(z); ts.dispatchEvent(new Event('input')); };
+  const pl = plotBox(host, 240), ro = readout(host);
+  function draw() {
+    const x: number[] = [], y: number[] = [];
+    for (let i = 0; i <= 1000; i++) { const t = i / 20; if (t < 1 && st.sigma > 0.8) continue; const z = M.zeta(st.sigma, t); x.push(t); y.push(Math.hypot(z.re, z.im)); }
+    const near = M.FIRST_ZEROS.find((g) => Math.abs(g - st.t) < 0.006), t = near ?? st.t;
+    const z = M.zeta(st.sigma, t), a = Math.hypot(z.re, z.im);
+    pl.set([{ name: '|ζ(σ+it)|', x, y, slot: 1 }, { name: T('you are here', 'sei qui'), x: [t], y: [a], slot: 2, kind: 'dot' }], { xLabel: T('height t', 'altezza t'), yLabel: '|ζ|' });
+    const P = [100, 10000].map((n) => { const s = M.zetaPartial(st.sigma, t, n); return f3(+Math.hypot(s.re, s.im).toFixed(3)); });
+    const zero = a < 1e-3, on = Math.abs(st.sigma - 0.5) < 1e-9;
+    ro.innerHTML = `$|\\zeta(${f3(st.sigma)}+${f3(+t.toFixed(2))}i)|=${f3(+a.toFixed(4))}$. ` + (zero ? `<span class="ok">${T('This is a zero.', 'Questo è uno zero.')}</span>` : on ? T('Look for the points where the curve touches the bottom.', 'Cerca i punti in cui la curva tocca il fondo.') : T('Off the line ½ the curve does not touch zero in this range.', 'Fuori dalla retta ½, in questo intervallo la curva non tocca lo zero.')) +
+      `<br>${T('Euler’s plain sum stopped at 100 and at 10,000 terms', 'La somma semplice di Eulero fermata a 100 e a 10.000 termini')}: $${P[0]}$, $${P[1]}$. ` + (st.sigma > 1 ? T('Here it settles: we are to the right of 1.', 'Qui si stabilizza: siamo a destra di 1.') : T('It does not settle: here the extension is needed.', 'Non si stabilizza: qui serve l’estensione.'));
+    tex(ro);
+  }
+  draw();
+};
+
+export const DEMOS: Record<string, Demo> = { zetaLine, shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };

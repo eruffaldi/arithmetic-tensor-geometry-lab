@@ -7,6 +7,7 @@ export const RELEASES: Release[] = [
   { v: '1.3.0', date: '2026-12-22', cards: 126, links: 265, demos: 20, checks: 34, tests: 45, en: 'Review of the mathematics; the Easy part becomes one thread in nine steps.', it: 'Revisione della matematica; la parte facile diventa un filo unico in nove passi.' },
   { v: '1.4.0', date: '2026-12-23', cards: 126, links: 265, demos: 20, checks: 34, tests: 47, en: 'Brief and full reading paths; Basics and Toolkit become a side dictionary.', it: 'Versione breve e versione completa; Basi e Strumenti diventano un dizionario a lato.' },
   { v: '1.5.0', date: '2026-12-24', cards: 128, links: 273, demos: 20, checks: 36, tests: 49, en: 'Bridge from the toy shelf to the paper’s object, note on Chebyshev, version history.', it: 'Ponte dallo scaffale giocattolo all’oggetto del paper, nota su Chebyshev, storia delle versioni.' },
+  { v: '1.6.0', date: '2026-12-24', cards: 133, links: 290, demos: 21, checks: 38, tests: 50, en: 'From Euler to Riemann: how ζ enters the strip, the zeros, the mirror, Perron’s switch; four new dictionary entries.', it: 'Da Eulero a Riemann: come ζ entra nella striscia, gli zeri, lo specchio, l’interruttore di Perron; quattro voci nuove nel dizionario.' },
 ];
 export const CURRENT = RELEASES[RELEASES.length - 1];
 export const shortDate = (iso: string, lang: string) => new Date(iso + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
