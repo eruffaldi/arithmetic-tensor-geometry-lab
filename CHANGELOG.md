@@ -4,6 +4,7 @@ The version is shown in the app (contents panel and first page). Sizes were meas
 
 | Version | Date | Cards | Links | Demos | Python checks | Tests |
 |---|---|---|---|---|---|---|
+| 1.9.0 | 2026-12-24 | 141 | 312 | 23 | 42 | 54 |
 | 1.8.0 | 2026-12-24 | 140 | 307 | 22 | 41 | 53 |
 | 1.7.0 | 2026-12-24 | 139 | 307 | 22 | 41 | 52 |
 | 1.6.0 | 2026-12-24 | 133 | 290 | 21 | 38 | 50 |
@@ -13,6 +14,10 @@ The version is shown in the app (contents panel and first page). Sizes were meas
 | 1.2.0 | 2026-12-18 | 120 | 238 | 17 | 32 | 41 |
 | 1.1.0 | 2026-12-17 | 119 | 234 | 16 | 32 | 40 |
 | 1.0.0 | 2026-12-16 | 77 | 137 | 15 | 17 | 33 |
+
+## 1.9.0 (2026-12-24)
+
+e(T) as a card game: the surprise when you turn the card, with a playable demo.
 
 ## 1.8.0 (2026-12-24)
 

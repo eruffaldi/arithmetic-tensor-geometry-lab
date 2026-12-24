@@ -688,4 +688,39 @@ const chars: Demo = (host, tex) => {
   sync(); draw();
 };
 
-export const DEMOS: Record<string, Demo> = { chars, zetaLine, shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
+// The card game behind e(T): notes, a hint that is paid for, then the card is turned (Example 4.1 with m = 1, q = 5).
+const surprise: Demo = (host, tex) => {
+  const IT = getLang() === 'it', T = (en: string, it: string) => (IT ? it : en), q = 5;
+  const st = { mode: 2, v: 3, b: 4, turned: false };
+  const tabs = h('div', { class: 'controls shelf-tabs' }), pic = h('div', { class: 'svgbox shelfbox' }), ctl = controls(host);
+  host.prepend(tabs); host.append(pic); const ro = readout(host);
+  const turn = h('button', { class: 'btn on' }), deal = h('button', { class: 'btn' }, T('New card', 'Nuova carta')); ctl.append(turn, deal);
+  turn.onclick = () => { st.turned = !st.turned; draw(); };
+  deal.onclick = () => { st.v = Math.floor(Math.random() * q); st.b = Math.floor(Math.random() * q); st.turned = false; draw(); };
+  const names = [T('Already face up', 'Già scoperta'), T('Honest hint', 'Indizio sincero'), T('Scrambled hint', 'Indizio mescolato')];
+  let W = 340;
+  function draw() {
+    W = Math.max(280, Math.min(560, Math.round(pic.clientWidth || host.clientWidth || 340)));
+    tabs.innerHTML = names.map((n, i) => `<button class="btn ${i === st.mode ? 'on' : ''}">${n}</button>`).join('');
+    tabs.querySelectorAll('button').forEach((e, i) => ((e as HTMLElement).onclick = () => { st.mode = i; st.turned = false; draw(); }));
+    turn.textContent = st.turned ? T('Cover it again', 'Ricopri') : T('Turn the card', 'Gira la carta');
+    const S = M.surpriseGame(q, st.mode as 0 | 1 | 2), hint = (st.v - st.b + q) % q, open = st.turned || st.mode === 0;
+    const poss = (d: number) => (open || st.mode === 1 ? d === st.v : true);
+    const cw = Math.min(52, (W - 32 - 4 * 8) / 5), x0 = (W - (5 * cw + 32)) / 2;
+    const cards = Array.from({ length: q }, (_, d) => `<g opacity="${poss(d) ? 1 : 0.18}"><rect x="${x0 + d * (cw + 8)}" y="112" width="${cw}" height="46" rx="6" class="${poss(d) ? 'gmain' : 'gslack'}"/><text x="${x0 + d * (cw + 8) + cw / 2}" y="142" text-anchor="middle" class="num">${d}</text></g>`).join('');
+    const say = st.mode === 0 ? T('no hint needed', 'nessun indizio') : st.mode === 1 ? T(`hint: “it is ${st.v}”`, `indizio: “è ${st.v}”`) : T(`hint: “card minus secret = ${hint}”`, `indizio: “carta meno segreto = ${hint}”`);
+    const unit = (W - 32) / 3, L = Math.log(q), bar = (x: number, w: number, c: string, t: string) => (w > 0 ? `<rect x="${x}" y="196" width="${w - 2}" height="24" class="${c}"/><text x="${x + w / 2 - 1}" y="212" text-anchor="middle" class="seg">${t}</text>` : '');
+    const b0 = (S.before / L) * unit, b1 = (S.paid / L) * unit, b2 = st.turned ? (S.surprise / L) * unit : 0;
+    pic.innerHTML = `<svg viewBox="0 0 ${W} 232" width="100%"><rect x="${W / 2 - 26}" y="8" width="52" height="68" rx="7" class="${open ? 'gwood' : 'gmain'}"/><text x="${W / 2}" y="52" text-anchor="middle" class="num" style="font-size:26px">${open ? st.v : '?'}</text>
+      <text x="${W / 2}" y="98" text-anchor="middle" class="cap">${say} → ${T('it can still be:', 'può ancora essere:')}</text>${cards}
+      <text x="16" y="186" class="cap">${T('what you can tell apart, in digits', 'cosa sai distinguere, in cifre')}</text>${bar(16, b0, 'gwood', T('before', 'prima'))}${bar(16 + b0, b1, 'gang', T('paid', 'pagato'))}${bar(16 + b0 + b1, b2, 'gsur', T('surprise', 'sorpresa'))}</svg>`;
+    ro.innerHTML = !st.turned ? T('Before turning it: how much do you think you will learn?', 'Prima di girarla: quanto pensi di imparare?')
+      : S.surprise > 0 ? `<span class="ok">${T('Surprise: one whole digit.', 'Sorpresa: una cifra intera.')}</span> ` + T(`You paid for a hint, but it left all five values open (the secret number was ${st.b}). Cases: $5\\to25\\to125$.`, `Hai pagato un indizio, ma lasciava aperti tutti e cinque i valori (il numero segreto era ${st.b}). Casi: $5\\to25\\to125$.`)
+      : `<span class="bad">${T('Surprise: zero.', 'Sorpresa: zero.')}</span> ` + (st.mode === 0 ? T('You already saw it. This is the empty object: it passes every check and is worth nothing.', 'La vedevi già. È l’oggetto vuoto: supera ogni controllo e non vale niente.') : T('You had paid to know it. Cases: $5\\to25\\to25$.', 'Avevi pagato per saperlo. Casi: $5\\to25\\to25$.'));
+    tex(ro);
+  }
+  new ResizeObserver(() => { const w = Math.round(pic.clientWidth); if (w && Math.abs(Math.min(560, w) - W) > 24) draw(); }).observe(pic);
+  draw();
+};
+
+export const DEMOS: Record<string, Demo> = { surprise, chars, zetaLine, shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };

@@ -206,7 +206,7 @@ test('SR-016 t() substitutes variables and switches language', () => {
 
 test('SR-018 the reading path starts with the nine-step thread, each step using only earlier steps', () => {
   assert.equal(CHAPTERS[0].id, 'ce');
-  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'e-riemann', 'q1-zero-primes', 'e-power', 'e-breakeven', 'e-bridge', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-squeeze']);
+  assert.deepEqual(NODES.filter((n) => n.ch === 'ce').map((n) => n.id), ['q0-shelf', 'e-zeta', 'e-riemann', 'q1-zero-primes', 'e-power', 'e-breakeven', 'e-bridge', 'q3-why-half', 'q2-why-tensors', 'e-positions', 'e-surprise', 'e-squeeze']);
   const ce = NODES.filter((n) => n.ch === 'ce').map((n) => n.id);
   for (const id of ce) for (const d of T.byId.get(id)!.deps ?? []) if (ce.includes(d)) assert.ok(ce.indexOf(d) < ce.indexOf(id), `${id} -> ${d}`);
 });
@@ -329,4 +329,11 @@ test('SR-027 the about card names both roles, admits the limits and links to rea
     assert.ok(l === 'en' ? /No mathematician has reviewed/.test(c.body) : /Nessun matematico ha rivisto/.test(c.body));
     for (const m of c.body.matchAll(/data-go="([^"]+)"/g)) assert.ok(T.byId.has(m[1]), m[1]);
   }
+});
+
+test('SR-028 e(T) card game: counts of Example 4.1, surprise only with the scrambled hint, crumbs and directions as quoted', () => {
+  assert.deepEqual([0, 1, 2].map((m) => M.surpriseGame(5, m as 0 | 1 | 2).cases), [[25, 25, 25], [5, 25, 25], [5, 25, 125]]);
+  near(M.surpriseGame(5, 2).surprise, Math.log(5), 1e-12); near(M.surpriseGame(5, 1).paid, M.surpriseGame(5, 2).paid, 1e-12);
+  near(M.apertureDelta(2, 3) / 100, 0.0003, 0.00004);
+  near((Math.atan(2) * 180) / Math.PI, 63, 0.6); near((Math.atan(3) * 180) / Math.PI, 72, 0.6);
 });

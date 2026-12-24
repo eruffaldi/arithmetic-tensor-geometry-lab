@@ -20,5 +20,6 @@ export const DEEPER: Record<string, string[]> = {
   'q3-why-half': ['eq-half', 'def-angular', 'eq-bomb'],
   'q2-why-tensors': ['con-rank', 'ex-41', 'thm-bomb-nonzero'],
   'e-positions': ['con-placed', 'eq-copy', 'ex-44'],
+  'e-surprise': ['ex-41', 'def-excess', 'eq-aperture', 'thm-lower'],
   'e-squeeze': ['map-story', 'ext-ladder', 'thm-upper', 'thm-lower', 'thm-contra'],
 };

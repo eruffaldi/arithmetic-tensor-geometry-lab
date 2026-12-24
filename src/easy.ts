@@ -193,15 +193,48 @@ where $W(S)$ is <b>half the perimeter</b> of the shape spanned by the points. Fo
 <p>The difference, $(1-\frac1{\sqrt2})\log2\approx0.20$, is <b>the information that the two separated bits carry about their sum</b>. It is not a price for computing the sum; it is a quantity that exists only because the bits are in different places.</p>
 <p><b>What the proof does with it.</b> It decides where to put things: a copy is free where it does not matter, and it sticks out exactly in the directions where the proof wants to see new information.</p>` },
 
+  { id: 'e-surprise', ch: 'ce', kind: 'concept', title: 'Bridge · e(T): the surprise when you turn the card', sec: '§4.2, §6.4, §6.8–6.9 (retold)', demo: 'surprise',
+    deps: ['q2-why-tensors', 'e-breakeven', 'e-positions', 'ex-41', 'def-excess'],
+    idea: '$e(T)$ measures a surprise: how much you learn when a card is turned, minus what you already knew, minus what you had paid to know.',
+    why: 'It is the number the whole proof squeezes. Arithmetic says the surprise is almost zero, geometry says it is as large as you like.',
+    analogy: 'A card game with hints for sale. (The game is this lab’s metaphor; the count behind it is Example 4.1 of the paper.)',
+    body: String.raw`<p><b>The game.</b> There is a face-down card with a digit from 0 to 4 (here $q=5$). You have your <b>notes</b>, which say nothing about that card. You may buy a <b>hint</b>. Then the card is <b>turned</b>. The question is one: how much did turning it teach you?</p>
+<p><b>Three hands.</b></p>
+<ul><li><b>Card already face up.</b> You knew it. Turning it teaches nothing: surprise $0$.</li>
+<li><b>Honest hint.</b> The hint says “it is a 3”. You paid for it, and now you know. Turning the card teaches nothing: surprise $0$.</li>
+<li><b>Scrambled hint.</b> The dealer secretly draws a number $b$ and tells you only card minus $b$, modulo 5. It costs the same as the honest one, but the card can still be any of the five. Turning it teaches you <b>a whole digit</b>.</li></ul>
+<p><b>The count.</b> Count how many cases you can tell apart, that is the rank of step 7. Starting from notes that distinguish 5 cases:</p>
+<table class="mt"><tr><th></th><th>notes</th><th>+ hint</th><th>+ card</th><th>surprise</th></tr>
+<tr><td>honest</td><td>5</td><td>25</td><td>25</td><td>$\times1$: none</td></tr>
+<tr><td>scrambled</td><td>5</td><td>25</td><td>125</td><td>$\times5$: one digit</td></tr></table>
+<p>With logarithms, multiplications become sums and we get the definition of the paper (<a class="lk" data-go="def-excess">eq. 9</a>):</p>
+$$e(T)=\underbrace{\text{after}}_{J(T^+)}-\underbrace{\text{before}}_{H(T)}-\underbrace{\text{paid}}_{B_{\rm low}}$$
+<p>divided by the number of cards. The example is in the paper, without the cards (<a class="lk" data-go="ex-41">Example 4.1</a>).</p>
+<p><b>Why buy hints at all?</b> Because in the proof they do a job: they are the remainders modulo $q$ that supply the <b>tags</b> of step 5. They must be there and they must be paid for; that is why their price is subtracted.</p>
+<p><b>Why does surprise matter?</b> It is the proof that the object is <b>not empty</b>. A card already face up passes every divisibility check, like the number $0$, and is worth nothing. Surprise greater than zero means: there is really something here.</p>
+<p><b>The two players of the final step.</b></p>
+<ul><li><b>The cashier (arithmetic).</b> If there is a bad zero, the books already overfill the shelf. There is no room for unpaid surprises: the cashier declares that they are almost zero.</li>
+<li><b>The dealer (geometry).</b> Without knowing anything about zeros, he arranges the table so that every card keeps some surprise. The real cards carry not one hidden digit but $A$ of them. Each is well hidden only from a thin range of directions, between about 63° and 72°, so what is left of its surprise is a crumb: about $0.0003$ of a digit. But $A$ grows without limit, and so does the sum of the crumbs on every single card.</li></ul>
+<p>Same table, same cards: the cashier says “almost nothing”, the dealer “as much as you like”. That is the next step.</p>
+<p><b>Where the metaphor stops.</b> In the paper nobody plays and nothing is random: cases are counted. Rank is replaced by two softer measures, $H$ before and $J$ after, where $J$ sees only remainders modulo $q$. And “hidden from some directions” is the geometry of step 8 (<a class="lk" data-go="eq-aperture">the aperture</a>).</p>`,
+    py: PYH + String.raw`q = 5
+rows = [(u, v, b) for u in range(q) for v in range(q) for b in range(q)]   # notes u, card v, secret number b
+def cases(f): return len({f(*r) for r in rows})
+for name, hint in (('honest', lambda v, b: v), ('scrambled', lambda v, b: (v - b) % q)):
+    before = cases(lambda u, v, b: u); paid = cases(lambda u, v, b: (u, hint(v, b))); after = cases(lambda u, v, b: (u, hint(v, b), v))
+    print(name, before, paid, after, ' surprise in digits:', round(math.log(after / paid, q), 6))
+delta = (3/math.sqrt(10) - 2/math.sqrt(5)) / 2
+print('crumb per hidden digit:', delta/100, ' directions:', math.degrees(math.atan(2)), math.degrees(math.atan(3)))` },
+
   { id: 'e-squeeze', ch: 'ce', kind: 'concept', title: '9 · The squeeze: one number, two incompatible answers', sec: '§6.4–6.11 (retold)', demo: 'roadmap',
-    deps: ['q1-zero-primes', 'q3-why-half', 'e-positions', 'thm-upper', 'thm-lower', 'thm-contra'],
-    idea: String.raw`Everything meets in one number, $e(T)$: the new information per output that nobody has paid for. Arithmetic, using the bad zero, says it is almost zero. Geometry, without ever looking at primes, builds a case where it is large. So the bad zero cannot exist.`,
+    deps: ['q1-zero-primes', 'q3-why-half', 'e-surprise', 'thm-upper', 'thm-lower', 'thm-contra'],
+    idea: String.raw`Everything meets in one number, $e(T)$: the surprise of the turned card, that is the new information per output that nobody has paid for. Arithmetic, using the bad zero, says it is almost zero. Geometry, without ever looking at primes, builds a case where it is large. So the bad zero cannot exist.`,
     why: 'This is the architecture of the whole paper. If you can tell it aloud, you have understood the proof’s plan.',
     analogy: 'Two independent audits of the same account: one says “nothing missing”, the other finds the money. The assumption behind the first audit was false.',
-    body: String.raw`<p><b>What $e(T)$ is.</b> The outputs have $m$ ordinary digits and $A$ extra ones. $e(T)$ measures the information modulo $q$ in the exact outputs, beyond what the table already contained and what has been paid for. It is the “rank grows by a factor $q$” of step 7, measured with the prices of step 8.</p>
-<p><b>From above (uses the bad zero).</b> By step 5 the savings exceed the size of the ordinary digits by $m^\xi$. That surplus leaves no room for the extra digits to carry unpaid information:
+    body: String.raw`<p><b>What $e(T)$ is.</b> The outputs have $m$ ordinary digits and $A$ extra ones. $e(T)$ measures the information modulo $q$ in the exact outputs, beyond what the table already contained and what has been paid for. In the game: each output is a card, and its $A$ extra digits are what is hidden on it.</p>
+<p><b>From above: the cashier (uses the bad zero).</b> By step 5 the savings exceed the size of the ordinary digits by $m^\xi$. That surplus leaves no room for the extra digits to carry unpaid information:
 $$e(T)\le\text{something that tends to }0 .$$</p>
-<p><b>From below (never uses the zero).</b> A construction in the plane keeps the extra digits invisible in a narrow cone of directions; a final copy reveals them there. Each extra digit gains at least a fixed $c_0>0$:
+<p><b>From below: the dealer (never uses the zero).</b> A construction in the plane keeps the extra digits invisible in a narrow cone of directions; a final copy reveals them there. Each extra digit gains at least a fixed $c_0>0$:
 $$e(T)\ge c_0A-\text{(smaller terms)}.$$
 And the number of extra digits, $A=\lfloor\sqrt{\log m}\rfloor$, grows without limit.</p>
 <p><b>Contradiction.</b> A number cannot tend to $0$ and grow without limit. The lower bound is unconditional, so the assumption used in the upper one is false: there is no zero with $\beta>\frac12$.</p>
@@ -345,14 +378,37 @@ dove $W(S)$ è <b>metà del perimetro</b> della figura formata dai punti. Per du
 <ul><li>Bit indipendenti: valore $2\log2$.</li><li>Bit obbligati a essere uguali, così che la somma $w+z$ sia sempre $0$: valore $(1+\frac1{\sqrt2})\log2$.</li></ul>
 <p>La differenza, $(1-\frac1{\sqrt2})\log2\approx0.20$, è <b>l’informazione che i due bit separati portano sulla loro somma</b>. Non è il prezzo per calcolare la somma: è una quantità che esiste solo perché i bit stanno in posti diversi.</p>
 <p><b>Cosa ne fa la prova.</b> Decide dove mettere le cose: una copia è gratis dove non interessa, e sporge esattamente nelle direzioni in cui la prova vuole vedere informazione nuova.</p>` },
+  'e-surprise': { t: 'Ponte · e(T): la sorpresa quando giri la carta',
+    i: '$e(T)$ misura una sorpresa: quanto impari quando una carta viene girata, meno quello che sapevi già, meno quello che avevi pagato per sapere.',
+    w: 'È il numero che tutta la prova stringe. L’aritmetica dice che la sorpresa è quasi zero, la geometria che è grande quanto vuoi.',
+    a: 'Un gioco di carte con indizi in vendita. (Il gioco è una metafora di questo laboratorio; il conto che c’è dietro è l’Esempio 4.1 del paper.)',
+    b: String.raw`<p><b>Il gioco.</b> C’è una carta coperta con una cifra da 0 a 4 (qui $q=5$). Hai i tuoi <b>appunti</b>, che di quella carta non dicono niente. Puoi comprare un <b>indizio</b>. Poi la carta viene <b>girata</b>. La domanda è una sola: quanto ti ha insegnato girarla?</p>
+<p><b>Tre mani.</b></p>
+<ul><li><b>Carta già scoperta.</b> La sapevi. Girarla non insegna niente: sorpresa $0$.</li>
+<li><b>Indizio sincero.</b> L’indizio dice “è un 3”. L’hai pagato, e ora lo sai. Girare la carta non insegna niente: sorpresa $0$.</li>
+<li><b>Indizio mescolato.</b> Il mazziere pesca in segreto un numero $b$ e ti dice solo carta meno $b$, modulo 5. Costa quanto quello sincero, ma la carta può ancora essere una qualsiasi delle cinque. Girarla ti insegna <b>una cifra intera</b>.</li></ul>
+<p><b>Il conto.</b> Conta quanti casi sai distinguere, cioè il rango del passo 7. Partendo da appunti che distinguono 5 casi:</p>
+<table class="mt"><tr><th></th><th>appunti</th><th>+ indizio</th><th>+ carta</th><th>sorpresa</th></tr>
+<tr><td>sincero</td><td>5</td><td>25</td><td>25</td><td>$\times1$: nessuna</td></tr>
+<tr><td>mescolato</td><td>5</td><td>25</td><td>125</td><td>$\times5$: una cifra</td></tr></table>
+<p>Con i logaritmi le moltiplicazioni diventano somme, e si ottiene la definizione del paper (<a class="lk" data-go="def-excess">eq. 9</a>):</p>
+$$e(T)=\underbrace{\text{dopo}}_{J(T^+)}-\underbrace{\text{prima}}_{H(T)}-\underbrace{\text{pagato}}_{B_{\rm low}}$$
+<p>divisa per il numero di carte. L’esempio è nel paper, senza le carte (<a class="lk" data-go="ex-41">Esempio 4.1</a>).</p>
+<p><b>Ma perché comprare indizi?</b> Perché nella prova fanno un lavoro: sono i resti modulo $q$ che forniscono i <b>tag</b> del passo 5. Devono esserci e vanno pagati; per questo il loro prezzo si toglie.</p>
+<p><b>Perché conta la sorpresa?</b> È la prova che l’oggetto <b>non è vuoto</b>. Una carta già scoperta supera ogni controllo di divisibilità, come il numero $0$, e non vale niente. Sorpresa maggiore di zero vuol dire: qui c’è davvero qualcosa.</p>
+<p><b>I due giocatori del passo finale.</b></p>
+<ul><li><b>Il cassiere (aritmetica).</b> Se c’è uno zero cattivo, i libri riempiono già lo scaffale oltre il bordo. Non c’è posto per sorprese non pagate: il cassiere dichiara che sono quasi zero.</li>
+<li><b>Il mazziere (geometria).</b> Senza sapere niente di zeri, dispone il tavolo in modo che ogni carta conservi un po’ di sorpresa. Le carte vere non hanno una sola cifra nascosta, ne hanno $A$. Ognuna è nascosta bene solo a chi guarda da una fascia sottile di direzioni, tra circa 63° e 72°, quindi della sua sorpresa resta una briciola: circa $0.0003$ di cifra. Ma $A$ cresce senza limite, e con lui la somma delle briciole su ogni singola carta.</li></ul>
+<p>Stesso tavolo, stesse carte: il cassiere dice “quasi niente”, il mazziere “quanto ne vuoi”. È il prossimo passo.</p>
+<p><b>Dove la metafora si ferma.</b> Nel paper nessuno gioca e niente è casuale: si contano casi. Al posto del rango ci sono due misure più morbide, $H$ prima e $J$ dopo, e $J$ vede solo i resti modulo $q$. E “nascosta da certe direzioni” è la geometria del passo 8 (<a class="lk" data-go="eq-aperture">l’apertura</a>).</p>` },
   'e-squeeze': { t: '9 · La doppia stretta: un numero, due risposte incompatibili',
-    i: String.raw`Tutto si incontra in un numero, $e(T)$: l’informazione nuova per uscita che nessuno ha pagato. L’aritmetica, usando lo zero cattivo, dice che è quasi zero. La geometria, senza mai guardare i primi, costruisce un caso in cui è grande. Quindi lo zero cattivo non può esistere.`,
+    i: String.raw`Tutto si incontra in un numero, $e(T)$: la sorpresa della carta girata, cioè l’informazione nuova per uscita che nessuno ha pagato. L’aritmetica, usando lo zero cattivo, dice che è quasi zero. La geometria, senza mai guardare i primi, costruisce un caso in cui è grande. Quindi lo zero cattivo non può esistere.`,
     w: 'È l’architettura di tutto il paper. Se sai raccontarla a voce, hai capito il piano della prova.',
     a: 'Due revisioni indipendenti dello stesso conto: una dice “non manca niente”, l’altra trova i soldi. L’ipotesi dietro la prima revisione era falsa.',
-    b: String.raw`<p><b>Che cos’è $e(T)$.</b> Le uscite hanno $m$ cifre ordinarie e $A$ cifre extra. $e(T)$ misura l’informazione modulo $q$ nelle uscite esatte, oltre a quella che la tabella conteneva già e a quella già pagata. È il “rango che cresce di un fattore $q$” del passo 7, misurato con i prezzi del passo 8.</p>
-<p><b>Dall’alto (usa lo zero cattivo).</b> Per il passo 5 i risparmi superano la taglia delle cifre ordinarie di $m^\xi$. Quel surplus non lascia posto a informazione non pagata nelle cifre extra:
+    b: String.raw`<p><b>Che cos’è $e(T)$.</b> Le uscite hanno $m$ cifre ordinarie e $A$ cifre extra. $e(T)$ misura l’informazione modulo $q$ nelle uscite esatte, oltre a quella che la tabella conteneva già e a quella già pagata. Nel gioco: ogni uscita è una carta, e le sue $A$ cifre extra sono quello che c’è nascosto sopra.</p>
+<p><b>Dall’alto: il cassiere (usa lo zero cattivo).</b> Per il passo 5 i risparmi superano la taglia delle cifre ordinarie di $m^\xi$. Quel surplus non lascia posto a informazione non pagata nelle cifre extra:
 $$e(T)\le\text{qualcosa che tende a }0 .$$</p>
-<p><b>Dal basso (non usa mai lo zero).</b> Una costruzione nel piano tiene le cifre extra invisibili in un cono stretto di direzioni; una copia finale le rivela proprio lì. Ogni cifra extra guadagna almeno un $c_0>0$ fisso:
+<p><b>Dal basso: il mazziere (non usa mai lo zero).</b> Una costruzione nel piano tiene le cifre extra invisibili in un cono stretto di direzioni; una copia finale le rivela proprio lì. Ogni cifra extra guadagna almeno un $c_0>0$ fisso:
 $$e(T)\ge c_0A-\text{(termini più piccoli)}.$$
 E il numero di cifre extra, $A=\lfloor\sqrt{\log m}\rfloor$, cresce senza limite.</p>
 <p><b>Contraddizione.</b> Un numero non può tendere a $0$ e insieme crescere senza limite. Il limite dal basso vale sempre, quindi è falsa l’ipotesi usata in quello dall’alto: nessuno zero ha $\beta>\frac12$.</p>
@@ -361,8 +417,8 @@ E il numero di cifre extra, $A=\lfloor\sqrt{\log m}\rfloor$, cresce senza limite
 };
 
 export const EASY_CH = {
-  en: { id: 'ce', title: 'Easy part · one thread in nine steps', goal: 'Read the nine steps in order: goal, ζ, bad zero, why repeating fails, break-even, ½, the table and its rank, positions, the squeeze. Two bridge cards join the pieces: from Euler to Riemann, and from the shelf to the paper.',
+  en: { id: 'ce', title: 'Easy part · one thread in nine steps', goal: 'Read the nine steps in order: goal, ζ, bad zero, why repeating fails, break-even, ½, the table and its rank, positions, the squeeze. Three bridge cards join the pieces: from Euler to Riemann, from the shelf to the paper, and what e(T) is.',
     story: 'This is research-level mathematics: checking the proof line by line needs years of background, and its central theory (arithmetic tensor geometry) is brand new. A realistic goal is to understand its architecture, and these nine steps are that architecture. Each step uses only the ones before it. The full version starts from here and adds the details, chapter by chapter.' },
-  it: { t: 'Parte facile · un filo in nove passi', g: 'Leggere i nove passi in ordine: obiettivo, ζ, zero cattivo, perché ripetere non basta, pareggio, ½, la tabella e il rango, posizioni, la doppia stretta. Due schede ponte uniscono i pezzi: da Eulero a Riemann, e dallo scaffale al paper.',
+  it: { t: 'Parte facile · un filo in nove passi', g: 'Leggere i nove passi in ordine: obiettivo, ζ, zero cattivo, perché ripetere non basta, pareggio, ½, la tabella e il rango, posizioni, la doppia stretta. Tre schede ponte uniscono i pezzi: da Eulero a Riemann, dallo scaffale al paper, e che cos’è e(T).',
     s: 'È matematica di livello ricerca: verificare la prova riga per riga richiede anni di preparazione, e la teoria centrale (la geometria aritmetica dei tensori) è nuova di zecca. Un obiettivo realistico è capirne l’architettura, e questi nove passi sono quell’architettura. Ogni passo usa solo i precedenti. La versione completa parte da qui e aggiunge i dettagli, capitolo per capitolo.' },
 };

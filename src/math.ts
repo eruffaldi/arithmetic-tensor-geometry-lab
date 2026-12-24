@@ -370,3 +370,13 @@ export function psiChi(N: number, j: number, X: number): { re: number; im: numbe
   for (let i = 1; i <= X; i++) { w[i].re += w[i - 1].re; w[i].im += w[i - 1].im; }
   return w;
 }
+
+/** Card game of Example 4.1 (m = 1), by counting cases: 0 = card already known, 1 = honest hint c = v, 2 = scrambled hint c = v − b. Values are logs of case counts. */
+export function surpriseGame(q: number, mode: 0 | 1 | 2) {
+  const A = new Set<string>(), B = new Set<string>(), C = new Set<string>();
+  for (let u = 0; u < q; u++) for (let v = 0; v < q; v++) for (let b = 0; b < q; b++) {
+    const known = mode === 0 ? `${u},${v}` : `${u}`, hint = mode === 0 ? '' : String(mode === 1 ? v : (v - b + q) % q);
+    A.add(known); B.add(known + '|' + hint); C.add(known + '|' + hint + '|' + v);
+  }
+  return { before: Math.log(A.size), paid: Math.log(B.size / A.size), surprise: Math.log(C.size / B.size), cases: [A.size, B.size, C.size] };
+}

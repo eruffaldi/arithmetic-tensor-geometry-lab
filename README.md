@@ -1,6 +1,6 @@
 # ATG Lab — reading the OpenAI ERH proof as a trace graph
 
-**Live page:** https://eruffaldi.github.io/arithmetic-tensor-geometry-lab/ · **Version 1.8.0** (2026-12-24), see [CHANGELOG.md](CHANGELOG.md)
+**Live page:** https://eruffaldi.github.io/arithmetic-tensor-geometry-lab/ · **Version 1.9.0** (2026-12-24), see [CHANGELOG.md](CHANGELOG.md)
 
 > ## Disclaimer — what this is, and why
 >
@@ -18,15 +18,15 @@
 > **Who did what.** I chose the paper, the goal and the traceability model, asked the questions, said where the explanation lost me, and decided what to change and publish. Claude (an AI by Anthropic) read Eto’s paper and wrote the texts, translations, code, demos and checks. No mathematician has reviewed the result. The app has a card that tells the whole story, including two serious mistakes that were found and fixed. Mathematical content is credited to its authors node by node; see *Attributions* below.
 
 ## Features
-- **Easy part first**: one thread in nine steps, each using only the previous ones: the goal and the shelf (Chebyshev’s budget; the bookshelf is this lab’s metaphor, not the paper’s) → where ζ comes from → (bridge card: from Euler to Riemann, where the zeros live) → why a bad zero gives too many primes → why powering fails → Frobenius and the break-even → (bridge card: each piece of the toy shelf traced to the paper’s object) → why ½ (the angular budget m² ≪ X, a constraint separate from size) → the table and its rank → positions in the plane → the two-sided squeeze on e(T).
+- **Easy part first**: one thread in nine steps, each using only the previous ones: the goal and the shelf (Chebyshev’s budget; the bookshelf is this lab’s metaphor, not the paper’s) → where ζ comes from → (bridge card: from Euler to Riemann, where the zeros live) → why a bad zero gives too many primes → why powering fails → Frobenius and the break-even → (bridge card: each piece of the toy shelf traced to the paper’s object) → why ½ (the angular budget m² ≪ X, a constraint separate from size) → the table and its rank → positions in the plane → (bridge card: e(T) as the surprise when a card is turned) → the two-sided squeeze on e(T).
 - **Two reading paths**, chosen at the start: the **brief version** (the nine steps, each ending with “Go deeper” links) and the **full version** (the nine steps, then chapters 0–12: orientation, target, Chebyshev, Bombieri, tensors, H, ATG, upper bound, lower bound, ½, number fields, comparison, Lean). Basics and Toolkit are a side **dictionary**, on neither path; details and dictionary lead back to where you were.
 - **Plain-language layer on every card**: “In one sentence”, “Role in the proof”, “Think of it as”; an *Ideas only* switch hides the formal content.
 - **From RH to ERH** (chapter 1): Euler → Riemann → characters → Dirichlet → Dedekind, how the extended hypothesis contains the classical one, and why the prime q of the amplification has nothing to do with the modulus N of the characters.
 - **Basics** (25 definitions from scratch, each with extra worked examples) and **Toolkit** (18 background concepts from outside the paper: p-adics, product formula, auxiliary polynomials, Frobenius, Riemann–Roch, tensors and Strassen’s spectrum, log-sum-exp, convexity, Smith normal form, heights, entropy, ultraproducts, CAT(0), Lean), linked as prerequisites in the trace graph.
-- **Trace model**: 140 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
+- **Trace model**: 141 nodes with *depends on* / *used by* links, Eto section + page, citations, Lean file + correspondence class, verification notes. **Trace** view (ancestor/descendant cone), **Matrix** view (claims × examples/demos/checks), **Glossary**, **References** (with reverse citations).
 - **English / Italian** switch for the interface, all titles, the plain-language layer, Basics and Easy part (the paper’s formal blocks stay in English).
-- **22 interactive demos** with plots (bookshelf metaphor, ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
-- **41 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
+- **23 interactive demos** with plots (bookshelf metaphor, ψ(x)−x with a fake off-line zero, Bombieri’s budget, mean-width playground, Smith-normal-form ledger, Bose pressure, slope filters, aperture Δ, the ½ window, Proposition 9.1, …).
+- **42 SymPy checks**: copy, download `.py`, run in the page (Pyodide, opt-in) or open in JupyterLite. All run cleanly with CPython + SymPy.
 - **Export**: chapter / bookmarks / whole path → Jupyter notebook; checks → `.py`; everything → Markdown; trace graph → JSON. Bookmarks, notes and “understood” marks are kept in the browser.
 - Single file, KaTeX and fonts inlined (Base64 payload, decoded after first paint).
 
