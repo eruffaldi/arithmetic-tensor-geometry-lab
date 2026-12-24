@@ -2,6 +2,7 @@ import { CHAPTERS, NODES, REFS, MathNode, Kind } from './content';
 import * as T from './model';
 import { DEMOS } from './demos';
 import { decodeBase64Text } from './payload';
+import { RELEASES, CURRENT, shortDate } from './version';
 import { PathId, DICTIONARY, DEEPER, chaptersOf, onPath } from './paths';
 import { t as tx, L, LC, setLang, getLang, Lang, kindName } from './i18n';
 
@@ -26,7 +27,21 @@ function setPath(p: PathId) { path = saved.path = p; persist(); }
 function openChapter(ch: string) { st.view = 'read'; st.ch = ch; st.node = null; document.body.classList.remove('tocopen'); render(); window.scrollTo(0, 0); }
 function goHome() { if (home.node) go(home.node); else openChapter(home.ch); }
 const chooser = (sub: boolean) => `<div class="chooser${sub ? '' : ' mini'}" role="group" aria-label="${tx('choose')}">${(['brief', 'full'] as PathId[]).map((p) => `<button class="btn ${path === p ? 'on' : ''}" data-path="${p}" aria-pressed="${path === p}"><b>${tx(p)}</b>${sub ? `<small>${tx(p === 'brief' ? 'briefSub' : 'fullSub')}</small>` : ''}</button>`).join('')}</div>`;
-function wireChooser(root: HTMLElement) { root.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => { setPath(b.dataset.path as PathId); render(); })); }
+const verBtn = () => `<button class="ver" data-ver>${tx('version', { v: CURRENT.v, d: shortDate(CURRENT.date, getLang()) })}</button>`;
+function openVersions() {
+  const d = $('verDlg') as unknown as HTMLDialogElement, it = getLang() === 'it', max = CURRENT.cards;
+  const links = NODES.reduce((s, n) => s + (n.deps?.length ?? 0), 0), longest = Math.max(...T.depthOf().values());
+  d.innerHTML = `<h2>${tx('verTitle')}</h2><p>${tx('verNow', { n: NODES.length, l: links, a: T.ancestors('goal-erh').size, d: longest })}</p>
+    ${[...RELEASES].reverse().map((r) => `<div class="rel"><div><b>${r.v}</b> <span class="meta">${shortDate(r.date, getLang())}</span></div><div>${esc(it ? r.it : r.en)}</div>
+      <div class="relbar"><i style="width:${(100 * r.cards) / max}%"></i></div>
+      <div class="meta">${r.cards} ${tx('vCards')} · ${r.links} ${tx('vLinks')} · ${r.demos} ${tx('vDemos')} · ${r.checks} ${tx('vChecks')}</div></div>`).join('')}
+    <button class="btn on" id="verClose">${tx('close')}</button>`;
+  $('verClose').onclick = () => d.close();
+  d.onclick = (e) => { if (e.target === d) d.close(); };
+  d.showModal(); d.scrollTop = 0;
+}
+function wireChooser(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>('[data-ver]').forEach((b) => (b.onclick = openVersions)); root.querySelectorAll<HTMLElement>('[data-path]').forEach((b) => (b.onclick = () => { setPath(b.dataset.path as PathId); render(); })); }
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -119,6 +134,7 @@ function renderToc() {
     html += `<div class="tocsec">${tx('bookmarks')}</div>`;
     for (const id of bm) { const n = T.byId.get(id); if (n) html += `<div class="nd" data-id="${id}"><span class="kb" style="background:var(--k-${n.kind})">${KABBR[n.kind]}</span><span class="t">${esc(L(n).title)}</span></div>`; }
   }
+  html += verBtn();
   const toc = $('toc'); toc.innerHTML = html; wireChooser(toc);
   toc.querySelectorAll('.ch').forEach((e) => ((e as HTMLElement).onclick = () => openChapter((e as HTMLElement).dataset.ch!)));
   toc.querySelectorAll('.nd').forEach((e) => ((e as HTMLElement).onclick = () => go((e as HTMLElement).dataset.id!)));
@@ -212,7 +228,7 @@ function renderRead(main: HTMLElement) {
   const head = on ? (path === 'brief' ? tx('briefStep') : tx('step', { i: ci + 1, n: line.length })) : isDict ? tx('dict') : tx('deeper');
   const foot = !on ? `<div class="navfoot">${back}${isDict ? '' : `<button class="btn" data-full>${tx('goFull')}</button>`}</div>`
     : path === 'brief' ? `<div class="briefend"><p>${tx('briefEnd')}</p><button class="btn on" data-full>${tx('goFull')}</button></div>` : '';
-  main.innerHTML = `<div class="chhead">${on ? '' : `<div class="aside"><span>${tx(isDict ? 'asideDict' : 'aside')}</span>${back}</div>`}<div class="meta">${head}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}${st.ch === 'ce' ? `<p class="lab2">${tx('choose')}</p>${chooser(true)}` : ''}<div class="pbar"><i></i></div></div>
+  main.innerHTML = `<div class="chhead">${on ? '' : `<div class="aside"><span>${tx(isDict ? 'asideDict' : 'aside')}</span>${back}</div>`}<div class="meta">${head}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}${st.ch === 'ce' ? `<p class="lab2">${tx('choose')}</p>${chooser(true)}${verBtn()}` : ''}<div class="pbar"><i></i></div></div>
     ${ns.map(cardHtml).join('')}
     ${foot || `<div class="navfoot">${prev ? `<button class="btn" data-ch="${prev.id}">← ${esc(LC(prev).title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-ch="${next.id}">${esc(LC(next).title)} →</button>` : ''}</div>`}`;
   main.querySelectorAll<HTMLElement>('[data-home]').forEach((b) => (b.onclick = goHome));

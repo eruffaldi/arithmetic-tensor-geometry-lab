@@ -1,6 +1,6 @@
 # ATG Lab — reading the OpenAI ERH proof as a trace graph
 
-**Live page:** https://eruffaldi.github.io/arithmetic-tensor-geometry-lab/
+**Live page:** https://eruffaldi.github.io/arithmetic-tensor-geometry-lab/ · **Version 1.5.0** (2026-12-24), see [CHANGELOG.md](CHANGELOG.md)
 
 > ## Disclaimer — what this is, and why
 >

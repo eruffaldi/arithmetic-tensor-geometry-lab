@@ -148,7 +148,7 @@ export type UiKey =
   | 'step' | 'goal' | 'toolkitFor' | 'inOne' | 'role' | 'think' | 'formal' | 'explained' | 'formalEn' | 'outside' | 'dependsOn' | 'usedBy' | 'cites' | 'pyCheck'
   | 'copy' | 'downloadPy' | 'runHere' | 'demoLoading' | 'notePh' | 'bmTitle' | 'markTitle' | 'traceTitle' | 'linkTitle' | 'glossTitle' | 'glossGoal'
   | 'traceHead' | 'traceGoal' | 'up' | 'down' | 'foundation' | 'leaf' | 'mxTitle' | 'mxGoal' | 'bmViewTitle' | 'bmGoal' | 'noBm' | 'refsTitle' | 'refsGoal' | 'citedBy' | 'langBtn' | 'demoNote'
-  | 'brief' | 'full' | 'briefSub' | 'fullSub' | 'choose' | 'dict' | 'deeper' | 'chap' | 'backTo' | 'aside' | 'asideDict' | 'briefStep' | 'briefEnd' | 'goFull';
+  | 'version' | 'verTitle' | 'verNow' | 'close' | 'vCards' | 'vLinks' | 'vDemos' | 'vChecks' | 'brief' | 'full' | 'briefSub' | 'fullSub' | 'choose' | 'dict' | 'deeper' | 'chap' | 'backTo' | 'aside' | 'asideDict' | 'briefStep' | 'briefEnd' | 'goFull';
 
 export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
   en: {
@@ -164,6 +164,8 @@ export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
     mxTitle: 'Traceability matrix', mxGoal: 'Like requirements → tests: each claim (definition, theorem, equation) against the examples, demos and executable checks that exercise it, plus its Lean counterpart. Red edge = no direct example yet.',
     bmViewTitle: '★ Bookmarks & progress', bmGoal: '{k} of {n} nodes marked understood. Bookmarks and notes are stored in this browser.', noBm: 'No bookmarks yet: tap ☆ on any card.',
     refsTitle: 'References', refsGoal: 'Each source with the nodes that cite it (reverse trace). Numbers follow Eto’s bibliography.', citedBy: 'cited by', langBtn: 'IT', demoNote: '',
+    version: 'Version {v} · {d}', verTitle: 'Versions', close: 'Close', vCards: 'cards', vLinks: 'links', vDemos: 'demos', vChecks: 'Python checks',
+    verNow: 'How complex it is now: {n} cards joined by {l} links. The goal rests on {a} cards, and the longest chain of dependencies has {d} steps.',
     brief: 'Brief version', full: 'Full version', briefSub: 'The nine steps, to understand the plan of the proof.', fullSub: 'The nine steps, then chapters 0–12 with every detail.', choose: 'How do you want to read?',
     dict: 'Dictionary', deeper: 'Go deeper', chap: 'Chapter {n}', backTo: '← Back to: {t}', aside: 'You are looking at a detail of the full version.', asideDict: 'Dictionary: open it when a word stops you, no need to read it in order.',
     briefStep: 'Brief version · nine steps', briefEnd: 'This is the end of the brief version. If you can retell step 9 in your own words, you have the plan of the proof.', goFull: 'Continue with the full version →',
@@ -181,6 +183,8 @@ export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
     mxTitle: 'Matrice di tracciabilità', mxGoal: 'Come requisiti → test: ogni affermazione (definizione, teorema, equazione) contro gli esempi, le demo e le verifiche eseguibili che la esercitano, più la controparte in Lean. Bordo rosso = ancora nessun esempio diretto.',
     bmViewTitle: '★ Segnalibri e progressi', bmGoal: '{k} di {n} nodi segnati come capiti. Segnalibri e note sono salvati in questo browser.', noBm: 'Nessun segnalibro: tocca ☆ su una scheda.',
     refsTitle: 'Fonti', refsGoal: 'Ogni fonte con i nodi che la citano (traccia inversa). I numeri seguono la bibliografia di Eto.', citedBy: 'citata da', langBtn: 'EN', demoNote: 'Etichette delle demo in inglese.',
+    version: 'Versione {v} · {d}', verTitle: 'Versioni', close: 'Chiudi', vCards: 'schede', vLinks: 'legami', vDemos: 'demo', vChecks: 'verifiche Python',
+    verNow: 'Quanto è complesso ora: {n} schede unite da {l} legami. Il traguardo poggia su {a} schede, e la catena di dipendenze più lunga ha {d} passaggi.',
     brief: 'Versione breve', full: 'Versione completa', briefSub: 'I nove passi, per capire il piano della prova.', fullSub: 'I nove passi, poi i capitoli 0–12 con tutti i dettagli.', choose: 'Come vuoi leggere?',
     dict: 'Dizionario', deeper: 'Per approfondire', chap: 'Capitolo {n}', backTo: '← Torna a: {t}', aside: 'Stai guardando un dettaglio della versione completa.', asideDict: 'Dizionario: aprilo quando una parola ti ferma, non serve leggerlo in fila.',
     briefStep: 'Versione breve · nove passi', briefEnd: 'Qui finisce la versione breve. Se sai raccontare il passo 9 con parole tue, hai il piano della prova.', goFull: 'Continua con la versione completa →',

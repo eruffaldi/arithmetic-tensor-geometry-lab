@@ -1,6 +1,6 @@
 FROM node:20-alpine AS base
 WORKDIR /app
-COPY package*.json tsconfig.json ./
+COPY package*.json tsconfig.json CHANGELOG.md ./
 RUN npm ci
 COPY src/ ./src/
 COPY scripts/ ./scripts/

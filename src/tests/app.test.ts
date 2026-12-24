@@ -6,6 +6,8 @@ import { NODES, CHAPTERS } from '../content';
 import { encodeBase64Text, decodeBase64Text } from '../payload';
 import { DEMOS } from '../demos';
 import { L, t, setLang } from '../i18n';
+import { RELEASES, CURRENT } from '../version';
+import { readFileSync } from 'node:fs';
 import { BRIEF, FULL, DICTIONARY, DEEPER } from '../paths';
 import { IT_NODES, IT_CH, UI } from '../it';
 import { BASICS_IT } from '../basics';
@@ -277,4 +279,14 @@ test('SR-023 bridge: forced shares of differences for any six integers, one-cell
   }
   near(2 * Math.log(2) + 2 * Math.log(3) + Math.log(7), Math.log(252), 1e-12);
   for (const l of ['en', 'it'] as const) { const ids = [...L(T.byId.get('e-bridge')!, l).body.matchAll(/data-go="([^"]+)"/g)].map((m) => m[1]); assert.ok(ids.length >= 10); for (const i of ids) assert.ok(T.byId.has(i), i); }
+});
+
+test('SR-024 the current version matches package.json and the real size of the graph', () => {
+  const root = new URL('../../', import.meta.url);
+  assert.equal(JSON.parse(readFileSync(new URL('package.json', root), 'utf8')).version, CURRENT.v);
+  assert.equal(CURRENT.cards, NODES.length); assert.equal(CURRENT.links, NODES.reduce((s, n) => s + (n.deps?.length ?? 0), 0));
+  assert.equal(CURRENT.demos, Object.keys(DEMOS).length); assert.equal(CURRENT.checks, NODES.filter((n) => n.py).length);
+  assert.equal(CURRENT.tests, (readFileSync(new URL('src/tests/app.test.ts', root), 'utf8').match(/^test\(/gm) ?? []).length);
+  for (let i = 1; i < RELEASES.length; i++) assert.ok(RELEASES[i].date >= RELEASES[i - 1].date && RELEASES[i].v > RELEASES[i - 1].v);
+  assert.ok(readFileSync(new URL('CHANGELOG.md', root), 'utf8').includes(`## ${CURRENT.v}`));
 });
