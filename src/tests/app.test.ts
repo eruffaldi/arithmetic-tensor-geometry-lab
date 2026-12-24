@@ -12,6 +12,7 @@ import { BRIEF, FULL, DICTIONARY, DEEPER } from '../paths';
 import { IT_NODES, IT_CH, UI } from '../it';
 import { BASICS_IT } from '../basics';
 import { EASY_IT } from '../easy';
+import { EXT_IT } from '../extended';
 import { BASICS_NEW_IT, BASICS_EX } from '../basics_more';
 
 const near = (a: number, b: number, tol = 1e-3) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
@@ -174,7 +175,7 @@ test('SR-014 every node has a plain-language idea; TeX balanced in idea/why/anal
 });
 test('SR-015 every toolkit concept is a prerequisite of at least one paper node or chapter', () => {
   const used = new Set([...NODES.flatMap((n) => n.deps ?? []), ...CHAPTERS.flatMap((c) => c.prereq ?? [])]);
-  for (const n of NODES.filter((x) => x.outside)) assert.ok(used.has(n.id), n.id);
+  for (const n of NODES.filter((x) => x.outside && x.id !== 'about-lab')) assert.ok(used.has(n.id), n.id);
   for (const c of CHAPTERS) for (const p of c.prereq ?? []) assert.ok(T.byId.has(p), p);
 });
 test('SR-010 no raw "<letter" inside TeX (would be parsed as an HTML tag)', () => {
@@ -188,7 +189,7 @@ test('SR-010 no raw "<letter" inside TeX (would be parsed as an HTML tag)', () =
 test('SR-016 every node and chapter has an Italian title; IT texts have safe, balanced TeX', () => {
   for (const n of NODES) {
     const l = L(n, 'it');
-    assert.ok(IT_NODES[n.id] || BASICS_IT[n.id] || BASICS_NEW_IT[n.id] || EASY_IT[n.id], 'missing IT for ' + n.id);
+    assert.ok(IT_NODES[n.id] || BASICS_IT[n.id] || BASICS_NEW_IT[n.id] || EASY_IT[n.id] || EXT_IT[n.id] || n.id === 'about-lab', 'missing IT for ' + n.id);
     for (const s of [l.title, l.idea ?? '', l.why ?? '', l.analogy ?? '', l.bodyLocal ? l.body : '']) {
       assert.equal((s.replace(/\$\$[\s\S]*?\$\$/g, '').match(/\$/g) ?? []).length % 2, 0, n.id);
       for (const m of s.match(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g) ?? []) assert.ok(!/<[a-zA-Z]/.test(m), `${n.id}: ${m.slice(0, 30)}`);
@@ -255,7 +256,7 @@ test('SR-002 the angular budget feeds the upper bound and the assembly estimate 
 });
 test('SR-010 no control characters in any text (a lost String.raw turns \\frac into form feed)', () => {
   for (const n of NODES) for (const l of [L(n, 'en'), L(n, 'it')]) for (const s of [l.title, l.idea ?? '', l.why ?? '', l.analogy ?? '', l.body])
-    assert.ok(!/[\x00-\x08\x0b-\x1f]/.test(s), n.id);
+    assert.ok(!/[\x00-\x08\x0b-\x1f]/.test(s) && !/<[A-Z]>/.test(s), n.id);
 });
 
 test('SR-022 two reading paths: brief is the start of full, the dictionary is on neither, nothing is lost', () => {
@@ -301,4 +302,31 @@ test('SR-025 zeta in the strip: known values, first zeros, mirror pairs, and the
   for (const t of [10, 20, 33]) { const r = abs(0.3, t) / abs(0.7, t); assert.ok(r > 0.5 && r < 3); }
   const p = (n: number) => { const z = M.zetaPartial(0.5, 0, n); return z.re; }; assert.ok(p(10000) > 9 * p(100));
   const psi = M.chebyshevPsi(1000)[1000]; near(psi, 996.68, 0.05); near(M.sieve(1000).reduce((s: number, q: number) => s + Math.log(q), 0), 956.25, 0.05);
+});
+
+test('SR-026 characters: multiplicative, N = 1 gives psi, the filter isolates a class, zeta_Q(i) = zeta * L(chi4)', () => {
+  for (const N of [3, 4, 5, 7]) for (let j = 0; j < M.charCount(N); j++) for (let a = 1; a < 30; a++) for (let b = 1; b < 30; b++) {
+    const x = M.dirichletChar(N, j, a), y = M.dirichletChar(N, j, b), z = M.dirichletChar(N, j, a * b);
+    near(z.re, x.re * y.re - x.im * y.im, 1e-9); near(z.im, x.re * y.im + x.im * y.re, 1e-9);
+  }
+  near(M.psiChi(1, 0, 2000)[2000].re, M.chebyshevPsi(2000)[2000], 1e-8);
+  for (let n = 1; n < 40; n++) near((M.dirichletChar(4, 0, n).re + M.dirichletChar(4, 1, n).re) / 2, n % 4 === 1 ? 1 : 0, 1e-9);
+  assert.ok(Math.abs(M.psiChi(4, 1, 20000)[20000].re) < 3 * Math.sqrt(20000));
+  let L1 = 0; for (let n = 1; n < 400000; n++) L1 += M.dirichletChar(4, 1, n).re / n; near(L1, Math.PI / 4, 1e-5);
+  for (let n = 1; n <= 120; n++) { let r = 0; for (let a = -11; a <= 11; a++) for (let b = -11; b <= 11; b++) if (a * a + b * b === n) r++; let s = 0; for (let d = 1; d <= n; d++) if (n % d === 0) s += M.dirichletChar(4, 1, d).re; near(r / 4, s, 1e-9); }
+});
+test('SR-026 chapter 1 tells the ladder in order and comes back to zeta', () => {
+  const ids = NODES.filter((n) => n.ch === 'c1').map((n) => n.id), at = (s: string) => ids.indexOf(s);
+  const want = ['ext-ladder', 'ext-char', 'ext-dirichlet', 'def-dedekind', 'ext-product', 'thm-erh', 'ext-back'];
+  for (let i = 1; i < want.length; i++) assert.ok(at(want[i]) > at(want[i - 1]) && at(want[0]) === 0, want[i]);
+  for (const id of ids.filter((i) => i.startsWith('ext-'))) assert.ok(L(T.byId.get(id)!, 'it').bodyLocal, id);
+});
+
+test('SR-027 the about card names both roles, admits the limits and links to real cards, in both languages', () => {
+  for (const l of ['en', 'it'] as const) {
+    const c = L(T.byId.get('about-lab')!, l);
+    assert.ok(c.bodyLocal && /Emanuele/.test(c.body) && /Claude/.test(c.body) && /Eto/.test(c.body) && /OpenAI/.test(c.body));
+    assert.ok(l === 'en' ? /No mathematician has reviewed/.test(c.body) : /Nessun matematico ha rivisto/.test(c.body));
+    for (const m of c.body.matchAll(/data-go="([^"]+)"/g)) assert.ok(T.byId.has(m[1]), m[1]);
+  }
 });

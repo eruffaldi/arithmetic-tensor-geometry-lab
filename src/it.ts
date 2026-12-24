@@ -8,8 +8,8 @@ export const IT_CH: Record<string, { t: string; g: string; s?: string }> = {
     s: 'Definizioni di base, ciascuna con un esempio e un’analogia. Se un termine ti blocca, cercalo qui o nel Glossario.' },
   cb: { t: 'Strumenti · concetti esterni al paper', g: 'Lo sfondo che il paper dà per scontato, con esempi e analogie. Da usare al bisogno.',
     s: 'Queste schede non sono nel paper di Eto: sono le conoscenze che il lettore dovrebbe già avere. Le schede del paper vi rimandano come prerequisiti (vedi “dipende da” e la vista Traccia). Leggile quando servono, non in ordine.' },
-  c1: { t: '1 · L’obiettivo: ERH', g: 'Sapere esattamente cosa si afferma e perché zeri fuori dalla retta significano troppi primi.',
-    s: 'Cosa si dimostra esattamente, e perché un’affermazione su zeri complessi riguarda i primi. Il punto chiave: uno zero con parte reale β > ½ farebbe deviare i conteggi dei primi dal termine principale di circa x^β invece di √x. La prova trasforma questa deviazione in una contraddizione.' },
+  c1: { t: '1 · L’obiettivo: da RH a ERH', g: 'Salire da Eulero all’ipotesi estesa, tornare a ζ, e sapere esattamente cosa si afferma. Poi tenere separati l’orologio della domanda (N) e quello della prova (q).',
+    s: 'La parte facile parlava solo di ζ. Il paper dimostra qualcosa di più ampio, quindi questo capitolo prima sale la scala (Eulero, Riemann, caratteri e Dirichlet, Dedekind) e poi torna giù a ζ. Dopo: cosa si dimostra esattamente, e perché un’affermazione su zeri complessi riguarda i primi. Il punto chiave: uno zero con parte reale β > ½ farebbe deviare i conteggi dei primi dal termine principale di circa x^β invece di √x. La prova trasforma questa deviazione in una contraddizione.' },
   c2: { t: '2 · Il principio di Chebyshev', g: 'La divisibilità in molti primi si paga con una sola taglia. Le tre esigenze: divisibilità, amplificazione, costo.',
     s: 'Il motore di tutta la materia è una riga: un intero non nullo non può essere divisibile più di quanto la sua taglia permetta. Ogni prova del paper ne è una versione elaborata, costruita per soddisfare tre esigenze: divisibilità, amplificazione, controllo del costo. Bilanciare le ultime due è da dove viene ½.' },
   c3: { t: '3 · Il modello di Stepanov–Bombieri', g: 'Lavorare a mano l’argomento modello; vedere da dove viene ½ (guadagno ∝ r, costo ∝ r²).',
@@ -148,7 +148,7 @@ export type UiKey =
   | 'step' | 'goal' | 'toolkitFor' | 'inOne' | 'role' | 'think' | 'formal' | 'explained' | 'formalEn' | 'outside' | 'dependsOn' | 'usedBy' | 'cites' | 'pyCheck'
   | 'copy' | 'downloadPy' | 'runHere' | 'demoLoading' | 'notePh' | 'bmTitle' | 'markTitle' | 'traceTitle' | 'linkTitle' | 'glossTitle' | 'glossGoal'
   | 'traceHead' | 'traceGoal' | 'up' | 'down' | 'foundation' | 'leaf' | 'mxTitle' | 'mxGoal' | 'bmViewTitle' | 'bmGoal' | 'noBm' | 'refsTitle' | 'refsGoal' | 'citedBy' | 'langBtn' | 'demoNote'
-  | 'version' | 'verTitle' | 'verNow' | 'close' | 'vCards' | 'vLinks' | 'vDemos' | 'vChecks' | 'brief' | 'full' | 'briefSub' | 'fullSub' | 'choose' | 'dict' | 'deeper' | 'chap' | 'backTo' | 'aside' | 'asideDict' | 'briefStep' | 'briefEnd' | 'goFull';
+  | 'aboutLink' | 'version' | 'verTitle' | 'verNow' | 'close' | 'vCards' | 'vLinks' | 'vDemos' | 'vChecks' | 'brief' | 'full' | 'briefSub' | 'fullSub' | 'choose' | 'dict' | 'deeper' | 'chap' | 'backTo' | 'aside' | 'asideDict' | 'briefStep' | 'briefEnd' | 'goFull';
 
 export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
   en: {
@@ -164,7 +164,7 @@ export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
     mxTitle: 'Traceability matrix', mxGoal: 'Like requirements → tests: each claim (definition, theorem, equation) against the examples, demos and executable checks that exercise it, plus its Lean counterpart. Red edge = no direct example yet.',
     bmViewTitle: '★ Bookmarks & progress', bmGoal: '{k} of {n} nodes marked understood. Bookmarks and notes are stored in this browser.', noBm: 'No bookmarks yet: tap ☆ on any card.',
     refsTitle: 'References', refsGoal: 'Each source with the nodes that cite it (reverse trace). Numbers follow Eto’s bibliography.', citedBy: 'cited by', langBtn: 'IT', demoNote: '',
-    version: 'Version {v} · {d}', verTitle: 'Versions', close: 'Close', vCards: 'cards', vLinks: 'links', vDemos: 'demos', vChecks: 'Python checks',
+    aboutLink: 'How it was built, and by whom', version: 'Version {v} · {d}', verTitle: 'Versions', close: 'Close', vCards: 'cards', vLinks: 'links', vDemos: 'demos', vChecks: 'Python checks',
     verNow: 'How complex it is now: {n} cards joined by {l} links. The goal rests on {a} cards, and the longest chain of dependencies has {d} steps.',
     brief: 'Brief version', full: 'Full version', briefSub: 'The nine steps, to understand the plan of the proof.', fullSub: 'The nine steps, then chapters 0–12 with every detail.', choose: 'How do you want to read?',
     dict: 'Dictionary', deeper: 'Go deeper', chap: 'Chapter {n}', backTo: '← Back to: {t}', aside: 'You are looking at a detail of the full version.', asideDict: 'Dictionary: open it when a word stops you, no need to read it in order.',
@@ -183,7 +183,7 @@ export const UI: Record<'en' | 'it', Record<UiKey, string>> = {
     mxTitle: 'Matrice di tracciabilità', mxGoal: 'Come requisiti → test: ogni affermazione (definizione, teorema, equazione) contro gli esempi, le demo e le verifiche eseguibili che la esercitano, più la controparte in Lean. Bordo rosso = ancora nessun esempio diretto.',
     bmViewTitle: '★ Segnalibri e progressi', bmGoal: '{k} di {n} nodi segnati come capiti. Segnalibri e note sono salvati in questo browser.', noBm: 'Nessun segnalibro: tocca ☆ su una scheda.',
     refsTitle: 'Fonti', refsGoal: 'Ogni fonte con i nodi che la citano (traccia inversa). I numeri seguono la bibliografia di Eto.', citedBy: 'citata da', langBtn: 'EN', demoNote: 'Etichette delle demo in inglese.',
-    version: 'Versione {v} · {d}', verTitle: 'Versioni', close: 'Chiudi', vCards: 'schede', vLinks: 'legami', vDemos: 'demo', vChecks: 'verifiche Python',
+    aboutLink: 'Come è nato, e chi ha fatto cosa', version: 'Versione {v} · {d}', verTitle: 'Versioni', close: 'Chiudi', vCards: 'schede', vLinks: 'legami', vDemos: 'demo', vChecks: 'verifiche Python',
     verNow: 'Quanto è complesso ora: {n} schede unite da {l} legami. Il traguardo poggia su {a} schede, e la catena di dipendenze più lunga ha {d} passaggi.',
     brief: 'Versione breve', full: 'Versione completa', briefSub: 'I nove passi, per capire il piano della prova.', fullSub: 'I nove passi, poi i capitoli 0–12 con tutti i dettagli.', choose: 'Come vuoi leggere?',
     dict: 'Dizionario', deeper: 'Per approfondire', chap: 'Capitolo {n}', backTo: '← Torna a: {t}', aside: 'Stai guardando un dettaglio della versione completa.', asideDict: 'Dizionario: aprilo quando una parola ti ferma, non serve leggerlo in fila.',

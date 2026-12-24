@@ -157,7 +157,7 @@ function deeperHtml(id: string): string {
 function cardHtml(n: MathNode): string {
   const ub = T.usedBy.get(n.id) ?? [];
   const l = L(n), it = getLang() === 'it';
-  const plain = n.ch === 'ce' || n.id === 'map-story'; // plain-language bodies stay visible in “Ideas only”
+  const plain = n.ch === 'ce' || n.id === 'map-story' || n.id === 'about-lab'; // plain-language bodies stay visible in “Ideas only”
   return `<article class="card" id="n-${n.id}" style="--kc:var(--k-${n.kind})">
     <div class="top"><span class="k k-${n.kind}">${kindName(n.kind)}</span><h3>${esc(l.title)}</h3>
       <div class="acts"><button data-bm="${n.id}" class="${bm.has(n.id) ? 'on' : ''}" title="${tx('bmTitle')}">${bm.has(n.id) ? '★' : '☆'}</button>
@@ -228,7 +228,7 @@ function renderRead(main: HTMLElement) {
   const head = on ? (path === 'brief' ? tx('briefStep') : tx('step', { i: ci + 1, n: line.length })) : isDict ? tx('dict') : tx('deeper');
   const foot = !on ? `<div class="navfoot">${back}${isDict ? '' : `<button class="btn" data-full>${tx('goFull')}</button>`}</div>`
     : path === 'brief' ? `<div class="briefend"><p>${tx('briefEnd')}</p><button class="btn on" data-full>${tx('goFull')}</button></div>` : '';
-  main.innerHTML = `<div class="chhead">${on ? '' : `<div class="aside"><span>${tx(isDict ? 'asideDict' : 'aside')}</span>${back}</div>`}<div class="meta">${head}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}${st.ch === 'ce' ? `<p class="lab2">${tx('choose')}</p>${chooser(true)}${verBtn()}` : ''}<div class="pbar"><i></i></div></div>
+  main.innerHTML = `<div class="chhead">${on ? '' : `<div class="aside"><span>${tx(isDict ? 'asideDict' : 'aside')}</span>${back}</div>`}<div class="meta">${head}</div><h2>${esc(ch.title)}</h2>${ch.story ? `<p class="story">${esc(ch.story)}</p>` : ''}<p class="goal"><b>${tx('goal')}</b> ${esc(ch.goal)}</p>${tx('demoNote') && ns.some((n) => n.demo) ? `<p class="meta">${tx('demoNote')}</p>` : ''}${ch.prereq?.length ? `<div class="prereq"><span class="lab">${tx('toolkitFor')}</span>${ch.prereq.map(chip).join('')}</div>` : ''}${st.ch === 'ce' ? `<p class="lab2">${tx('choose')}</p>${chooser(true)}${verBtn()} <button class="ver" data-go="about-lab">${tx('aboutLink')}</button>` : ''}<div class="pbar"><i></i></div></div>
     ${ns.map(cardHtml).join('')}
     ${foot || `<div class="navfoot">${prev ? `<button class="btn" data-ch="${prev.id}">← ${esc(LC(prev).title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-ch="${next.id}">${esc(LC(next).title)} →</button>` : ''}</div>`}`;
   main.querySelectorAll<HTMLElement>('[data-home]').forEach((b) => (b.onclick = goHome));

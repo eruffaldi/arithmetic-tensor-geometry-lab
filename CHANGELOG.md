@@ -4,6 +4,8 @@ The version is shown in the app (contents panel and first page). Sizes were meas
 
 | Version | Date | Cards | Links | Demos | Python checks | Tests |
 |---|---|---|---|---|---|---|
+| 1.8.0 | 2026-12-24 | 140 | 307 | 22 | 41 | 53 |
+| 1.7.0 | 2026-12-24 | 139 | 307 | 22 | 41 | 52 |
 | 1.6.0 | 2026-12-24 | 133 | 290 | 21 | 38 | 50 |
 | 1.5.0 | 2026-12-24 | 128 | 273 | 20 | 36 | 49 |
 | 1.4.0 | 2026-12-23 | 126 | 265 | 20 | 34 | 47 |
@@ -11,6 +13,14 @@ The version is shown in the app (contents panel and first page). Sizes were meas
 | 1.2.0 | 2026-12-18 | 120 | 238 | 17 | 32 | 41 |
 | 1.1.0 | 2026-12-17 | 119 | 234 | 16 | 32 | 40 |
 | 1.0.0 | 2026-12-16 | 77 | 137 | 15 | 17 | 33 |
+
+## 1.8.0 (2026-12-24)
+
+A card on how and why the lab was built, and who did what.
+
+## 1.7.0 (2026-12-24)
+
+From RH to ERH: characters, Dirichlet, Dedekind, the way back to ζ; the two clocks N and q kept apart.
 
 ## 1.6.0 (2026-12-24)
 

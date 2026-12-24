@@ -350,3 +350,23 @@ export function zetaPartial(sigma: number, t: number, N: number): { re: number; 
   for (let n = 1; n <= N; n++) { const L = Math.log(n), a = Math.exp(-sigma * L); re += a * Math.cos(t * L); im -= a * Math.sin(t * L); }
   return { re, im };
 }
+
+/** Dirichlet characters for moduli whose unit group is cyclic, indexed by j = 0..φ(N)−1 (0 = principal). */
+const GEN: Record<number, number> = { 1: 0, 3: 2, 4: 3, 5: 2, 7: 3 };
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+export const charCount = (N: number) => (N === 1 ? 1 : Array.from({ length: N }, (_, r) => r).filter((r) => gcd(r, N) === 1).length);
+export function dirichletChar(N: number, j: number, n: number): { re: number; im: number } {
+  if (N === 1) return { re: 1, im: 0 };
+  const r = ((n % N) + N) % N;
+  if (gcd(r, N) !== 1) return { re: 0, im: 0 };
+  let a = 0, v = 1; while (v !== r) { v = (v * GEN[N]) % N; a++; }
+  const t = (2 * Math.PI * j * a) / charCount(N);
+  return { re: Math.cos(t), im: Math.sin(t) };
+}
+/** ψ(x,χ) = Σ_{p^k ≤ x} χ(p^k) log p for all x ≤ X. */
+export function psiChi(N: number, j: number, X: number): { re: number; im: number }[] {
+  const w = Array.from({ length: X + 1 }, () => ({ re: 0, im: 0 }));
+  for (const p of sieve(X)) for (let v = p; v <= X; v *= p) { const c = dirichletChar(N, j, v); w[v] = { re: c.re * Math.log(p), im: c.im * Math.log(p) }; }
+  for (let i = 1; i <= X; i++) { w[i].re += w[i - 1].re; w[i].im += w[i - 1].im; }
+  return w;
+}

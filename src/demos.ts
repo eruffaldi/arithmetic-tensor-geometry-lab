@@ -664,4 +664,28 @@ const zetaLine: Demo = (host, tex) => {
   draw();
 };
 
-export const DEMOS: Record<string, Demo> = { zetaLine, shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };
+// Characters of a clock with N hours: the weights, and Re psi(x, chi) next to the diagonal x.
+const chars: Demo = (host, tex) => {
+  const IT = getLang() === 'it', T = (en: string, it: string) => (IT ? it : en);
+  const st = { N: 4, j: 1, X: 900 };
+  const c = controls(host);
+  select(c, T('hours of the clock N', 'ore dell’orologio N'), [1, 3, 4, 5, 7], st.N, (v) => { st.N = +v; st.j = Math.min(st.j, M.charCount(st.N) - 1); sync(); draw(); });
+  const box = h('span'); c.append(box);
+  const sync = () => { box.innerHTML = ''; select(box, T('character', 'carattere'), Array.from({ length: M.charCount(st.N) }, (_, i) => i), st.j, (v) => { st.j = +v; draw(); }); };
+  const tab = h('div', { class: 'readout' }); host.append(tab);
+  const pl = plotBox(host, 230), ro = readout(host);
+  const show = (z: { re: number; im: number }) => { const r = +z.re.toFixed(2), i = +z.im.toFixed(2); return !i ? String(r) : !r ? (i === 1 ? 'i' : i === -1 ? '−i' : i + 'i') : `${r}${i > 0 ? '+' : '−'}${Math.abs(i)}i`; };
+  function draw() {
+    tab.innerHTML = `<div style="overflow-x:auto"><table class="mt"><tr><th>${T('remainder', 'resto')}</th>${Array.from({ length: st.N }, (_, r) => `<th>${r}</th>`).join('')}</tr><tr><td>χ</td>${Array.from({ length: st.N }, (_, r) => `<td>${show(M.dirichletChar(st.N, st.j, r))}</td>`).join('')}</tr></table></div>`;
+    const P = M.psiChi(st.N, st.j, st.X), x: number[] = [], y: number[] = [];
+    for (let i = 2; i <= st.X; i += 2) { x.push(i); y.push(P[i].re); }
+    pl.set([{ name: T('Re ψ(x, χ)', 'Re ψ(x, χ)'), x, y, slot: 1 }, { name: 'x', x: [2, st.X], y: [2, st.X], slot: 3, dash: true }], { xLabel: 'x', yLabel: 'ψ' });
+    ro.innerHTML = st.j === 0
+      ? (st.N === 1 ? T('One hour, one weight: this is ψ(x), the function of ζ.', 'Un’ora sola, un peso solo: è ψ(x), la funzione di ζ.') : T('Principal character: it follows the diagonal, like ψ(x). Same zeros in the strip as ζ.', 'Carattere principale: segue la diagonale, come ψ(x). Nella striscia ha gli stessi zeri di ζ.'))
+      : T(`The weights balance: at $x=${st.X}$ the real part is $${f3(+P[st.X].re.toFixed(1))}$, while $\\sqrt x\\approx${f3(+Math.sqrt(st.X).toFixed(0))}$. No main term, only waves.`, `I pesi si bilanciano: a $x=${st.X}$ la parte reale è $${f3(+P[st.X].re.toFixed(1))}$, mentre $\\sqrt x\\approx${f3(+Math.sqrt(st.X).toFixed(0))}$. Nessun termine principale, solo onde.`);
+    tex(ro);
+  }
+  sync(); draw();
+};
+
+export const DEMOS: Record<string, Demo> = { chars, zetaLine, shelf, shelfPower, breakeven, shelfHalf, roadmap,  psi, ledger, bombieri, vander, rank41, temperature, width, smith, pressure, ledger6, dwork, slope, aperture, half, prop91 };

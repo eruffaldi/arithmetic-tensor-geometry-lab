@@ -4,9 +4,11 @@
 
 export type Kind = 'goal' | 'concept' | 'definition' | 'theorem' | 'equation' | 'example' | 'demo' | 'remark';
 
+import { EXT } from './extended';
 import { BASICS } from './basics';
 import { EASY, EASY_CH } from './easy';
 import { BASICS_EX, BASICS_NEW, withExamples } from './basics_more';
+import { ABOUT } from './about';
 import { ORIENT, BACKGROUND, PREREQS, INTUITION, CHAPTER_STORY, EXTRA_REFS } from './intuition';
 
 export interface Cite { r: number | string; loc?: string }
@@ -61,7 +63,7 @@ const BASE_REFS: Record<string, { short: string; full: string; url?: string }> =
 const BASE_CHAPTERS: Chapter[] = [
   EASY_CH.en,
   { id: 'c0', title: '0 · Orientation', goal: 'See the whole proof as one squeeze on one number, and learn how to read this lab.' },
-  { id: 'c1', title: '1 · The target: ERH', goal: 'Know exactly what is claimed and why zeros off the line mean too many primes.' },
+  { id: 'c1', title: '1 · The target: from RH to ERH', goal: 'Climb from Euler to the extended hypothesis, come back to ζ, and know exactly what is claimed. Then keep apart the clock of the question (N) and the clock of the proof (q).' },
   { id: 'c2', title: '2 · Chebyshev’s principle', goal: 'Divisibility at many primes is paid for by one size. Learn the three needs: divisibility, amplification, cost.' },
   { id: 'c3', title: '3 · Stepanov–Bombieri model', goal: 'Work the model argument by hand; see where ½ comes from (gain ∝ r, cost ∝ r²).' },
   { id: 'c4', title: '4 · From rank to placed tensors', goal: 'Why one number is too poor, why rank measures information, why legs need positions.' },
@@ -99,6 +101,7 @@ $$\forall K\ \text{number field},\quad \zeta_K(\rho)=0,\ 0<\Re\rho<1\ \Longright
 <p>Every node with a ▶ Python block can be copied, downloaded, run in-page (Pyodide) or opened in JupyterLite; bookmarked nodes export as a notebook.</p>` },
 
   // ======================= c1 =======================
+  EXT['ext-ladder'], EXT['ext-char'], EXT['ext-dirichlet'],
   { id: 'def-dedekind', ch: 'c1', kind: 'definition', title: 'Dedekind zeta function', sec: '§2.1', page: 3,
     body: String.raw`<p>For a number field $K$ of degree $d$ with ring of integers $\mathcal O_K$, and $\mathrm N\mathfrak a=|\mathcal O_K/\mathfrak a|$:</p>
 $$\zeta_K(s)=\sum_{\mathfrak a\ne0}\mathrm N\mathfrak a^{-s}=\prod_{\mathfrak p}\bigl(1-\mathrm N\mathfrak p^{-s}\bigr)^{-1}\qquad(\Re s>1).$$
@@ -109,11 +112,13 @@ s = 2
 dirichlet = sum(sp.Rational(1, n**s) for n in range(1, 20001))
 euler = sp.prod([1/(1 - sp.Rational(1, p**s)) for p in sp.primerange(2, 20000)])
 print(float(dirichlet), float(euler), float(sp.zeta(2)))` },
+  EXT['ext-product'],
   { id: 'thm-erh', ch: 'c1', kind: 'theorem', title: 'Theorem 2.1: ERH, Hecke and Artin corollaries', sec: '§2.1', page: 3,
     body: String.raw`<p>For every number field $K$, every zero of $\zeta_K$ in the open strip lies on $\Re s=\frac12$. Moreover all strip zeros of finite-order Hecke $L$-functions, and all strip zeros <i>and poles</i> of Artin $L$-functions, lie on the critical line.</p>
 <p><b>Scope caveats:</b> not Artin’s holomorphy conjecture (poles on the line are not excluded); Größencharaktere of infinite order are not covered.</p>`,
     deps: ['def-dedekind', 'thm-contra', 'rem-corollaries'], cites: [{ r: 15, loc: 'Thm 1.1, Cor 1.2' }],
     lean: { path: 'Main.dedekindZeta_criticalLine; FormalConjectures.lean', cls: 'B' }, status: 'Comparator accepted both challenge files (Eto §10).' },
+  EXT['ext-back'],
   { id: 'eq-explicit', ch: 'c1', kind: 'equation', title: 'Riemann’s explicit formula', sec: '§3.2', page: 4,
     body: String.raw`$$\psi(x)=\sum_{n\le x}\Lambda(n)=x-\sum_\rho\frac{x^\rho}{\rho}-\log2\pi-\tfrac12\log(1-x^{-2}).$$
 <p>A zero $\rho=\beta+i\gamma$ contributes an oscillation of size $\approx x^\beta/|\rho|$, i.e. relative size $x^{\beta-1}$ against the main term. So <b>RH ⇔ $\psi(x)=x+O(x^{1/2+\varepsilon})$</b>. The demo lets you add a hypothetical zero with $\beta>\frac12$ and watch it escape the $\sqrt x$ envelope.</p>`,
@@ -132,6 +137,8 @@ print('psi(N)-N =', psi - N, ' sqrt(N) =', math.sqrt(N))` },
   { id: 'rem-onesided', ch: 'c1', kind: 'remark', title: 'Both proofs use only a one-sided consequence', sec: '§3.2', page: 4,
     body: String.raw`<p>Alpöge–Claude: a good <i>upper</i> bound for a positive prime sum excludes zeros (Landau). OpenAI: a zero off the line forces a <i>lower</i> bound for a weighted prime sum (an excess). So the OpenAI proof argues by contradiction from one hypothetical zero.</p>`,
     deps: ['eq-explicit'], cites: [{ r: 'E', loc: '§3.2' }] },
+
+  EXT['ext-two-q'],
 
   // ======================= c2 =======================
   { id: 'eq-cheb', ch: 'c2', kind: 'equation', title: 'Chebyshev’s principle (eq. 1)', sec: '§3.1', page: 3,
@@ -551,7 +558,7 @@ print(sp.solve(sp.Eq(r*((N-1) - r**2) - ((2*g+1)*r**2 - r), 0), N))` },
 
 export const REFS = { ...BASE_REFS, ...EXTRA_REFS };
 export const CHAPTERS: Chapter[] = BASE_CHAPTERS.map((c) => ({ ...c, ...(CHAPTER_STORY[c.id] ?? {}) }));
-const ORDERED = (() => { const a = [...BASE_NODES]; a.splice(a.findIndex((n) => n.id === 'map-squeeze') + 1, 0, ...ORIENT); const basics = [...BASICS, ...BASICS_NEW].map((n) => ({ ...n, body: withExamples(n.body, BASICS_EX[n.id]?.en, 'More examples') }));
+const ORDERED = (() => { const a = [...BASE_NODES]; a.splice(a.findIndex((n) => n.id === 'map-squeeze') + 1, 0, ...ORIENT); { const c0 = a.reduce((k, n, i) => (n.ch === 'c0' ? i : k), 0); a.splice(c0 + 1, 0, ABOUT); } const basics = [...BASICS, ...BASICS_NEW].map((n) => ({ ...n, body: withExamples(n.body, BASICS_EX[n.id]?.en, 'More examples') }));
   return [...EASY, ...a, ...basics, ...BACKGROUND]; })();
 export const NODES: MathNode[] = ORDERED.map((n) => ({
   ...n,

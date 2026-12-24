@@ -99,7 +99,7 @@ A zero $\rho=\beta+i\gamma$ and its mirror $\beta-i\gamma$ together give an osci
     why: 'This is the amplification: gain counted m times, fixed cost paid once.',
     analogy: 'A clock with q hours on which “to the power q” is a full turn: the hand is back where it was, but the turn has been made.',
     body: String.raw`<p><b>The clock.</b> With $q=5$: $2^5=32$, which ends the turn at $2$ again ($32=6\cdot5+2$). Repeating, $2^{25}\equiv2$ too. In general $b^m\equiv b\pmod q$ whenever $m$ is a power of $q$.</p>
-<p><b>Two different primes, two different jobs.</b> The primes $p$ near $X$ are the ones we count. The prime $q$ is a single auxiliary prime, fixed once: it only serves to repeat.</p>
+<p><b>Two different primes, two different jobs.</b> The primes $p$ near $X$ are the ones we count. The prime $q$ is a single auxiliary prime, fixed once: it only serves to repeat. Neither ζ nor ψ mentions it: whoever builds the object chooses it (<a class="lk" data-go="ext-two-q">where q comes from</a>).</p>
 <p><b>The accounts, per output.</b> An output is an integer with $m$ ordinary digits in base $q$, plus a few extra ones.</p>
 <ul><li><b>Shelf (size):</b> $m$ digits, each worth $\log q$, plus the extra digits: $m\log q+(\text{slack})$.</li>
 <li><b>Books (savings):</b> $m$ certificates, called <b>tags</b>. The window of primes is chosen so that each tag normally saves exactly one digit, $\log q$; the bad zero adds a little: $m\log q+m\cdot(\text{surplus})$.</li></ul>
@@ -206,7 +206,7 @@ $$e(T)\ge c_0A-\text{(smaller terms)}.$$
 And the number of extra digits, $A=\lfloor\sqrt{\log m}\rfloor$, grows without limit.</p>
 <p><b>Contradiction.</b> A number cannot tend to $0$ and grow without limit. The lower bound is unconditional, so the assumption used in the upper one is false: there is no zero with $\beta>\frac12$.</p>
 <p><b>A sanity check.</b> If all zeros are on the line there is no surplus, the bound from above disappears, and nothing contradicts anything. Good: the argument attacks only bad zeros.</p>
-<p>In the map, the left column is the bound from above, the right column the one from below. The full version starts by retelling this plan in seven steps, with links to the details.</p>` },
+<p>In the map, the left column is the bound from above, the right column the one from below. The full version starts by retelling this plan in seven steps, with links to the details. It also explains the <b>extended</b> hypothesis, the one the paper proves (<a class="lk" data-go="ext-ladder">the ladder</a>); here we followed the case of ζ.</p>` },
 ];
 
 export const EASY_IT: Record<string, { t: string; i: string; w: string; a: string; b: string }> = {
@@ -278,7 +278,7 @@ Uno zero $\rho=\beta+i\gamma$ e il suo speculare $\beta-i\gamma$ danno insieme u
     w: 'È l’amplificazione: guadagno contato m volte, costo fisso pagato una volta sola.',
     a: 'Un orologio con q ore in cui “alla q” è un giro completo: la lancetta è di nuovo dov’era, ma il giro è stato fatto.',
     b: String.raw`<p><b>L’orologio.</b> Con $q=5$: $2^5=32$, che a fine giro è di nuovo sul $2$ ($32=6\cdot5+2$). Ripetendo, anche $2^{25}\equiv2$. In generale $b^m\equiv b\pmod q$ ogni volta che $m$ è una potenza di $q$.</p>
-<p><b>Due primi diversi, due mestieri diversi.</b> I primi $p$ vicino a $X$ sono quelli che contiamo. Il primo $q$ è un solo primo ausiliario, fissato una volta per tutte: serve solo a ripetere.</p>
+<p><b>Due primi diversi, due mestieri diversi.</b> I primi $p$ vicino a $X$ sono quelli che contiamo. Il primo $q$ è un solo primo ausiliario, fissato una volta per tutte: serve solo a ripetere. Né ζ né ψ ne parlano: lo sceglie chi costruisce l’oggetto (<a class="lk" data-go="ext-two-q">da dove viene q</a>).</p>
 <p><b>I conti, per ogni uscita.</b> Un’uscita è un intero con $m$ cifre ordinarie in base $q$, più qualche cifra extra.</p>
 <ul><li><b>Scaffale (taglia):</b> $m$ cifre, ognuna vale $\log q$, più le cifre extra: $m\log q+(\text{margine})$.</li>
 <li><b>Libri (risparmi):</b> $m$ certificati, chiamati <b>tag</b>. La finestra dei primi è scelta in modo che ogni tag risparmi normalmente esattamente una cifra, $\log q$; lo zero cattivo aggiunge un pochino: $m\log q+m\cdot(\text{surplus})$.</li></ul>
@@ -357,7 +357,7 @@ $$e(T)\ge c_0A-\text{(termini più piccoli)}.$$
 E il numero di cifre extra, $A=\lfloor\sqrt{\log m}\rfloor$, cresce senza limite.</p>
 <p><b>Contraddizione.</b> Un numero non può tendere a $0$ e insieme crescere senza limite. Il limite dal basso vale sempre, quindi è falsa l’ipotesi usata in quello dall’alto: nessuno zero ha $\beta>\frac12$.</p>
 <p><b>Una prova del nove.</b> Se tutti gli zeri stanno sulla retta non c’è surplus, il limite dall’alto sparisce e niente contraddice niente. Bene: l’argomento colpisce solo gli zeri cattivi.</p>
-<p>Nella mappa, la colonna sinistra è il limite dall’alto, la destra quello dal basso. La versione completa comincia riraccontando questo piano in sette passi, con i collegamenti ai dettagli.</p>` },
+<p>Nella mappa, la colonna sinistra è il limite dall’alto, la destra quello dal basso. La versione completa comincia riraccontando questo piano in sette passi, con i collegamenti ai dettagli. Spiega anche l’ipotesi <b>estesa</b>, quella che il paper dimostra (<a class="lk" data-go="ext-ladder">la scala</a>); qui abbiamo seguito il caso di ζ.</p>` },
 };
 
 export const EASY_CH = {
